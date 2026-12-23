@@ -798,41 +798,64 @@ export const VENUE_CONNECTIVITY: ConnectivityInfo[] = [
   },
 ];
 
+export interface HotelProperty {
+  name: string;
+  area: string;
+  distanceKm: string;
+  estTime: string;
+}
+
 export interface HotelOption {
   tier: string;
-  examples: string;
-  indicativeTariff: string;
-  distance: string;
-  suitability: string;
+  hotels: HotelProperty[];
 }
 
 export const ACCOMMODATION_TIERS: HotelOption[] = [
   {
     tier: 'Heritage & Luxury Palaces',
-    examples: 'Taj Hari Mahal, Ajit Bhawan, Raas Jodhpur, Indana Palace',
-    indicativeTariff: '₹12,000 – ₹28,000 / night',
-    distance: '10 – 20 min from venue',
-    suitability: 'Keynote speakers, international delegates, and royal heritage stays.',
+    hotels: [
+      { name: 'Umaid Bhawan Palace (Taj)', area: 'Cantonment / Circuit House Rd', distanceKm: '6.8 km', estTime: '~16 min' },
+      { name: 'Taj Hari Mahal', area: 'Residency Road, Ratanada', distanceKm: '3.8 km', estTime: '~10 min' },
+      { name: 'Ajit Bhawan Palace', area: 'Circuit House Road', distanceKm: '6.2 km', estTime: '~15 min' },
+      { name: 'Raas Jodhpur', area: 'Tunwarji Ka Jhalra, Old City', distanceKm: '7.5 km', estTime: '~20 min' },
+      { name: 'Indana Palace', area: 'Benayakiya Road, Ratanada', distanceKm: '6.9 km', estTime: '~16 min' },
+      { name: 'Welcomhotel by ITC Hotels', area: 'Khasra 53, Uchiyarda', distanceKm: '9.5 km', estTime: '~20 min' },
+      { name: 'Balsamand Lake Palace', area: 'Mandore Road', distanceKm: '12.5 km', estTime: '~28 min' },
+    ],
   },
   {
     tier: 'Premium Business Hotels',
-    examples: 'Radisson Jodhpur, Fairfield by Marriott, Novotel, Zone by The Park',
-    indicativeTariff: '₹6,000 – ₹11,500 / night',
-    distance: '10 – 18 min from venue',
-    suitability: 'Faculty delegates, institutional teams, and corporate exhibitors.',
+    hotels: [
+      { name: 'Radisson Jodhpur', area: 'Residency Road, Gaurav Path', distanceKm: '3.6 km', estTime: '~9 min' },
+      { name: 'Fairfield by Marriott', area: 'High Court Colony, Ratanada', distanceKm: '4.5 km', estTime: '~11 min' },
+      { name: 'Novotel Jodhpur ITI Circle', area: 'Shastri Nagar / ITI Circle', distanceKm: '4.2 km', estTime: '~10 min' },
+      { name: 'Zone by The Park', area: 'Airport Road, Ratanada', distanceKm: '5.0 km', estTime: '~12 min' },
+      { name: 'The Fern Residency', area: 'Subhash Nagar, Airport Rd', distanceKm: '4.9 km', estTime: '~12 min' },
+      { name: 'Lords Inn Jodhpur', area: 'Panch Batti Circle, Ratanada', distanceKm: '4.6 km', estTime: '~11 min' },
+      { name: 'Park Plaza Jodhpur', area: 'Jhalamand House, Airport Rd', distanceKm: '5.2 km', estTime: '~13 min' },
+    ],
   },
   {
     tier: 'Mid-Range Comfort & Boutique Havelis',
-    examples: 'Sardarpura, Ratanada & Old City restored heritage havelis',
-    indicativeTariff: '₹3,000 – ₹5,500 / night',
-    distance: '8 – 15 min from venue',
-    suitability: 'Early-career faculty, families, and group delegate bookings.',
+    hotels: [
+      { name: 'Marugarh Resort & Spa', area: 'Chopasni Road', distanceKm: '9.0 km', estTime: '~22 min' },
+      { name: 'Treehouse Rajbagh', area: 'Jhanwar Road, Pal', distanceKm: '6.5 km', estTime: '~15 min' },
+      { name: 'Hotel Shree Ram International', area: 'Residency Road', distanceKm: '3.4 km', estTime: '~9 min' },
+      { name: 'Chandra Inn', area: 'Panch Batti Circle, Airport Rd', distanceKm: '4.7 km', estTime: '~12 min' },
+      { name: 'Pal Haveli', area: 'Gulab Sagar, Clock Tower', distanceKm: '7.2 km', estTime: '~19 min' },
+      { name: 'Ratan Vilas', area: 'Loco Shed Road, Ratanada', distanceKm: '4.3 km', estTime: '~11 min' },
+      { name: 'Hotel Kasturi Orchid', area: 'Sardarpura B Road', distanceKm: '5.8 km', estTime: '~14 min' },
+    ],
   },
   {
-    tier: 'Academic Guest Houses & PG Hostels',
-    examples: 'Institutional guest houses & vetted student accommodation blocks',
-    indicativeTariff: '₹800 – ₹2,000 / night',
-    distance: 'Walking / Shuttle distance',
-    suitability: 'Postgraduate & undergraduate scholars (allocated on first-come basis).',
+    tier: 'Academic Guest Houses & Budget Stays',
+    hotels: [
+      { name: 'ICMR–NIHR / Institutional Guest House', area: 'New Pali Road Campus', distanceKm: '0.3 km', estTime: '~2 min' },
+      { name: 'AIIMS Jodhpur Guest House', area: 'Basni Industrial Area', distanceKm: '2.8 km', estTime: '~8 min' },
+      { name: 'Dr. SNMC Resident / Guest Block', area: 'Residency Road', distanceKm: '3.5 km', estTime: '~9 min' },
+      { name: 'RTDC Hotel Ghoomer', area: 'High Court Colony', distanceKm: '5.6 km', estTime: '~14 min' },
+      { name: 'Hotel Mapple Abhay', area: 'Paota Circle', distanceKm: '7.4 km', estTime: '~18 min' },
+      { name: 'Hotel Haveli Inn Pal', area: 'Makrana Mohalla', distanceKm: '7.3 km', estTime: '~19 min' },
+    ],
   },
 ];

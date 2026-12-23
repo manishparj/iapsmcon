@@ -197,44 +197,44 @@ function InstitutionalPartnerMarks({ compact = false }: { compact?: boolean }) {
     <div
       className={
         compact
-          ? 'flex md:hidden items-center justify-between gap-3 px-4 py-2 border-t border-[#EAE2D3] bg-white'
-          : 'hidden md:flex items-center gap-3 shrink-0'
+          ? 'flex lg:hidden flex-wrap items-center justify-center sm:justify-between gap-3 sm:gap-5 px-4 sm:px-6 py-2 border-t border-[#EAE2D3] bg-[#FAF8F4]'
+          : 'hidden lg:flex items-center justify-end gap-5 xl:gap-6 shrink-0'
       }
     >
-      {/* ICMR–NIHR Jodhpur Official Horizontal Hindi Logo */}
+      {/* ICMR–NIHR Jodhpur Official Horizontal Hindi Logo (Transparent blend) */}
       <a
         href={OFFICIAL_LINKS.hostInstitute}
         target="_blank"
         rel="noopener noreferrer"
         title="ICMR–National Institute of Health Research, Jodhpur"
-        className="inline-flex items-center bg-white border border-[#E0D8C8] hover:border-[#183D7A] rounded-md px-2 py-1 transition-colors shrink-0"
+        className="inline-flex items-center transition-opacity hover:opacity-85 shrink-0"
       >
         <img
           src="/assets/aistudio/NIHR_Horizontal_Hindi__4__9dfeb31c.png"
           alt="ICMR–National Institute of Health Research, Jodhpur"
           className={
             compact
-              ? 'h-9 w-auto max-w-[180px] object-contain'
-              : 'h-11 w-auto object-contain'
+              ? 'h-8 sm:h-9 w-auto max-w-[165px] sm:max-w-[230px] object-contain mix-blend-multiply'
+              : 'h-10 xl:h-12 w-auto object-contain mix-blend-multiply'
           }
         />
       </a>
 
-      {/* IAPSM National Official Logo */}
+      {/* IAPSM National Official Logo (Transparent blend) */}
       <a
         href={OFFICIAL_LINKS.iapsm}
         target="_blank"
         rel="noopener noreferrer"
         title="Indian Association of Preventive and Social Medicine"
-        className="inline-flex items-center bg-white border border-[#E0D8C8] hover:border-[#183D7A] rounded-md px-2 py-1 transition-colors shrink-0"
+        className="inline-flex items-center transition-opacity hover:opacity-85 shrink-0"
       >
         <img
           src="/assets/iapsm-logo.png"
           alt="Indian Association of Preventive and Social Medicine"
           className={
             compact
-              ? 'h-9 w-auto max-w-[140px] object-contain'
-              : 'h-11 w-auto object-contain'
+              ? 'h-8 sm:h-9 w-auto max-w-[130px] sm:max-w-[180px] object-contain mix-blend-multiply'
+              : 'h-10 xl:h-12 w-auto object-contain mix-blend-multiply'
           }
         />
       </a>
@@ -397,48 +397,23 @@ export default function App() {
   return (
     <div id="home" className="min-h-screen flex flex-col bg-[#FAF8F4] text-[#171A21]">
         {/* Institutional Site Header aligned with Reference Header & Submenus */}
-        <header className="site-header sticky top-0 z-40 bg-[#FAF8F4]/95 backdrop-blur-md border-b border-[#E0D8C8]">
-          {/* Row 1: Brand Identity + Institutional Partner Marks + Mobile Toggle */}
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <header className="site-header relative z-40 bg-[#FAF8F4] border-b border-[#E0D8C8]">
+          {/* Row 1: Medium 55th IAPSMCON 2028 Brand Emblem + Institutional Partner Marks + Mobile Toggle */}
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-3 sm:gap-5">
             <a
               href="#home"
-              aria-label="IAPSMCON 2028 home"
+              aria-label="55th IAPSMCON 2028 Jodhpur home"
               onClick={(e) => {
                 e.preventDefault();
                 navigateTo({ section: 'overview' }, 'home');
               }}
-              className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group"
+              className="flex-1 lg:flex-initial min-w-0 inline-flex items-center transition-opacity hover:opacity-95"
             >
-              {/* Architectural Arch & Fort Crest */}
-              <svg
-                viewBox="0 0 32 32"
-                fill="none"
-                aria-hidden="true"
-                className="w-8 h-8 text-[#183D7A] group-hover:text-[#B07C25] transition-colors shrink-0"
-              >
-                <path
-                  d="M4 28H28M6 28V14.5C6 9 11 5.5 16 3.5C21 5.5 26 9 26 14.5V28"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-                <path
-                  d="M11 28V19.5C11 16.5 13.2 14.2 16 13C18.8 14.2 21 16.5 21 19.5V28"
-                  stroke="#B07C25"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              <span className="leading-tight">
-                <strong className="block font-serif text-lg sm:text-xl font-bold tracking-tight text-[#183D7A] group-hover:text-[#102B59] transition-colors">
-                  IAPSMCON <span className="text-[#B07C25]">2028</span>
-                </strong>
-                <small className="block font-mono text-[10px] tracking-[0.16em] text-[#525866] uppercase">
-                  JODHPUR, RAJASTHAN
-                </small>
-              </span>
+              <img
+                src="/assets/aistudio/55th_IAPSMCON_2028__Jodhpur_Heritage___Health_f4ca3905.png"
+                alt="55th IAPSMCON 2028 Jodhpur, Rajasthan — Advancing Public Health for a Healthier Tomorrow"
+                className="h-12 sm:h-16 md:h-[68px] lg:h-[78px] xl:h-[86px] w-auto max-w-full lg:max-w-[290px] xl:max-w-[330px] object-contain object-left mix-blend-multiply"
+              />
             </a>
 
             {/* Institutional Host & Association Emblems (ICMR–NIHR & IAPSM) */}
@@ -450,7 +425,7 @@ export default function App() {
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               aria-expanded={mobileMenuOpen}
               aria-controls="conference-nav-mobile"
-              className="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-md border border-[#D8CFBE] bg-white text-[#171A21] hover:border-[#183D7A] whitespace-nowrap shrink-0"
+              className="lg:hidden inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-md border border-[#D8CFBE] bg-white text-[#171A21] hover:border-[#183D7A] whitespace-nowrap shrink-0"
             >
               <span>Menu</span>
               {mobileMenuOpen ? (
@@ -461,18 +436,19 @@ export default function App() {
             </button>
           </div>
 
-          {/* Mobile/Compact Partner Logos Strip */}
+          {/* Mobile/Tablet Partner Logos Strip */}
           <InstitutionalPartnerMarks compact />
+        </header>
 
-          {/* Row 2: Desktop Structured Dropdown Navigation (#conference-nav) */}
-          <nav
-            id="conference-nav"
-            ref={navRef}
-            aria-label="Conference navigation"
-            className="hidden lg:block border-t border-[#EAE2D3] bg-[#F5F1E8]/95"
-          >
-            <div className="max-w-6xl mx-auto px-6">
-              <ul className="flex items-center justify-between gap-2">
+        {/* Row 2: Desktop Sticky Dropdown Navigation (#conference-nav) */}
+        <nav
+          id="conference-nav"
+          ref={navRef}
+          aria-label="Conference navigation"
+          className="hidden lg:block sticky top-0 z-40 border-b border-[#E0D8C8] bg-[#F5F1E8]/95 backdrop-blur-md shadow-xs"
+        >
+          <div className="max-w-7xl mx-auto px-4 xl:px-6">
+            <ul className="flex items-center justify-between gap-1 xl:gap-2">
                 <li>
                   <a
                     href="#home"
@@ -491,9 +467,10 @@ export default function App() {
                   </a>
                 </li>
 
-                {NAV_GROUPS.map((group) => {
+                {NAV_GROUPS.map((group, groupIdx) => {
                   const isOpen = openGroupId === group.id;
                   const active = isGroupActive(group);
+                  const alignRight = groupIdx >= NAV_GROUPS.length - 2;
                   return (
                     <li
                       key={group.id}
@@ -506,7 +483,7 @@ export default function App() {
                         aria-expanded={isOpen}
                         aria-haspopup="true"
                         onClick={() => setOpenGroupId(isOpen ? null : group.id)}
-                        className={`inline-flex items-center gap-1 py-2.5 px-2 text-[13px] font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
+                        className={`inline-flex items-center gap-1 py-2.5 px-1.5 xl:px-2 text-xs xl:text-[13px] font-medium whitespace-nowrap shrink-0 border-b-2 transition-colors ${
                           active || isOpen
                             ? 'text-[#183D7A] border-[#183D7A] font-semibold'
                             : 'text-[#3E434E] border-transparent hover:text-[#183D7A] hover:border-[#D8CFBE]'
@@ -529,7 +506,7 @@ export default function App() {
                             exit={{ opacity: 0, y: -6, rotateX: -10, scale: 0.97 }}
                             transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                             style={{ transformOrigin: '50% 0%' }}
-                            className="absolute left-0 top-full pt-1 z-50 min-w-[238px]"
+                            className={`absolute ${alignRight ? 'right-0' : 'left-0'} top-full pt-1 z-50 min-w-[230px]`}
                           >
                             <ul
                               role="menu"
@@ -597,7 +574,7 @@ export default function App() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:hidden border-t border-[#E0D8C8] bg-[#FAF8F4] max-h-[78vh] overflow-y-auto px-5 py-4 space-y-2 shadow-xl"
+                className="lg:hidden relative z-40 border-b border-[#E0D8C8] bg-[#FAF8F4] max-h-[78vh] overflow-y-auto px-4 sm:px-5 py-4 space-y-2 shadow-xl"
               >
                 <div className="grid grid-cols-2 gap-2">
                   <a
@@ -700,7 +677,6 @@ export default function App() {
               </motion.nav>
             )}
           </AnimatePresence>
-        </header>
         <ScrollProgressRibbon />
 
         {/* Main Content — Renders only the active submenu option */}
@@ -737,8 +713,8 @@ export default function App() {
 
         {/* Institutional Footer mirroring Complete Navigation */}
         <footer className="border-t border-[#E0D8C8] bg-[#F2EDE3]">
-          <div className="max-w-6xl mx-auto px-6 py-12 space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-12 space-y-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-8">
               <div className="md:col-span-4 space-y-2">
                 <p className="font-serif text-xl font-bold text-[#183D7A]">
                   {CONFERENCE_META.shortName} · JODHPUR

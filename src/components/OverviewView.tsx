@@ -18,14 +18,14 @@ interface OverviewViewProps {
   onNavigate: (section: NavSection, portalTab?: PortalSubTab) => void;
 }
 
-// Unique Jodhpur host-city photographs (none duplicate the Hero Mehrangarh cover photo)
+// Official Incredible India Jodhpur photographs (none duplicate the Hero cover photo)
 const HOST_CITY_PHOTOS = [
+  { src: ASSETS.incredibleMehrangarh, label: 'Mehrangarh Fort by Moonlight' },
   { src: ASSETS.umaidBhawan, label: 'Umaid Bhawan Palace' },
   { src: ASSETS.jaswantThada, label: 'Jaswant Thada' },
-  { src: ASSETS.droneAerial, label: 'The Blue City' },
-  { src: ASSETS.sardarMarket, label: 'Ghanta Ghar & Sardar Market' },
-  { src: ASSETS.culinaryThali, label: 'Marwari Cuisine' },
-  { src: ASSETS.conferenceAuditorium, label: 'Plenary Architecture' },
+  { src: ASSETS.incredibleToorji, label: 'Toorji Ka Jhalra Stepwell' },
+  { src: ASSETS.incredibleMandore, label: 'Mandore Gardens' },
+  { src: ASSETS.incredibleChokhelao, label: 'Chokhelao Bagh' },
 ];
 
 function useConferenceCountdown(targetIso: string) {
@@ -90,7 +90,7 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                 <KineticHeadline
                   as="h1"
                   text="IAPSMCON 2028"
-                  className="font-serif text-5xl sm:text-6xl lg:text-7xl font-semibold text-white leading-[1.02]"
+                  className="font-serif text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold text-white leading-[1.02]"
                 />
 
                 <p className="text-base sm:text-lg text-white/95 font-medium max-w-xl leading-snug">
@@ -153,7 +153,7 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
 
               {/* Right: Merged Countdown to the Conference — Jodhpur awaits you */}
               <div className="lg:col-span-5">
-                <div className="bg-[#0B1324]/82 border border-white/20 rounded-2xl p-6 sm:p-7 backdrop-blur-md shadow-2xl space-y-5">
+                <div className="bg-[#0B1324]/82 border border-white/20 rounded-2xl p-4 sm:p-6 md:p-7 backdrop-blur-md shadow-2xl space-y-4 sm:space-y-5">
                   <div className="space-y-1.5">
                     <p className="font-mono text-[11px] uppercase tracking-widest text-[#E8C57B]">
                       Countdown to the conference
@@ -178,7 +178,7 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                       The pre-conference workshops have begun.
                     </p>
                   ) : (
-                    <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
+                    <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
                       {[
                         { label: 'Days', val: countdown.days },
                         { label: 'Hours', val: countdown.hours },
@@ -187,9 +187,9 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                       ].map((unit) => (
                         <div
                           key={unit.label}
-                          className="bg-white/8 border border-white/15 rounded-xl py-3 px-2 text-center"
+                          className="bg-white/8 border border-white/15 rounded-xl py-2.5 px-1 sm:py-3 sm:px-2 text-center"
                         >
-                          <div className="font-mono text-xl sm:text-2xl lg:text-3xl font-semibold text-[#E8C57B] tabular-nums">
+                          <div className="font-mono text-lg sm:text-2xl lg:text-3xl font-semibold text-[#E8C57B] tabular-nums">
                             {String(unit.val).padStart(2, '0')}
                           </div>
                           <div className="text-[10px] sm:text-[11px] text-white/75 mt-1">
@@ -286,17 +286,17 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
               key={item.label}
               type="button"
               onClick={() => onNavigate('jodhpur')}
-              className="group relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-[#E0D8C8] bg-[#EFEAE0] text-left shadow-sm"
+              className="group relative aspect-[4/3] w-full rounded-xl overflow-hidden border border-[#E0D8C8] bg-[#EFEAE0] text-left shadow-sm"
             >
               <ResilientImage
                 src={item.src}
-                alt={item.label}
+                alt={`${item.label}, Jodhpur — Incredible India`}
                 fallbackTitle={item.label}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
               />
               <div
                 aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/10 to-transparent"
               />
               <span className="absolute bottom-3 left-3.5 text-sm font-medium text-white">
                 {item.label}
@@ -304,6 +304,17 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
             </button>
           ))}
         </div>
+        <p className="text-[11px] text-[#525866] text-right">
+          Photography courtesy of{' '}
+          <a
+            href="https://www.incredibleindia.gov.in/en/rajasthan/jodhpur"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#183D7A] font-medium hover:underline"
+          >
+            Incredible India · Ministry of Tourism, Govt. of India
+          </a>
+        </p>
       </section>
     </div>
   );

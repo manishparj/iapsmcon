@@ -208,37 +208,51 @@ export function PortalView({ initialTab, focus }: PortalViewProps) {
   const activeDoc =
     DOWNLOAD_RESOURCES.find((d) => d.id === previewDocId) ?? DOWNLOAD_RESOURCES[0];
 
+  const portalBannerSrc =
+    effectiveFocus === 'registration' || effectiveFocus === 'fees'
+      ? ASSETS.registrationBanner
+      : effectiveFocus === 'abstracts'
+        ? ASSETS.abstractsBanner
+        : effectiveFocus === 'brochure'
+          ? ASSETS.brochureBanner
+          : ASSETS.galleryBanner;
+  const portalBannerAlt =
+    effectiveFocus === 'registration' || effectiveFocus === 'fees'
+      ? 'Online registration laptop and contactless payment card for IAPSMCON 2028'
+      : effectiveFocus === 'abstracts'
+        ? 'Scientific manuscript charts and digital tablet for abstract submission'
+        : effectiveFocus === 'brochure'
+          ? 'Conference brochure folder and fountain pen on slate desk'
+          : 'Professional camera lens in conference auditorium for official photo gallery';
+
   return (
     <div className="pb-20 space-y-10">
-      {/* Focused Portal Header */}
+      {/* Focused Submenu-Specific Portal Header */}
       <SpatialParallaxBanner
-        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] flex items-end"
+        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[280px] sm:min-h-[320px] flex items-end"
         background={
           <>
             <ResilientImage
-              src={ASSETS.droneAerial}
-              alt="Aerial view of Jodhpur hosting IAPSMCON 2028"
+              src={portalBannerSrc}
+              alt={portalBannerAlt}
               fallbackTitle={heroMeta.title}
-              className="w-full h-full object-cover object-center"
+              className="w-full h-full object-cover object-right sm:object-center"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0A1326]/95 via-[#0A1326]/65 to-[#0A1326]/30"
+              className="absolute inset-0 bg-gradient-to-r from-[#091224]/92 via-[#091224]/56 to-[#091224]/15"
             />
-            <div className="absolute inset-0 z-[4] opacity-75">
-              <AmbientDesertCanvas />
-            </div>
           </>
         }
       >
-        <div className="max-w-6xl mx-auto w-full px-6 py-10 space-y-2.5 max-w-3xl">
+        <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-2.5">
           <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
             {heroMeta.eyebrow}
           </p>
           <KineticHeadline
             as="h1"
             text={heroMeta.title}
-            className="font-serif text-4xl sm:text-5xl font-semibold text-white"
+            className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-white"
           />
           <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl">
             {heroMeta.subtitle}
@@ -246,7 +260,7 @@ export function PortalView({ initialTab, focus }: PortalViewProps) {
         </div>
       </SpatialParallaxBanner>
 
-      <div className="max-w-6xl mx-auto px-6 space-y-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
       <CinematicTabStage sceneKey={effectiveFocus}>
       {/* FEES ONLY (#fees) */}
       {effectiveFocus === 'fees' && (

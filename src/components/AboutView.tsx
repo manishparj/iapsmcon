@@ -171,37 +171,64 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
 
   const heroMeta = ABOUT_HERO_META[focus];
 
+  const aboutBannerSrc =
+    focus === 'host'
+      ? ASSETS.hostInstituteCampus
+      : focus === 'about'
+        ? ASSETS.conferenceAuditorium
+        : focus === 'committees'
+          ? ASSETS.committeesBanner
+          : focus === 'mascot'
+            ? ASSETS.mascotBanner
+            : ASSETS.jaswantThada;
+  const aboutBannerAlt =
+    focus === 'host'
+      ? 'ICMR–National Institute of Health Research campus architecture in Jodhpur, Rajasthan'
+      : focus === 'about'
+        ? 'IAPSMCON 2028 plenary conference hall'
+        : focus === 'committees'
+          ? 'Academic leadership boardroom for conference committees'
+          : focus === 'mascot'
+            ? 'Golden Thar Desert dunes at sunset near Jodhpur'
+            : 'Jaswant Thada marble cenotaph and Mehrangarh hills in Jodhpur';
+
   return (
     <div className="pb-20 space-y-12">
-      {/* Parallax Architectural Header */}
+      {/* Focused Submenu-Specific Header Banner */}
       <SpatialParallaxBanner
-        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] flex items-end"
+        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] sm:min-h-[300px] flex items-end"
         background={
           <>
             <ResilientImage
-              src={ASSETS.jaswantThada}
-              alt="Jaswant Thada marble cenotaph and Mehrangarh hills in Jodhpur"
-              fallbackTitle="About IAPSMCON 2028 — Jodhpur"
+              src={aboutBannerSrc}
+              alt={aboutBannerAlt}
+              fallbackTitle={heroMeta.title}
               className="w-full h-full object-cover object-center"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0A1326]/95 via-[#0A1326]/65 to-[#0A1326]/25"
+              className={
+                focus === 'committees' || focus === 'mascot'
+                  ? 'absolute inset-0 bg-gradient-to-r from-[#0A1326]/92 via-[#0A1326]/58 to-[#0A1326]/18'
+                  : 'absolute inset-0 bg-gradient-to-t from-[#0A1326]/95 via-[#0A1326]/60 to-[#0A1326]/20'
+              }
             />
-            <div className="absolute inset-0 z-[4] opacity-75">
-              <AmbientDesertCanvas />
-            </div>
+            {focus === 'theme' && (
+              <div className="absolute inset-0 z-[4] opacity-75">
+                <AmbientDesertCanvas />
+              </div>
+            )}
           </>
         }
       >
-        <div className="max-w-6xl mx-auto w-full px-6 py-10 space-y-3 max-w-3xl">
+        <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-3">
           <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
             {heroMeta.eyebrow}
           </p>
           <KineticHeadline
             as="h1"
             text={heroMeta.title}
-            className="font-serif text-4xl sm:text-5xl font-semibold text-white leading-[1.08]"
+            className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-white leading-[1.08]"
           />
           <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl">
             {heroMeta.subtitle}
@@ -209,12 +236,25 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
         </div>
       </SpatialParallaxBanner>
 
-      <div className="max-w-6xl mx-auto px-6 space-y-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
         {/* 1. HOST INSTITUTION (#host) */}
         {focus === 'host' && (
         <ScrollReveal3D>
           <section id="host" className="scroll-mt-32 space-y-8">
-            <div className="bg-white border border-[#E0D8C8] rounded-xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
+            <div className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm">
+              <figure className="relative aspect-[16/7] sm:aspect-[21/8] w-full bg-[#EFEAE0] overflow-hidden border-b border-[#E0D8C8]">
+                <ResilientImage
+                  src={ASSETS.hostInstituteCampus}
+                  alt="ICMR–National Institute of Health Research, Jodhpur campus on New Pali Road"
+                  fallbackTitle="ICMR–NIHR Jodhpur Campus"
+                  className="w-full h-full object-cover object-center"
+                />
+                <figcaption className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 px-3 py-1.5 rounded-md bg-[#0B1426]/82 backdrop-blur-sm border border-white/20 text-[11px] sm:text-xs font-medium text-white">
+                  ICMR–National Institute of Health Research (NIHR), Jodhpur · New Pali Road Campus
+                </figcaption>
+              </figure>
+
+              <div className="p-6 sm:p-8 flex flex-col justify-between space-y-6">
               <div className="space-y-3 max-w-4xl">
                 <p className="font-mono text-xs uppercase tracking-widest text-[#0E6B6B] font-semibold">
                   01. Host Institution
@@ -257,6 +297,7 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
                   Official NIHR Website
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
+              </div>
               </div>
             </div>
 
@@ -561,11 +602,11 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
                 </p>
                 <h2
                   id="mascot-title"
-                  className="font-sans text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#14233C] leading-[0.94]"
+                  className="font-sans text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-[#14233C] leading-[0.94]"
                 >
                   Meet <span className="text-[#183D7A]">MARU</span>
                 </h2>
-                <h3 className="font-sans text-2xl sm:text-3xl font-semibold tracking-tight text-[#183D7A] leading-tight">
+                <h3 className="font-sans text-xl sm:text-3xl font-semibold tracking-tight text-[#183D7A] leading-tight">
                   The Spirit of Marwar
                   <br />
                   The Ambassador of Healthy Communities
@@ -580,17 +621,17 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
               </div>
 
               {/* Right: Arched Character Stage with maru-namaskar.webp */}
-              <figure className="lg:col-span-6 relative isolate grid place-items-center overflow-hidden m-0 min-h-[380px] sm:min-h-[480px] p-5 pb-16 sm:pb-6 rounded-3xl border border-[#D4DFEB] bg-gradient-to-br from-[#EDF4FF] via-[#DEE9F9] to-[#EFE0CB]">
+              <figure className="lg:col-span-6 relative isolate grid place-items-center overflow-hidden m-0 min-h-[320px] sm:min-h-[480px] p-4 sm:p-5 pb-20 sm:pb-6 rounded-3xl border border-[#D4DFEB] bg-gradient-to-br from-[#EDF4FF] via-[#DEE9F9] to-[#EFE0CB]">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -z-10 inset-x-[18%] inset-y-[9%] rounded-t-[48%] rounded-b-xl border border-[#A67443]/45 bg-gradient-to-b from-[#FFFCF3]/75 to-[#E9CBA3]/45 shadow-[0_0_0_6px_rgba(252,249,241,0.3),0_0_0_7px_rgba(166,116,67,0.2)]"
+                  className="pointer-events-none absolute -z-10 inset-x-[14%] sm:inset-x-[18%] inset-y-[9%] rounded-t-[48%] rounded-b-xl border border-[#A67443]/45 bg-gradient-to-b from-[#FFFCF3]/75 to-[#E9CBA3]/45 shadow-[0_0_0_6px_rgba(252,249,241,0.3),0_0_0_7px_rgba(166,116,67,0.2)]"
                 />
                 <img
                   src={ASSETS.maruNamaskar}
                   alt="MARU in a Rajasthani turban and white coat, with palms joined in namaskar"
                   loading="lazy"
                   decoding="async"
-                  className="block w-full max-w-[340px] h-[300px] sm:h-[420px] object-contain drop-shadow-[0_12px_18px_rgba(25,49,76,0.18)]"
+                  className="block w-full max-w-[340px] h-[250px] sm:h-[380px] lg:h-[420px] object-contain drop-shadow-[0_12px_18px_rgba(25,49,76,0.18)]"
                 />
                 <figcaption className="absolute bottom-3.5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-3.5 grid gap-0.5 text-center px-3.5 py-1.5 rounded-xl bg-[#FFFBF1] text-[#183D7A] border border-[#D8C0A2] whitespace-nowrap">
                   <strong className="font-hindi text-base sm:text-lg leading-tight font-bold">
@@ -657,14 +698,6 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
                 >
                   <Compass className="w-3.5 h-3.5" aria-hidden="true" />
                   Explore Jodhpur Heritage &amp; Culture
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('portal', 'registration')}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#183D7A] bg-white border border-[#D8CFBE] hover:border-[#183D7A] rounded-md transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  Register for Cultural Evening
                 </button>
               </div>
             </div>

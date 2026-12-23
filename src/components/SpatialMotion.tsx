@@ -26,7 +26,7 @@ export function ScrollProgressRibbon() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX, transformOrigin: '0% 50%' }}
-      className="fixed top-16 lg:top-[105px] left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#183D7A] via-[#E8C57B] to-[#0E6B6B] z-50 pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#183D7A] via-[#E8C57B] to-[#0E6B6B] z-50 pointer-events-none"
     />
   );
 }

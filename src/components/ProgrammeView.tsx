@@ -254,31 +254,53 @@ export function ProgrammeView({ onNavigate, initialFocus }: ProgrammeViewProps) 
 
   const activeFocus: ProgrammeFocus = initialFocus ?? 'all';
   const heroMeta = PROGRAMME_HERO_META[activeFocus];
+  const progBannerSrc =
+    activeFocus === 'workshops'
+      ? ASSETS.workshopsBanner
+      : activeFocus === 'awards'
+        ? ASSETS.awardsBanner
+        : activeFocus === 'quiz'
+          ? ASSETS.quizBanner
+          : ASSETS.conferenceAuditorium;
+  const progBannerAlt =
+    activeFocus === 'workshops'
+      ? 'Pre-conference hands-on public health workshop session'
+      : activeFocus === 'awards'
+        ? 'Gold academic excellence trophy on royal blue stage'
+        : activeFocus === 'quiz'
+          ? 'National Public Health Quiz stage podiums'
+          : 'IAPSMCON 2028 plenary auditorium inspired by Rajasthani sandstone arches';
 
   return (
     <div className="pb-20 space-y-12">
-      {/* Focused Scientific Header */}
+      {/* Focused Submenu-Specific Scientific Header */}
       <SpatialParallaxBanner
-        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] flex items-end"
+        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] sm:min-h-[300px] flex items-end"
         background={
           <>
             <ResilientImage
-              src={ASSETS.conferenceAuditorium}
-              alt="IAPSMCON 2028 plenary auditorium inspired by Rajasthani sandstone arches"
+              src={progBannerSrc}
+              alt={progBannerAlt}
               fallbackTitle={heroMeta.title}
               className="w-full h-full object-cover object-center"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0A1326]/95 via-[#0A1326]/65 to-[#0A1326]/30"
+              className={
+                activeFocus === 'all'
+                  ? 'absolute inset-0 bg-gradient-to-t from-[#0A1326]/95 via-[#0A1326]/65 to-[#0A1326]/30'
+                  : 'absolute inset-0 bg-gradient-to-r from-[#0A1326]/92 via-[#0A1326]/55 to-[#0A1326]/15'
+              }
             />
-            <div className="absolute inset-0 z-[4] opacity-75">
-              <AmbientDesertCanvas />
-            </div>
+            {activeFocus === 'all' && (
+              <div className="absolute inset-0 z-[4] opacity-75">
+                <AmbientDesertCanvas />
+              </div>
+            )}
           </>
         }
       >
-        <div className="max-w-6xl mx-auto w-full px-6 py-10 space-y-5">
+        <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div className="space-y-2.5 max-w-2xl">
               <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
@@ -287,43 +309,17 @@ export function ProgrammeView({ onNavigate, initialFocus }: ProgrammeViewProps) 
               <KineticHeadline
                 as="h1"
                 text={heroMeta.title}
-                className="font-serif text-4xl sm:text-5xl font-semibold text-white"
+                className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-white"
               />
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">
                 {heroMeta.subtitle}
               </p>
             </div>
-
-            {activeFocus === 'all' && (
-              <div className="flex flex-wrap items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setShowSavedOnly((prev) => !prev)}
-                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 ${
-                    showSavedOnly
-                      ? 'bg-white text-[#183D7A] border-white'
-                      : 'bg-white/10 text-white border-white/30 hover:bg-white/20 backdrop-blur-sm'
-                  }`}
-                >
-                  <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
-                  My Schedule ({savedIds.length})
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-white bg-white/10 border border-white/30 hover:bg-white/20 backdrop-blur-sm rounded-md transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Printer className="w-4 h-4" aria-hidden="true" />
-                  Print
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </SpatialParallaxBanner>
 
-      <div className="max-w-6xl mx-auto px-6 space-y-12">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
         {/* 1. SCIENTIFIC PROGRAM PLANNER (#programme) */}
         {activeFocus === 'all' && (
         <section id="programme" className="scroll-mt-32 space-y-6">

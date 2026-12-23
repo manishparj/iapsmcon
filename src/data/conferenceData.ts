@@ -1,13 +1,49 @@
+import jodhpurAirportImg from '../assets/images/jodhpur_airport_terminal_1798026669248.jpg';
+import jodhpurJunctionImg from '../assets/images/jodhpur_junction_station_1798026673206.jpg';
+import jodhpurBusStandImg from '../assets/images/jodhpur_bus_stand_1798026672160.jpg';
+import registrationPaymentBannerImg from '../assets/images/registration_payment_banner_1798026992480.jpg';
+import accommodationBannerImg from '../assets/images/accommodation_banner_clean_1798027425414.jpg';
+import committeesBannerImg from '../assets/images/committees_banner_1798027356274.jpg';
+import abstractsBannerImg from '../assets/images/abstracts_banner_1798027357775.jpg';
+import awardsBannerImg from '../assets/images/awards_banner_clean_1798027393043.jpg';
+import workshopsBannerImg from '../assets/images/workshops_banner_1798027360140.jpg';
+import mascotBannerImg from '../assets/images/mascot_banner_clean_1798027422648.jpg';
+import quizBannerImg from '../assets/images/quiz_banner_1798027392269.jpg';
+import brochureBannerImg from '../assets/images/brochure_banner_1798027392556.jpg';
+import galleryBannerImg from '../assets/images/gallery_banner_clean_1798027422798.jpg';
+import contactBannerImg from '../assets/images/contact_banner_1798027392638.jpg';
+
 export const ASSETS = {
   heroMehrangarh: '/src/assets/images/hero_jodhpur_mehrangarh_1796459239668.jpg',
   maruMascot: '/src/assets/images/maru_mascot_ambassador_1796459248864.jpg',
-  jaswantThada: '/src/assets/images/jodhpur_jaswant_thada_1796459240882.jpg',
-  umaidBhawan: '/src/assets/images/jodhpur_umaid_bhawan_1796459250712.jpg',
-  sardarMarket: '/src/assets/images/jodhpur_sardar_market_1796459242572.jpg',
-  culinaryThali: '/src/assets/images/jodhpur_culinary_thali_1796459252784.jpg',
+  jaswantThada: '/assets/jodhpur/jaswant_thada.jpg',
+  umaidBhawan: '/assets/jodhpur/umaid_bhawan.jpg',
+  sardarMarket: '/assets/jodhpur/shopping.jpg',
+  culinaryThali: '/assets/jodhpur/cuisine.jpg',
   droneAerial: '/src/assets/images/jodhpur_drone_aerial_1796460875012.jpg',
   conferenceAuditorium: '/src/assets/images/jodhpur_conference_auditorium_1796460876485.jpg',
   maruNamaskar: '/src/assets/images/maru_namaskar.webp',
+  jodhpurAirport: jodhpurAirportImg,
+  jodhpurJunction: jodhpurJunctionImg,
+  jodhpurBusStand: jodhpurBusStandImg,
+  registrationBanner: registrationPaymentBannerImg,
+  hostInstituteCampus: '/assets/aistudio/building__1__8aa9d2aa.jpg',
+  accommodationBanner: accommodationBannerImg,
+  committeesBanner: committeesBannerImg,
+  abstractsBanner: abstractsBannerImg,
+  awardsBanner: awardsBannerImg,
+  workshopsBanner: workshopsBannerImg,
+  mascotBanner: mascotBannerImg,
+  quizBanner: quizBannerImg,
+  brochureBanner: brochureBannerImg,
+  galleryBanner: galleryBannerImg,
+  contactBanner: contactBannerImg,
+  incredibleMehrangarh: '/assets/jodhpur/mehrangarh.jpg',
+  incredibleToorji: '/assets/jodhpur/toorji_jhalra.jpg',
+  incredibleMandore: '/assets/jodhpur/mandore.jpg',
+  incredibleKaylana: '/assets/jodhpur/kaylana_lake.jpg',
+  incredibleChokhelao: '/assets/jodhpur/chokhelao_bagh.jpg',
+  incredibleBlueCity: '/assets/jodhpur/blue_city_hub.jpg',
 } as const;
 
 export const OFFICIAL_LINKS = {

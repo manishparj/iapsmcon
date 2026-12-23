@@ -246,14 +246,14 @@ export function RegistrationWizard() {
       </div>
 
       {/* Registration Edition & Host Banner */}
-      <header className="bg-[#0D172A] text-white border border-[#24324E] rounded-xl p-6 sm:p-8 space-y-3 shadow-lg">
+      <header className="bg-[#0D172A] text-white border border-[#24324E] rounded-xl p-5 sm:p-8 space-y-3 shadow-lg">
         <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B]">
           55th Annual National Conference of IAPSM · 11–14 February 2028
         </p>
         <h2
           id="registration-title"
           tabIndex={-1}
-          className="font-serif text-3xl sm:text-4xl font-semibold text-white"
+          className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-white"
         >
           Online Registration &amp; Payment
         </h2>
@@ -737,7 +737,7 @@ export function RegistrationWizard() {
         {/* Sticky Live Fee Summary Sidebar */}
         <aside
           aria-labelledby="reg-summary-title"
-          className="lg:col-span-4 lg:sticky lg:top-[124px] bg-white border border-[#E0D8C8] rounded-xl p-6 space-y-5 shadow-md"
+          className="lg:col-span-4 lg:sticky lg:top-16 bg-white border border-[#E0D8C8] rounded-xl p-5 sm:p-6 space-y-5 shadow-md"
         >
           <div className="flex items-baseline justify-between gap-2 border-b border-[#EFEAE0] pb-3.5">
             <h3

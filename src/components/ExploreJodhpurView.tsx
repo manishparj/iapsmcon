@@ -153,52 +153,128 @@ export function ExploreJodhpurView({
   return (
     <div className="pb-20 space-y-12">
       {/* Focused Travel & Host City Hero Banner */}
-      <SpatialParallaxBanner
-        className={`border-b border-[#E0D8C8] bg-[#0D172A] ${
-          focus === 'jodhpur' ? 'min-h-[380px]' : 'min-h-[260px]'
-        } flex items-end`}
-        background={
-          <>
-            <ResilientImage
-              src={ASSETS.umaidBhawan}
-              alt="Umaid Bhawan Palace in Jodhpur bathed in golden hour Rajasthan sunlight"
-              fallbackTitle={heroTitle}
-              className="w-full h-full object-cover object-center"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0B1426]/95 via-[#0B1426]/55 to-[#0B1426]/20"
-            />
-            <div className="absolute inset-0 z-[4] opacity-75">
-              <AmbientDesertCanvas />
-            </div>
-          </>
-        }
-      >
-        <div className="max-w-6xl mx-auto w-full px-6 py-10 space-y-3">
-          <p
-            className={`tracking-widest text-[#E8C57B] font-medium ${
-              focus === 'jodhpur' ? 'font-hindi text-sm' : 'font-mono text-xs uppercase'
-            }`}
-          >
-            {heroEyebrow}
-          </p>
-          <KineticHeadline
-            as="h1"
-            text={heroTitle}
-            className="font-serif text-4xl sm:text-5xl font-semibold text-white max-w-3xl leading-[1.08]"
+      {focus === 'venue' ? (
+        <section className="relative overflow-hidden border-b border-[#E0D8C8] bg-[#0D172A]">
+          <div className="grid grid-cols-1 sm:grid-cols-3 w-full">
+            {[
+              {
+                src: ASSETS.jodhpurAirport,
+                label: 'Jodhpur Airport (JDH)',
+                alt: 'Jodhpur Civil Airport sandstone terminal exterior',
+              },
+              {
+                src: ASSETS.jodhpurJunction,
+                label: 'Jodhpur Junction (JU)',
+                alt: 'Jodhpur Junction Railway Station heritage sandstone facade',
+              },
+              {
+                src: ASSETS.jodhpurBusStand,
+                label: 'Central Bus Stand (RSRTC)',
+                alt: 'Jodhpur Central Bus Stand terminal with regional buses',
+              },
+            ].map((panel) => (
+              <div
+                key={panel.label}
+                className="relative aspect-[16/7] sm:aspect-auto sm:h-[340px] lg:h-[380px] w-full overflow-hidden border-b sm:border-b-0 sm:border-r border-white/15 last:border-b-0 last:border-r-0 group"
+              >
+                <ResilientImage
+                  src={panel.src}
+                  alt={panel.alt}
+                  fallbackTitle={panel.label}
+                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                />
+                <span className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 z-10 px-2.5 py-1 rounded bg-[#0B1426]/80 backdrop-blur-sm border border-white/25 text-[11px] font-medium text-white tracking-wide">
+                  {panel.label}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div
+            aria-hidden="true"
+            className="hidden sm:block pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1426]/95 via-[#0B1426]/42 to-transparent"
           />
-          <p className="text-sm sm:text-base text-white/90 max-w-2xl leading-relaxed">{heroDesc}</p>
-        </div>
-      </SpatialParallaxBanner>
+
+          <div className="relative sm:absolute sm:inset-x-0 sm:bottom-0 z-10 bg-[#0B1426] sm:bg-transparent">
+            <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8 space-y-2">
+              <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
+                {heroEyebrow}
+              </p>
+              <KineticHeadline
+                as="h1"
+                text={heroTitle}
+                className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-white max-w-3xl leading-[1.08]"
+              />
+              <p className="text-xs sm:text-sm md:text-base text-white/90 max-w-2xl leading-relaxed">
+                {heroDesc}
+              </p>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <SpatialParallaxBanner
+          className={`border-b border-[#E0D8C8] bg-[#0D172A] ${
+            focus === 'jodhpur'
+              ? 'min-h-[380px]'
+              : focus === 'accommodation'
+                ? 'min-h-[290px] sm:min-h-[330px]'
+                : 'min-h-[260px]'
+          } flex items-end`}
+          background={
+            <>
+              <ResilientImage
+                src={focus === 'accommodation' ? ASSETS.accommodationBanner : ASSETS.umaidBhawan}
+                alt={
+                  focus === 'accommodation'
+                    ? 'Heritage hotel courtyard illuminated at twilight in Jodhpur, Rajasthan'
+                    : 'Umaid Bhawan Palace in Jodhpur bathed in golden hour Rajasthan sunlight'
+                }
+                fallbackTitle={heroTitle}
+                className="w-full h-full object-cover object-center"
+              />
+              <div
+                aria-hidden="true"
+                className={
+                  focus === 'accommodation'
+                    ? 'absolute inset-0 bg-gradient-to-t from-[#081022]/94 via-[#081022]/45 to-[#081022]/15'
+                    : 'absolute inset-0 bg-gradient-to-t from-[#0B1426]/95 via-[#0B1426]/55 to-[#0B1426]/20'
+                }
+              />
+              {focus === 'jodhpur' && (
+                <div className="absolute inset-0 z-[4] opacity-75">
+                  <AmbientDesertCanvas />
+                </div>
+              )}
+            </>
+          }
+        >
+          <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-3">
+            <p
+              className={`tracking-widest text-[#E8C57B] font-medium ${
+                focus === 'jodhpur' ? 'font-hindi text-sm' : 'font-mono text-xs uppercase'
+              }`}
+            >
+              {heroEyebrow}
+            </p>
+            <KineticHeadline
+              as="h1"
+              text={heroTitle}
+              className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-white max-w-3xl leading-[1.08]"
+            />
+            <p className="text-sm sm:text-base text-white/90 max-w-2xl leading-relaxed">
+              {heroDesc}
+            </p>
+          </div>
+        </SpatialParallaxBanner>
+      )}
 
       {/* Section Sub-Navigation (ONLY for Explore Host City) */}
       {focus === 'jodhpur' && (
-      <div className="max-w-6xl mx-auto px-6 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
         <div
           role="tablist"
           aria-label="Explore Jodhpur sections"
-          className="flex flex-wrap items-center gap-1 p-1 bg-[#EFEAE0] rounded-lg w-fit"
+          className="flex flex-wrap items-center gap-1 p-1 bg-[#EFEAE0] rounded-lg w-full sm:w-fit"
         >
           {[
             { id: 'heritage' as const, label: 'Heritage & Map (10)' },
@@ -243,7 +319,7 @@ export function ExploreJodhpurView({
       <CinematicTabStage sceneKey={`${focus}-${activeTab}`}>
       {/* TAB 1: Discover Jodhpur, Interactive Map & All 10 Heritage Landmarks */}
       {focus === 'jodhpur' && activeTab === 'heritage' && (
-        <section id="jodhpur" className="scroll-mt-32 max-w-6xl mx-auto px-6 space-y-12">
+        <section id="jodhpur" className="scroll-mt-32 max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
           {/* Famous Jodhpur Signatures Strip */}
           <ScrollReveal3D>
             <div className="space-y-4">
@@ -502,7 +578,7 @@ export function ExploreJodhpurView({
 
       {/* TAB 2: Experience Rajasthan — Living Culture, Folk Arts & Responsible Tourism */}
       {focus === 'jodhpur' && activeTab === 'experiences' && (
-        <section className="max-w-6xl mx-auto px-6 space-y-10">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="border-b border-[#E0D8C8] pb-5 space-y-2 max-w-2xl">
             <p className="text-xs tracking-widest uppercase text-[#A84426] font-medium">
               Living Traditions of Marwar
@@ -565,7 +641,7 @@ export function ExploreJodhpurView({
 
       {/* TAB 3: Shopping — Take a Piece of Rajasthan Home */}
       {focus === 'jodhpur' && activeTab === 'shopping' && (
-        <section className="max-w-6xl mx-auto px-6 space-y-12">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-5">
               <SpatialTiltCard intensity={5}>
@@ -654,7 +730,7 @@ export function ExploreJodhpurView({
 
       {/* TAB 4: Taste of Jodhpur — All 8 Iconic Dishes + Allergen Notes */}
       {focus === 'jodhpur' && activeTab === 'cuisine' && (
-        <section className="max-w-6xl mx-auto px-6 space-y-10">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
           <ScrollReveal3D>
             <div className="bg-white border border-[#E0D8C8] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
               <div className="lg:col-span-6 aspect-[4/3] lg:aspect-auto bg-[#EFEAE0]">
@@ -743,7 +819,7 @@ export function ExploreJodhpurView({
 
       {/* TAB 5: All 5 Delegate Itineraries (Options A–E) + Beyond Jodhpur & Extend Rajasthan */}
       {focus === 'jodhpur' && activeTab === 'itineraries' && (
-        <section className="max-w-6xl mx-auto px-6 space-y-14">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-14">
           {/* 5 Delegate Itineraries */}
           <div className="space-y-6">
             <div className="border-b border-[#E0D8C8] pb-5 space-y-2">
@@ -900,7 +976,7 @@ export function ExploreJodhpurView({
 
       {/* HOW TO REACH VENUE ONLY (#venue) */}
       {focus === 'venue' && (
-        <section className="max-w-6xl mx-auto px-6 space-y-12">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
           <div id="venue" className="scroll-mt-32 space-y-6">
             <div>
               <p className="text-xs tracking-widest uppercase text-[#B07C25] font-medium">
@@ -913,46 +989,153 @@ export function ExploreJodhpurView({
                 {OFFICIAL_PENDING_NOTICES.venue}
               </p>
               <p className="text-xs text-[#525866] mt-1">
-                Proposed Host Institutions: ICMR–NIHR Jodhpur & Department of Community Medicine,
-                Dr. SNMC, Jodhpur.
+                Host Institutions: ICMR–NIHR Jodhpur (New Pali Road, Jodhpur – 342005) &amp;
+                Department of Community Medicine, Dr. SNMC, Jodhpur.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {VENUE_CONNECTIVITY.map((conn) => (
-                <SpatialTiltCard key={conn.mode} intensity={4}>
-                  <div className="bg-white border border-[#E0D8C8] rounded-lg p-6 h-full space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#183D7A]">{conn.mode}</span>
-                      {conn.mode === 'By Air' ? (
-                        <Plane className="w-4 h-4 text-[#B07C25]" aria-hidden="true" />
-                      ) : conn.mode === 'By Rail' ? (
-                        <Train className="w-4 h-4 text-[#B07C25]" aria-hidden="true" />
-                      ) : (
-                        <MapPin className="w-4 h-4 text-[#B07C25]" aria-hidden="true" />
-                      )}
+            {/* Distances from Airport, Jodhpur Junction, Bhagat Ki Kothi & Central Bus Stand */}
+            <div className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm">
+              <div className="p-5 sm:p-6 border-b border-[#EFEAE0] bg-[#FAF8F4]">
+                <p className="font-mono text-xs uppercase tracking-widest text-[#B07C25] font-semibold">
+                  Road Distances to Venue
+                </p>
+                <h3 className="font-serif text-2xl font-semibold text-[#171A21] mt-1">
+                  Distance from Airport, Railway Stations &amp; Bus Stand
+                </h3>
+                <p className="text-xs sm:text-sm text-[#525866] mt-1">
+                  Approximate driving distance and travel time to ICMR–NIHR, New Pali Road, Jodhpur.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:gap-px bg-[#EFEAE0]">
+                {[
+                  {
+                    mode: 'Airport',
+                    hub: 'Jodhpur Civil Airport (JDH)',
+                    sub: 'Ratanada, Jodhpur',
+                    distance: '4.8 km',
+                    time: '~12 min drive',
+                    mapsUrl:
+                      'https://www.google.com/maps/dir/?api=1&origin=Jodhpur+Airport+JDH&destination=ICMR+NIIRNCD+New+Pali+Road+Jodhpur',
+                  },
+                  {
+                    mode: 'Railway Station (Main)',
+                    hub: 'Jodhpur Junction (JU)',
+                    sub: 'Station Road, Jodhpur',
+                    distance: '5.4 km',
+                    time: '~14 min drive',
+                    mapsUrl:
+                      'https://www.google.com/maps/dir/?api=1&origin=Jodhpur+Junction+Railway+Station&destination=ICMR+NIIRNCD+New+Pali+Road+Jodhpur',
+                  },
+                  {
+                    mode: 'Railway Station',
+                    hub: 'Bhagat Ki Kothi (BGKT)',
+                    sub: 'Secondary Mainline Station',
+                    distance: '4.0 km',
+                    time: '~10 min drive',
+                    mapsUrl:
+                      'https://www.google.com/maps/dir/?api=1&origin=Bhagat+Ki+Kothi+Railway+Station+Jodhpur&destination=ICMR+NIIRNCD+New+Pali+Road+Jodhpur',
+                  },
+                  {
+                    mode: 'Bus Stand',
+                    hub: 'Central Bus Stand (RSRTC)',
+                    sub: 'Paota / Raika Bagh, Jodhpur',
+                    distance: '7.0 km',
+                    time: '~18 min drive',
+                    mapsUrl:
+                      'https://www.google.com/maps/dir/?api=1&origin=RSRTC+Bus+Stand+Paota+Jodhpur&destination=ICMR+NIIRNCD+New+Pali+Road+Jodhpur',
+                  },
+                ].map((hub) => (
+                  <div
+                    key={hub.hub}
+                    className="bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 hover:bg-[#FCFBF8] transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="space-y-1">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-[#0E6B6B] inline-flex items-center gap-1.5">
+                          {hub.mode === 'Airport' ? (
+                            <Plane className="w-3.5 h-3.5 text-[#B07C25]" aria-hidden="true" />
+                          ) : hub.mode.startsWith('Railway') ? (
+                            <Train className="w-3.5 h-3.5 text-[#B07C25]" aria-hidden="true" />
+                          ) : (
+                            <MapPin className="w-3.5 h-3.5 text-[#B07C25]" aria-hidden="true" />
+                          )}
+                          {hub.mode}
+                        </span>
+                        <h4 className="font-serif text-lg sm:text-xl font-semibold text-[#171A21]">
+                          {hub.hub}
+                        </h4>
+                        <p className="text-xs text-[#525866]">{hub.sub}</p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className="font-mono text-lg font-bold text-[#183D7A] tabular-nums">
+                          {hub.distance}
+                        </p>
+                        <p className="text-xs text-[#525866] tabular-nums">{hub.time}</p>
+                      </div>
                     </div>
-                    <h3 className="font-serif text-lg font-semibold text-[#171A21]">{conn.hub}</h3>
-                    <p className="font-mono text-xs text-[#0E6B6B] tabular-nums">{conn.distance}</p>
-                    <p className="text-sm text-[#3E434E] leading-relaxed">{conn.details}</p>
+
+                    <div>
+                      <a
+                        href={hub.mapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-[#183D7A] border border-[#D8CFBE] hover:border-[#183D7A] hover:bg-[#FAF8F4] rounded-md transition-colors"
+                      >
+                        Get Directions on Google Maps
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      </a>
+                    </div>
                   </div>
-                </SpatialTiltCard>
-              ))}
+                ))}
+              </div>
             </div>
 
-            {/* Embedded Live GPS & OpenStreetMap Venue Locator */}
-            <JodhpurInteractiveMap />
+            {/* Embedded Google Map for Venue */}
+            <div className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm">
+              <div className="p-4 sm:px-6 sm:py-4 border-b border-[#EFEAE0] bg-[#FAF8F4] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="font-serif text-xl font-semibold text-[#171A21]">
+                    Google Map — ICMR–NIHR, Jodhpur
+                  </h3>
+                  <p className="text-xs text-[#525866]">
+                    New Pali Road, Jodhpur, Rajasthan – 342005
+                  </p>
+                </div>
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=ICMR+NIIRNCD+New+Pali+Road+Jodhpur+342005"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] rounded-md transition-colors whitespace-nowrap"
+                >
+                  Open in Google Maps
+                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                </a>
+              </div>
+              <div className="w-full h-[360px] sm:h-[440px] bg-[#EFEAE0]">
+                <iframe
+                  title="Google Map of ICMR–NIHR Jodhpur Conference Venue"
+                  src="https://maps.google.com/maps?q=ICMR+NIIRNCD+New+Pali+Road+Jodhpur+Rajasthan+342005&t=&z=13&ie=UTF8&iwloc=&output=embed"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="w-full h-full border-0 block"
+                />
+              </div>
+            </div>
+
           </div>
         </section>
       )}
 
       {/* ACCOMMODATION ONLY (#accommodation) */}
       {focus === 'accommodation' && (
-        <section className="max-w-6xl mx-auto px-6 space-y-12">
-          <div id="accommodation" className="scroll-mt-32 space-y-5">
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+          <div id="accommodation" className="scroll-mt-32 space-y-6">
             <div>
-              <p className="text-xs tracking-widest uppercase text-[#0E6B6B] font-medium">
-                Delegate Hospitality · Indicative Tariffs
+              <p className="font-mono text-xs tracking-widest uppercase text-[#0E6B6B] font-semibold">
+                Delegate Hospitality · Jodhpur
               </p>
               <h2 className="font-serif text-3xl font-semibold text-[#171A21] mt-1">
                 Accommodation
@@ -960,36 +1143,70 @@ export function ExploreJodhpurView({
               <p className="text-sm font-medium text-[#183D7A] mt-1">
                 {OFFICIAL_PENDING_NOTICES.accommodation}
               </p>
+              <p className="text-xs text-[#525866] mt-1">
+                Approximate road distances and estimated drive times from ICMR–NIHR, New Pali Road,
+                Jodhpur.
+              </p>
             </div>
 
-            <div className="bg-white border border-[#E0D8C8] rounded-lg overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[680px]">
-                <thead>
-                  <tr className="border-b border-[#E0D8C8] bg-[#FAF8F4] text-xs font-semibold text-[#525866]">
-                    <th className="py-3.5 px-5">Category</th>
-                    <th className="py-3.5 px-5">Representative Properties / Zones</th>
-                    <th className="py-3.5 px-5">Indicative Tariff</th>
-                    <th className="py-3.5 px-5">Access & Suitability</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EFEAE0] text-sm">
-                  {ACCOMMODATION_TIERS.map((hotel) => (
-                    <tr key={hotel.tier} className="align-top">
-                      <td className="py-4 px-5 font-semibold text-[#171A21]">{hotel.tier}</td>
-                      <td className="py-4 px-5 text-[#3E434E]">{hotel.examples}</td>
-                      <td className="py-4 px-5 font-mono text-xs text-[#183D7A] font-medium whitespace-nowrap tabular-nums">
-                        {hotel.indicativeTariff}
-                      </td>
-                      <td className="py-4 px-5 text-xs text-[#525866] leading-relaxed">
-                        <span className="font-medium text-[#171A21] block mb-0.5">
-                          {hotel.distance}
-                        </span>
-                        {hotel.suitability}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="space-y-6">
+              {ACCOMMODATION_TIERS.map((category) => (
+                <div
+                  key={category.tier}
+                  className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm"
+                >
+                  <div className="px-5 py-4 bg-[#FAF8F4] border-b border-[#E0D8C8] flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
+                      {category.tier}
+                    </h3>
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#0E6B6B] font-semibold">
+                      {category.hotels.length} Properties
+                    </span>
+                  </div>
+
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#EFEAE0] bg-[#FCFBF8] text-xs font-semibold text-[#525866]">
+                          <th className="py-3 px-5">Hotel / Property</th>
+                          <th className="py-3 px-5 hidden sm:table-cell">Area</th>
+                          <th className="py-3 px-5 text-right whitespace-nowrap">
+                            Distance &amp; Est. Time
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#EFEAE0] text-sm">
+                        {category.hotels.map((hotel) => (
+                          <tr
+                            key={hotel.name}
+                            className="hover:bg-[#FAF8F4] transition-colors"
+                          >
+                            <td className="py-3.5 px-5">
+                              <span className="font-semibold text-[#171A21] block">
+                                {hotel.name}
+                              </span>
+                              <span className="text-xs text-[#525866] sm:hidden">
+                                {hotel.area}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-5 text-xs text-[#525866] hidden sm:table-cell">
+                              {hotel.area}
+                            </td>
+                            <td className="py-3.5 px-5 text-right whitespace-nowrap tabular-nums">
+                              <span className="font-mono text-xs sm:text-sm font-bold text-[#183D7A] block">
+                                {hotel.distanceKm}
+                              </span>
+                              <span className="text-[11px] text-[#525866]">
+                                {hotel.estTime}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
 

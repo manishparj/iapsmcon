@@ -54,22 +54,19 @@ export function PartnersView() {
     <div id="contact" className="pb-20 space-y-12 scroll-mt-32">
       {/* Compact Header */}
       <SpatialParallaxBanner
-        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] flex items-end"
+        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] sm:min-h-[300px] flex items-end"
         background={
           <>
             <ResilientImage
-              src={ASSETS.conferenceAuditorium}
-              alt="IAPSMCON 2028 Jodhpur conference venue"
+              src={ASSETS.contactBanner}
+              alt="Conference secretariat reception helpdesk in sandstone and royal blue"
               fallbackTitle="Contact Us"
               className="w-full h-full object-cover object-center"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0A1326]/95 via-[#0A1326]/65 to-[#0A1326]/30"
+              className="absolute inset-0 bg-gradient-to-r from-[#0A1326]/92 via-[#0A1326]/55 to-[#0A1326]/15"
             />
-            <div className="absolute inset-0 z-[4] opacity-70">
-              <AmbientDesertCanvas />
-            </div>
           </>
         }
       >
@@ -204,7 +201,7 @@ export function PartnersView() {
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between sm:justify-end gap-5 pl-13 sm:pl-0">
+                  <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-5 pt-2 sm:pt-0 border-t border-[#EFEAE0] sm:border-t-0">
                     <div className="text-left sm:text-right">
                       <p className="font-mono text-base font-bold text-[#183D7A] tabular-nums">
                         {hub.distance}

@@ -1,0 +1,6 @@
+{
+  "name": "IAPSMCON 2028 — Jodhpur",
+  "description": "National Conference of the Indian Association of Preventive and Social Medicine (IAPSMCON 2028), hosted by ICMR–NIHR Jodhpur in February 2028 under the theme Tradition Meets Tomorrow.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

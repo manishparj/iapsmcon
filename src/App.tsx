@@ -3,11 +3,14 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUp, ChevronDown, ExternalLink, Menu, X } from 'lucide-react';
 import { CONFERENCE_META, OFFICIAL_LINKS } from './data/conferenceData';
 import type {
+  AboutFocus,
   JodhpurSubTab,
   NavSection,
   NavigateTarget,
+  PortalFocus,
   PortalSubTab,
   ProgrammeFocus,
+  TravelFocus,
 } from './types/navigation';
 import { AboutView } from './components/AboutView';
 import { ExploreJodhpurView } from './components/ExploreJodhpurView';
@@ -39,31 +42,31 @@ const NAV_GROUPS: NavGroup[] = [
         id: 'host',
         label: 'Host Institution',
         href: '#host',
-        target: { section: 'about', anchorId: 'host' },
+        target: { section: 'about', aboutFocus: 'host' },
       },
       {
         id: 'about',
         label: 'About the Conference',
         href: '#about',
-        target: { section: 'about', anchorId: 'about' },
+        target: { section: 'about', aboutFocus: 'about' },
       },
       {
         id: 'committees',
         label: 'Committees & Organizing Team',
         href: '#committees',
-        target: { section: 'about', anchorId: 'committees' },
+        target: { section: 'about', aboutFocus: 'committees' },
       },
       {
         id: 'mascot',
         label: 'Our Mascot',
         href: '#mascot',
-        target: { section: 'about', anchorId: 'mascot' },
+        target: { section: 'about', aboutFocus: 'mascot' },
       },
       {
         id: 'theme',
         label: 'Our Cultural Theme',
         href: '#theme',
-        target: { section: 'about', anchorId: 'theme' },
+        target: { section: 'about', aboutFocus: 'theme' },
       },
     ],
   },
@@ -75,13 +78,13 @@ const NAV_GROUPS: NavGroup[] = [
         id: 'fees',
         label: 'Guidelines & Fee Structure',
         href: '#fees',
-        target: { section: 'portal', portalTab: 'registration', anchorId: 'fees' },
+        target: { section: 'portal', portalTab: 'registration', portalFocus: 'fees' },
       },
       {
         id: 'registration',
         label: 'Online Registration',
         href: '#registration',
-        target: { section: 'portal', portalTab: 'registration', anchorId: 'registration' },
+        target: { section: 'portal', portalTab: 'registration', portalFocus: 'registration' },
       },
     ],
   },
@@ -93,31 +96,31 @@ const NAV_GROUPS: NavGroup[] = [
         id: 'abstracts',
         label: 'Abstract Submission',
         href: '#abstracts',
-        target: { section: 'portal', portalTab: 'abstracts', anchorId: 'abstracts' },
+        target: { section: 'portal', portalTab: 'abstracts', portalFocus: 'abstracts' },
       },
       {
         id: 'awards',
         label: 'Award Categories',
         href: '#awards',
-        target: { section: 'programme', programmeFocus: 'awards', anchorId: 'awards' },
+        target: { section: 'programme', programmeFocus: 'awards' },
       },
       {
         id: 'workshops',
         label: 'Pre-Conference Workshops',
         href: '#workshops',
-        target: { section: 'programme', programmeFocus: 'workshops', anchorId: 'workshops' },
+        target: { section: 'programme', programmeFocus: 'workshops' },
       },
       {
         id: 'programme',
         label: 'Scientific Program',
         href: '#programme',
-        target: { section: 'programme', programmeFocus: 'all', anchorId: 'programme' },
+        target: { section: 'programme', programmeFocus: 'all' },
       },
       {
         id: 'quiz',
         label: 'Public Health Quiz',
         href: '#quiz',
-        target: { section: 'programme', programmeFocus: 'quiz', anchorId: 'quiz' },
+        target: { section: 'programme', programmeFocus: 'quiz' },
       },
     ],
   },
@@ -129,19 +132,19 @@ const NAV_GROUPS: NavGroup[] = [
         id: 'accommodation',
         label: 'Accommodation',
         href: '#accommodation',
-        target: { section: 'jodhpur', jodhpurTab: 'travel', anchorId: 'accommodation' },
+        target: { section: 'jodhpur', jodhpurTab: 'travel', travelFocus: 'accommodation' },
       },
       {
         id: 'venue',
         label: 'How to Reach Venue',
         href: '#venue',
-        target: { section: 'jodhpur', jodhpurTab: 'travel', anchorId: 'venue' },
+        target: { section: 'jodhpur', jodhpurTab: 'travel', travelFocus: 'venue' },
       },
       {
         id: 'jodhpur',
         label: 'Explore Host City',
         href: '#jodhpur',
-        target: { section: 'jodhpur', jodhpurTab: 'heritage', anchorId: 'jodhpur' },
+        target: { section: 'jodhpur', jodhpurTab: 'heritage', travelFocus: 'jodhpur' },
       },
     ],
   },
@@ -153,13 +156,13 @@ const NAV_GROUPS: NavGroup[] = [
         id: 'brochure',
         label: 'Brochure',
         href: '#brochure',
-        target: { section: 'portal', portalTab: 'downloads', anchorId: 'brochure' },
+        target: { section: 'portal', portalTab: 'downloads', portalFocus: 'brochure' },
       },
       {
         id: 'gallery',
         label: 'Gallery',
         href: '#gallery',
-        target: { section: 'portal', portalTab: 'downloads', anchorId: 'gallery' },
+        target: { section: 'portal', portalTab: 'downloads', portalFocus: 'gallery' },
       },
     ],
   },
@@ -189,71 +192,51 @@ function getRouteKey(section: NavSection, portalTab: PortalSubTab): string {
   return section;
 }
 
-function InstitutionalPartnerMarks() {
+function InstitutionalPartnerMarks({ compact = false }: { compact?: boolean }) {
   return (
-    <div className="hidden md:flex items-center gap-4 shrink-0">
-      {/* ICMR–NIHR Jodhpur Official Crest Lockup */}
+    <div
+      className={
+        compact
+          ? 'flex md:hidden items-center justify-between gap-3 px-4 py-2 border-t border-[#EAE2D3] bg-white'
+          : 'hidden md:flex items-center gap-3 shrink-0'
+      }
+    >
+      {/* ICMR–NIHR Jodhpur Official Horizontal Hindi Logo */}
       <a
         href={OFFICIAL_LINKS.hostInstitute}
         target="_blank"
         rel="noopener noreferrer"
         title="ICMR–National Institute of Health Research, Jodhpur"
-        className="group inline-flex items-center gap-2.5 pl-3 pr-3.5 py-1.5 rounded-md border border-[#E0D8C8] bg-white hover:border-[#183D7A] transition-colors"
+        className="inline-flex items-center bg-white border border-[#E0D8C8] hover:border-[#183D7A] rounded-md px-2 py-1 transition-colors shrink-0"
       >
-        <svg
-          viewBox="0 0 36 36"
-          fill="none"
-          aria-hidden="true"
-          className="w-7 h-7 shrink-0 text-[#183D7A]"
-        >
-          <circle cx="18" cy="18" r="16" stroke="currentColor" strokeWidth="1.6" />
-          <circle cx="18" cy="18" r="12" stroke="#B07C25" strokeWidth="1" strokeDasharray="2 2" />
-          <path
-            d="M18 8V28M12 14C14.5 11.5 21.5 11.5 24 14M13 21C15.5 23.5 20.5 23.5 23 21"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <circle cx="18" cy="18" r="2.6" fill="#0E6B6B" />
-        </svg>
-        <span className="leading-tight text-left">
-          <span className="block font-mono text-[10px] font-bold tracking-wider text-[#183D7A] group-hover:text-[#102B59]">
-            ICMR–NIHR
-          </span>
-          <span className="block text-[10px] text-[#525866] whitespace-nowrap">
-            Jodhpur · Host Institute
-          </span>
-        </span>
+        <img
+          src="/assets/aistudio/NIHR_Horizontal_Hindi__4__9dfeb31c.png"
+          alt="ICMR–National Institute of Health Research, Jodhpur"
+          className={
+            compact
+              ? 'h-9 w-auto max-w-[180px] object-contain'
+              : 'h-11 w-auto object-contain'
+          }
+        />
       </a>
 
-      {/* IAPSM National Emblem Lockup */}
+      {/* IAPSM National Official Logo */}
       <a
         href={OFFICIAL_LINKS.iapsm}
         target="_blank"
         rel="noopener noreferrer"
         title="Indian Association of Preventive and Social Medicine"
-        className="group inline-flex items-center gap-2 pl-2.5 pr-3 py-1.5 rounded-md border border-[#E0D8C8] bg-white hover:border-[#183D7A] transition-colors"
+        className="inline-flex items-center bg-white border border-[#E0D8C8] hover:border-[#183D7A] rounded-md px-2 py-1 transition-colors shrink-0"
       >
-        <svg
-          viewBox="0 0 36 36"
-          fill="none"
-          aria-hidden="true"
-          className="w-7 h-7 shrink-0 text-[#0E6B6B]"
-        >
-          <circle cx="18" cy="18" r="16" fill="#183D7A" />
-          <circle cx="18" cy="18" r="13.5" stroke="#E8C57B" strokeWidth="1.2" />
-          <path
-            d="M18 10V26M14 14.5C15.5 13 20.5 13 22 14.5C23.5 16 14 19 14 21.5C14 23 20.5 23.5 22 22"
-            stroke="#FFFFFF"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <circle cx="18" cy="10" r="1.8" fill="#E8C57B" />
-        </svg>
-        <span className="leading-tight text-left">
-          <span className="block font-serif text-xs font-bold text-[#183D7A]">IAPSM</span>
-          <span className="block text-[10px] text-[#525866] whitespace-nowrap">Est. 1974</span>
-        </span>
+        <img
+          src="/assets/iapsm-logo.png"
+          alt="Indian Association of Preventive and Social Medicine"
+          className={
+            compact
+              ? 'h-9 w-auto max-w-[140px] object-contain'
+              : 'h-11 w-auto object-contain'
+          }
+        />
       </a>
     </div>
   );
@@ -261,8 +244,11 @@ function InstitutionalPartnerMarks() {
 
 export default function App() {
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
+  const [aboutFocus, setAboutFocus] = useState<AboutFocus>('host');
   const [portalTab, setPortalTab] = useState<PortalSubTab>('registration');
+  const [portalFocus, setPortalFocus] = useState<PortalFocus>('registration');
   const [jodhpurTab, setJodhpurTab] = useState<JodhpurSubTab>('heritage');
+  const [travelFocus, setTravelFocus] = useState<TravelFocus>('jodhpur');
   const [programmeFocus, setProgrammeFocus] = useState<ProgrammeFocus>('all');
   const [activeSubId, setActiveSubId] = useState<string>('home');
   const [navDirection, setNavDirection] = useState<number>(1);
@@ -307,8 +293,11 @@ export default function App() {
       (ROUTE_ORDER[nextRouteKey] ?? 0) >= (ROUTE_ORDER[currentRouteKey] ?? 0) ? 1 : -1,
     );
     setActiveSection(target.section);
+    if (target.aboutFocus) setAboutFocus(target.aboutFocus);
     if (target.portalTab) setPortalTab(target.portalTab);
+    if (target.portalFocus) setPortalFocus(target.portalFocus);
     if (target.jodhpurTab) setJodhpurTab(target.jodhpurTab);
+    if (target.travelFocus) setTravelFocus(target.travelFocus);
     if (target.programmeFocus) setProgrammeFocus(target.programmeFocus);
     if (hashId) {
       setActiveSubId(hashId);
@@ -323,8 +312,7 @@ export default function App() {
     setMobileMenuOpen(false);
 
     if (target.anchorId) {
-      // Wait for AnimatePresence exit/enter swap when changing pages, or scroll right away on same page
-      scrollToAnchorWithRetry(target.anchorId, isRouteChanging ? 620 : 90);
+      scrollToAnchorWithRetry(target.anchorId, isRouteChanging ? 420 : 90);
     } else {
       pendingAnchorRef.current = null;
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -333,22 +321,37 @@ export default function App() {
 
   // Backwards-compatible helper for child components calling onNavigate(section, portalTab)
   const handleSimpleNavigate = (section: NavSection, nextPortalTab?: PortalSubTab) => {
+    const fallbackPortalFocus: PortalFocus =
+      nextPortalTab === 'abstracts'
+        ? 'abstracts'
+        : nextPortalTab === 'downloads'
+          ? 'brochure'
+          : 'registration';
     const fallbackHash =
       section === 'overview'
         ? 'home'
         : section === 'portal'
-          ? nextPortalTab === 'abstracts'
-            ? 'abstracts'
-            : nextPortalTab === 'downloads'
-              ? 'brochure'
-              : 'registration'
+          ? fallbackPortalFocus
           : section === 'partners'
             ? 'contact'
             : section === 'about'
               ? 'about'
-              : section;
+              : section === 'jodhpur'
+                ? 'jodhpur'
+                : 'programme';
 
-    navigateTo({ section, portalTab: nextPortalTab }, fallbackHash);
+    navigateTo(
+      {
+        section,
+        aboutFocus: section === 'about' ? 'about' : undefined,
+        portalTab: nextPortalTab,
+        portalFocus: section === 'portal' ? fallbackPortalFocus : undefined,
+        travelFocus: section === 'jodhpur' ? 'jodhpur' : undefined,
+        jodhpurTab: section === 'jodhpur' ? 'heritage' : undefined,
+        programmeFocus: section === 'programme' ? 'all' : undefined,
+      },
+      fallbackHash,
+    );
   };
 
   // Close desktop dropdowns on outside click or Escape
@@ -457,6 +460,9 @@ export default function App() {
               )}
             </button>
           </div>
+
+          {/* Mobile/Compact Partner Logos Strip */}
+          <InstitutionalPartnerMarks compact />
 
           {/* Row 2: Desktop Structured Dropdown Navigation (#conference-nav) */}
           <nav
@@ -697,19 +703,21 @@ export default function App() {
         </header>
         <ScrollProgressRibbon />
 
-        {/* Main Content */}
+        {/* Main Content — Renders only the active submenu option */}
         <main className="flex-1 relative overflow-x-clip">
           <AnimatePresence mode="wait">
             <motion.div
-              key={`${activeSection}-${activeSection === 'portal' ? portalTab : 'main'}`}
+              key={`${activeSection}-${activeSubId}`}
               initial={{ opacity: 0, x: navDirection > 0 ? 16 : -16 }}
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: navDirection > 0 ? -12 : 12 }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
               className="relative"
             >
               {activeSection === 'overview' && <OverviewView onNavigate={handleSimpleNavigate} />}
-              {activeSection === 'about' && <AboutView onNavigate={handleSimpleNavigate} />}
+              {activeSection === 'about' && (
+                <AboutView onNavigate={handleSimpleNavigate} focus={aboutFocus} />
+              )}
               {activeSection === 'programme' && (
                 <ProgrammeView
                   onNavigate={handleSimpleNavigate}
@@ -717,9 +725,11 @@ export default function App() {
                 />
               )}
               {activeSection === 'jodhpur' && (
-                <ExploreJodhpurView initialTab={jodhpurTab} />
+                <ExploreJodhpurView initialTab={jodhpurTab} focus={travelFocus} />
               )}
-              {activeSection === 'portal' && <PortalView initialTab={portalTab} />}
+              {activeSection === 'portal' && (
+                <PortalView initialTab={portalTab} focus={portalFocus} />
+              )}
               {activeSection === 'partners' && <PartnersView />}
             </motion.div>
           </AnimatePresence>
@@ -758,21 +768,32 @@ export default function App() {
                   <li>
                     <button
                       type="button"
-                      onClick={() => navigateTo({ section: 'about', anchorId: 'host' }, 'host')}
+                      onClick={() => navigateTo({ section: 'about', aboutFocus: 'host' }, 'host')}
                       className="hover:text-[#183D7A] hover:underline"
                     >
-                      Host Institution & Committees
+                      Host Institution
                     </button>
                   </li>
                   <li>
                     <button
                       type="button"
                       onClick={() =>
-                        navigateTo({ section: 'about', anchorId: 'mascot' }, 'mascot')
+                        navigateTo({ section: 'about', aboutFocus: 'mascot' }, 'mascot')
                       }
                       className="hover:text-[#183D7A] hover:underline"
                     >
-                      Our Mascot (MARU) & Cultural Theme
+                      Our Mascot (MARU)
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigateTo({ section: 'programme', programmeFocus: 'workshops' }, 'workshops')
+                      }
+                      className="hover:text-[#183D7A] hover:underline"
+                    >
+                      Pre-Conference Workshops
                     </button>
                   </li>
                   <li>
@@ -780,27 +801,13 @@ export default function App() {
                       type="button"
                       onClick={() =>
                         navigateTo(
-                          { section: 'programme', programmeFocus: 'workshops', anchorId: 'workshops' },
-                          'workshops',
-                        )
-                      }
-                      className="hover:text-[#183D7A] hover:underline"
-                    >
-                      Pre-Conference Workshops & Quiz
-                    </button>
-                  </li>
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigateTo(
-                          { section: 'portal', portalTab: 'abstracts', anchorId: 'abstracts' },
+                          { section: 'portal', portalTab: 'abstracts', portalFocus: 'abstracts' },
                           'abstracts',
                         )
                       }
                       className="hover:text-[#183D7A] hover:underline"
                     >
-                      Abstract Submission & Awards
+                      Abstract Submission
                     </button>
                   </li>
                 </ul>
@@ -816,13 +823,13 @@ export default function App() {
                       type="button"
                       onClick={() =>
                         navigateTo(
-                          { section: 'portal', portalTab: 'registration', anchorId: 'fees' },
+                          { section: 'portal', portalTab: 'registration', portalFocus: 'fees' },
                           'fees',
                         )
                       }
                       className="hover:text-[#183D7A] hover:underline"
                     >
-                      Fees & Online Registration
+                      Guidelines &amp; Fees
                     </button>
                   </li>
                   <li>
@@ -830,13 +837,17 @@ export default function App() {
                       type="button"
                       onClick={() =>
                         navigateTo(
-                          { section: 'jodhpur', jodhpurTab: 'travel', anchorId: 'accommodation' },
+                          {
+                            section: 'jodhpur',
+                            jodhpurTab: 'travel',
+                            travelFocus: 'accommodation',
+                          },
                           'accommodation',
                         )
                       }
                       className="hover:text-[#183D7A] hover:underline"
                     >
-                      Accommodation & Venue
+                      Accommodation
                     </button>
                   </li>
                   <li>
@@ -844,13 +855,13 @@ export default function App() {
                       type="button"
                       onClick={() =>
                         navigateTo(
-                          { section: 'portal', portalTab: 'downloads', anchorId: 'brochure' },
+                          { section: 'portal', portalTab: 'downloads', portalFocus: 'brochure' },
                           'brochure',
                         )
                       }
                       className="hover:text-[#183D7A] hover:underline"
                     >
-                      Brochure & Media Gallery
+                      Brochure
                     </button>
                   </li>
                   <li>

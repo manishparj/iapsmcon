@@ -10,7 +10,7 @@ import {
   OFFICIAL_LINKS,
   OFFICIAL_PENDING_NOTICES,
 } from '../data/conferenceData';
-import type { PortalSubTab } from '../types/navigation';
+import type { PortalFocus, PortalSubTab } from '../types/navigation';
 import { AmbientDesertCanvas } from './AmbientDesertCanvas';
 import {
   REFERENCE_FEE_CATEGORIES,
@@ -28,7 +28,42 @@ import {
 
 interface PortalViewProps {
   initialTab: PortalSubTab;
+  focus?: PortalFocus;
 }
+
+const PORTAL_HERO_META: Record<
+  PortalFocus,
+  { eyebrow: string; title: string; subtitle: string }
+> = {
+  fees: {
+    eyebrow: 'Registration · Guidelines & Fee Structure',
+    title: 'Guidelines & Fee Structure',
+    subtitle:
+      'Review registration slabs, category-wise fees including 18% GST, and delegate guidelines.',
+  },
+  registration: {
+    eyebrow: 'Registration · Online Registration',
+    title: 'Online Registration',
+    subtitle:
+      'Preview delegate categories, optional pre-conference workshops, and live GST fee totals.',
+  },
+  abstracts: {
+    eyebrow: 'Scientific & Abstracts · Abstract Submission',
+    title: 'Abstract Submission',
+    subtitle:
+      'Structured abstract guidelines, topic tracks, blind-review requirements, and submission preview.',
+  },
+  brochure: {
+    eyebrow: 'Downloads & Media · Brochure',
+    title: 'Brochure & Downloads',
+    subtitle: 'Official conference brochure outline, circulars, and planned releases.',
+  },
+  gallery: {
+    eyebrow: 'Downloads & Media · Gallery',
+    title: 'Gallery',
+    subtitle: 'Official event photography archive for IAPSMCON 2028, Jodhpur.',
+  },
+};
 
 interface SubmittedAbstract {
   trackingId: string;
@@ -44,12 +79,15 @@ interface SubmittedAbstract {
 
 const ABS_STORAGE_KEY = 'iapsmcon2028_submitted_abstracts';
 
-export function PortalView({ initialTab }: PortalViewProps) {
-  const [activeTab, setActiveTab] = useState<PortalSubTab>(initialTab);
-
-  useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
+export function PortalView({ initialTab, focus }: PortalViewProps) {
+  const effectiveFocus: PortalFocus =
+    focus ??
+    (initialTab === 'abstracts'
+      ? 'abstracts'
+      : initialTab === 'downloads'
+        ? 'brochure'
+        : 'registration');
+  const heroMeta = PORTAL_HERO_META[effectiveFocus];
 
   // --- Abstract State ---
   const [absTitle, setAbsTitle] = useState('');
@@ -172,15 +210,15 @@ export function PortalView({ initialTab }: PortalViewProps) {
 
   return (
     <div className="pb-20 space-y-10">
-      {/* Cinematic Portal Parallax Header */}
+      {/* Focused Portal Header */}
       <SpatialParallaxBanner
-        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[320px] flex items-end"
+        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] flex items-end"
         background={
           <>
             <ResilientImage
               src={ASSETS.droneAerial}
               alt="Aerial view of Jodhpur hosting IAPSMCON 2028"
-              fallbackTitle="IAPSMCON 2028 Delegate Portal"
+              fallbackTitle={heroMeta.title}
               className="w-full h-full object-cover object-center"
             />
             <div
@@ -193,58 +231,26 @@ export function PortalView({ initialTab }: PortalViewProps) {
           </>
         }
       >
-        <div className="max-w-6xl mx-auto w-full px-6 py-12 space-y-6">
-          <div className="space-y-2.5 max-w-2xl">
-            <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
-              Delegate & Academic Services Portal
-            </p>
-            <KineticHeadline
-              as="h1"
-              text="Registration, Abstracts & Official Publications"
-              className="font-serif text-4xl sm:text-5xl font-semibold text-white"
-            />
-            <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-              Complete the 5-step online delegate registration with live GST fee computation, UPI /
-              NEFT payment verification, returning delegate OTP status lookup, structured blind
-              abstracts, and official conference publications.
-            </p>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="Delegate portal sections"
-            className="inline-flex flex-wrap items-center gap-1 p-1 bg-white/15 backdrop-blur-sm rounded-lg"
-          >
-            {[
-              { id: 'registration' as const, label: 'Registration & Fees' },
-              { id: 'abstracts' as const, label: 'Abstract Submission' },
-              { id: 'downloads' as const, label: 'Brochure & Gallery' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  activeTab === tab.id
-                    ? 'bg-[#E8C57B] text-[#171A21] font-semibold shadow-sm'
-                    : 'text-white/85 hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+        <div className="max-w-6xl mx-auto w-full px-6 py-10 space-y-2.5 max-w-3xl">
+          <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
+            {heroMeta.eyebrow}
+          </p>
+          <KineticHeadline
+            as="h1"
+            text={heroMeta.title}
+            className="font-serif text-4xl sm:text-5xl font-semibold text-white"
+          />
+          <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl">
+            {heroMeta.subtitle}
+          </p>
         </div>
       </SpatialParallaxBanner>
 
       <div className="max-w-6xl mx-auto px-6 space-y-10">
-      <CinematicTabStage sceneKey={activeTab}>
-      {/* TAB 1: Registration & Digital QR Pass */}
-      {activeTab === 'registration' && (
-        <section className="space-y-12">
-          {/* Reference-Exact Fee Schedule Table (#fees) */}
+      <CinematicTabStage sceneKey={effectiveFocus}>
+      {/* FEES ONLY (#fees) */}
+      {effectiveFocus === 'fees' && (
+        <section className="space-y-8">
           <ScrollReveal3D>
           <div id="fees" className="scroll-mt-32 space-y-5">
             <div className="space-y-1">
@@ -371,14 +377,18 @@ export function PortalView({ initialTab }: PortalViewProps) {
             </section>
           </div>
           </ScrollReveal3D>
+        </section>
+      )}
 
-          {/* Reference-Exact #registration Online Registration & Payment Preview */}
+      {/* ONLINE REGISTRATION ONLY (#registration) */}
+      {effectiveFocus === 'registration' && (
+        <section>
           <RegistrationWizard />
         </section>
       )}
 
-      {/* TAB 2: Abstract Submission & Tracker (#abstracts) */}
-      {activeTab === 'abstracts' && (
+      {/* ABSTRACT SUBMISSION ONLY (#abstracts) */}
+      {effectiveFocus === 'abstracts' && (
         <section id="abstracts" className="scroll-mt-32 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <form
             onSubmit={handleAbstractSubmit}
@@ -562,9 +572,9 @@ export function PortalView({ initialTab }: PortalViewProps) {
         </section>
       )}
 
-      {/* TAB 3: Brochure & Downloads (#brochure) + 4K Media Gallery (#gallery) */}
-      {activeTab === 'downloads' && (
-        <div className="space-y-16">
+      {/* BROCHURE & DOWNLOADS ONLY (#brochure) */}
+      {effectiveFocus === 'brochure' && (
+        <div className="space-y-12">
           <section id="brochure" className="scroll-mt-32 space-y-6">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E0D8C8] pb-4">
               <div>
@@ -701,12 +711,13 @@ export function PortalView({ initialTab }: PortalViewProps) {
               </div>
             </section>
           </ScrollReveal3D>
+        </div>
+      )}
 
-          <SelfDrawingHeritageDivider />
-
-          {/* Event Photography Gallery (#gallery) — no duplicated Jodhpur photos */}
-          <ScrollReveal3D>
-            <section id="gallery" className="scroll-mt-32 space-y-6">
+      {/* GALLERY ONLY (#gallery) — no duplicated Jodhpur photos */}
+      {effectiveFocus === 'gallery' && (
+        <ScrollReveal3D>
+          <section id="gallery" className="scroll-mt-32 space-y-6">
               <div className="border-b border-[#E0D8C8] pb-4">
                 <p className="font-mono text-xs uppercase tracking-widest text-[#0E6B6B] font-semibold inline-flex items-center gap-1.5">
                   <Images className="w-3.5 h-3.5" aria-hidden="true" />
@@ -765,8 +776,7 @@ export function PortalView({ initialTab }: PortalViewProps) {
                 </div>
               </details>
             </section>
-          </ScrollReveal3D>
-        </div>
+        </ScrollReveal3D>
       )}
       </CinematicTabStage>
       </div>

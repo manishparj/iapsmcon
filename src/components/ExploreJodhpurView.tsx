@@ -47,12 +47,13 @@ import {
   SpatialTiltCard,
 } from './SpatialMotion';
 
-import type { JodhpurSubTab } from '../types/navigation';
+import type { JodhpurSubTab, TravelFocus } from '../types/navigation';
 
 type JodhpurTab = JodhpurSubTab;
 
 interface ExploreJodhpurViewProps {
   initialTab?: JodhpurSubTab;
+  focus?: TravelFocus;
 }
 
 const MARU_COMPANION_TIPS: Record<JodhpurTab, { heading: string; tip: string }> = {
@@ -82,8 +83,13 @@ const MARU_COMPANION_TIPS: Record<JodhpurTab, { heading: string; tip: string }> 
   },
 };
 
-export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurViewProps) {
-  const [activeTab, setActiveTab] = useState<JodhpurTab>(initialTab);
+export function ExploreJodhpurView({
+  initialTab = 'heritage',
+  focus = 'jodhpur',
+}: ExploreJodhpurViewProps) {
+  const [activeTab, setActiveTab] = useState<JodhpurTab>(
+    focus === 'jodhpur' && initialTab === 'travel' ? 'heritage' : initialTab,
+  );
   const [siteFilter, setSiteFilter] = useState<'All' | HeritageSite['category']>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedSiteId, setExpandedSiteId] = useState<string>('mehrangarh');
@@ -92,8 +98,10 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
   const [openFaqId, setOpenFaqId] = useState<string>(DELEGATE_FAQS[0].id);
 
   useEffect(() => {
-    setActiveTab(initialTab);
-  }, [initialTab]);
+    if (focus === 'jodhpur') {
+      setActiveTab(initialTab === 'travel' ? 'heritage' : initialTab);
+    }
+  }, [initialTab, focus]);
 
   const filteredSites = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -123,17 +131,38 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
     DELEGATE_ITINERARIES.find((item) => item.id === selectedItineraryId) ?? DELEGATE_ITINERARIES[0];
   const maruNote = MARU_COMPANION_TIPS[activeTab];
 
+  const heroEyebrow =
+    focus === 'accommodation'
+      ? 'Travel & Stay · Accommodation'
+      : focus === 'venue'
+        ? 'Travel & Stay · How to Reach Venue'
+        : 'पधारो म्हारे देश · सूर्यनगरी एवं नीली नगरी जोधपुर';
+  const heroTitle =
+    focus === 'accommodation'
+      ? 'Accommodation'
+      : focus === 'venue'
+        ? 'How to Reach Venue'
+        : 'The Blue City. The Golden Heritage.';
+  const heroDesc =
+    focus === 'accommodation'
+      ? OFFICIAL_PENDING_NOTICES.accommodation
+      : focus === 'venue'
+        ? OFFICIAL_PENDING_NOTICES.venue
+        : 'Founded in 1459 by Rao Jodha as the historic capital of Marwar, Jodhpur invites IAPSMCON 2028 delegates to discover monumental forts, carved stepwells, living folk music, colourful bazaars, and unmistakable Rajasthani hospitality.';
+
   return (
     <div className="pb-20 space-y-12">
-      {/* 3D Scroll-Scrubbed Portal Hero Banner */}
+      {/* Focused Travel & Host City Hero Banner */}
       <SpatialParallaxBanner
-        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[420px] flex items-end"
+        className={`border-b border-[#E0D8C8] bg-[#0D172A] ${
+          focus === 'jodhpur' ? 'min-h-[380px]' : 'min-h-[260px]'
+        } flex items-end`}
         background={
           <>
             <ResilientImage
               src={ASSETS.umaidBhawan}
               alt="Umaid Bhawan Palace in Jodhpur bathed in golden hour Rajasthan sunlight"
-              fallbackTitle="Explore Jodhpur — The Blue City"
+              fallbackTitle={heroTitle}
               className="w-full h-full object-cover object-center"
             />
             <div
@@ -146,33 +175,25 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
           </>
         }
       >
-        <div className="max-w-6xl mx-auto w-full px-6 py-14 space-y-4">
-          <p className="font-hindi text-sm text-[#E8C57B]">
-            पधारो म्हारे देश · सूर्यनगरी एवं नीली नगरी जोधपुर
+        <div className="max-w-6xl mx-auto w-full px-6 py-10 space-y-3">
+          <p
+            className={`tracking-widest text-[#E8C57B] font-medium ${
+              focus === 'jodhpur' ? 'font-hindi text-sm' : 'font-mono text-xs uppercase'
+            }`}
+          >
+            {heroEyebrow}
           </p>
           <KineticHeadline
             as="h1"
-            text="The Blue City. The Golden Heritage."
-            className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold text-white max-w-3xl leading-[1.08]"
+            text={heroTitle}
+            className="font-serif text-4xl sm:text-5xl font-semibold text-white max-w-3xl leading-[1.08]"
           />
-          <p className="text-sm sm:text-base text-white/90 max-w-2xl leading-relaxed">
-            Founded in 1459 by Rao Jodha as the historic capital of Marwar, Jodhpur invites
-            IAPSMCON 2028 delegates to discover monumental forts, carved stepwells, living folk
-            music, colourful bazaars, and unmistakable Rajasthani hospitality.
-          </p>
-          <div className="pt-2 text-xs text-white/75 flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>10 Heritage Landmarks</span>
-            <span aria-hidden="true">·</span>
-            <span>7 Historic Markets</span>
-            <span aria-hidden="true">·</span>
-            <span>8 Iconic Dishes with Allergen Notes</span>
-            <span aria-hidden="true">·</span>
-            <span>5 Delegate Itineraries</span>
-          </div>
+          <p className="text-sm sm:text-base text-white/90 max-w-2xl leading-relaxed">{heroDesc}</p>
         </div>
       </SpatialParallaxBanner>
 
-      {/* Meet MARU – Your Jodhpur Travel Companion + Section Sub-Navigation */}
+      {/* Section Sub-Navigation (ONLY for Explore Host City) */}
+      {focus === 'jodhpur' && (
       <div className="max-w-6xl mx-auto px-6 space-y-6">
         <div
           role="tablist"
@@ -185,7 +206,6 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
             { id: 'shopping' as const, label: 'Shopping & Crafts' },
             { id: 'cuisine' as const, label: 'Taste of Jodhpur' },
             { id: 'itineraries' as const, label: 'Itineraries & Beyond' },
-            { id: 'travel' as const, label: 'Venue, Travel & Hotels' },
           ].map((tab) => (
             <button
               key={tab.id}
@@ -218,11 +238,11 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
           <p className="text-sm text-[#3E434E] leading-relaxed">{maruNote.tip}</p>
         </motion.div>
       </div>
+      )}
 
-      {/* Cinematic 3D Tab Scene Switcher for All 6 Explore Jodhpur Sections */}
-      <CinematicTabStage sceneKey={activeTab}>
-      {/* TAB 1: Discover Jodhpur, 3D Coverflow Gallery, Interactive Map & All 10 Heritage Landmarks */}
-      {activeTab === 'heritage' && (
+      <CinematicTabStage sceneKey={`${focus}-${activeTab}`}>
+      {/* TAB 1: Discover Jodhpur, Interactive Map & All 10 Heritage Landmarks */}
+      {focus === 'jodhpur' && activeTab === 'heritage' && (
         <section id="jodhpur" className="scroll-mt-32 max-w-6xl mx-auto px-6 space-y-12">
           {/* Famous Jodhpur Signatures Strip */}
           <ScrollReveal3D>
@@ -481,7 +501,7 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
       )}
 
       {/* TAB 2: Experience Rajasthan — Living Culture, Folk Arts & Responsible Tourism */}
-      {activeTab === 'experiences' && (
+      {focus === 'jodhpur' && activeTab === 'experiences' && (
         <section className="max-w-6xl mx-auto px-6 space-y-10">
           <div className="border-b border-[#E0D8C8] pb-5 space-y-2 max-w-2xl">
             <p className="text-xs tracking-widest uppercase text-[#A84426] font-medium">
@@ -544,7 +564,7 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
       )}
 
       {/* TAB 3: Shopping — Take a Piece of Rajasthan Home */}
-      {activeTab === 'shopping' && (
+      {focus === 'jodhpur' && activeTab === 'shopping' && (
         <section className="max-w-6xl mx-auto px-6 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-5">
@@ -633,7 +653,7 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
       )}
 
       {/* TAB 4: Taste of Jodhpur — All 8 Iconic Dishes + Allergen Notes */}
-      {activeTab === 'cuisine' && (
+      {focus === 'jodhpur' && activeTab === 'cuisine' && (
         <section className="max-w-6xl mx-auto px-6 space-y-10">
           <ScrollReveal3D>
             <div className="bg-white border border-[#E0D8C8] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
@@ -722,7 +742,7 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
       )}
 
       {/* TAB 5: All 5 Delegate Itineraries (Options A–E) + Beyond Jodhpur & Extend Rajasthan */}
-      {activeTab === 'itineraries' && (
+      {focus === 'jodhpur' && activeTab === 'itineraries' && (
         <section className="max-w-6xl mx-auto px-6 space-y-14">
           {/* 5 Delegate Itineraries */}
           <div className="space-y-6">
@@ -878,9 +898,9 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
         </section>
       )}
 
-      {/* TAB 6: Venue, Connectivity (#venue) & Hotels (#accommodation) */}
-      {activeTab === 'travel' && (
-        <section className="max-w-6xl mx-auto px-6 space-y-14">
+      {/* HOW TO REACH VENUE ONLY (#venue) */}
+      {focus === 'venue' && (
+        <section className="max-w-6xl mx-auto px-6 space-y-12">
           <div id="venue" className="scroll-mt-32 space-y-6">
             <div>
               <p className="text-xs tracking-widest uppercase text-[#B07C25] font-medium">
@@ -923,9 +943,12 @@ export function ExploreJodhpurView({ initialTab = 'heritage' }: ExploreJodhpurVi
             {/* Embedded Live GPS & OpenStreetMap Venue Locator */}
             <JodhpurInteractiveMap />
           </div>
+        </section>
+      )}
 
-          <SelfDrawingHeritageDivider />
-
+      {/* ACCOMMODATION ONLY (#accommodation) */}
+      {focus === 'accommodation' && (
+        <section className="max-w-6xl mx-auto px-6 space-y-12">
           <div id="accommodation" className="scroll-mt-32 space-y-5">
             <div>
               <p className="text-xs tracking-widest uppercase text-[#0E6B6B] font-medium">

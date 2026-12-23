@@ -21,21 +21,55 @@ import {
   ORGANISING_COMMITTEES,
   THEME_OFFICIAL_COPY,
 } from '../data/conferenceData';
-import type { NavSection, PortalSubTab } from '../types/navigation';
+import type { AboutFocus, NavSection, PortalSubTab } from '../types/navigation';
 import { AmbientDesertCanvas } from './AmbientDesertCanvas';
 import { ResilientImage } from './ResilientImage';
 import {
   CinematicTabStage,
   KineticHeadline,
   ScrollReveal3D,
-  SelfDrawingHeritageDivider,
   SpatialParallaxBanner,
   SpatialTiltCard,
 } from './SpatialMotion';
 
 interface AboutViewProps {
   onNavigate: (section: NavSection, portalTab?: PortalSubTab) => void;
+  focus?: AboutFocus;
 }
+
+const ABOUT_HERO_META: Record<
+  AboutFocus,
+  { eyebrow: string; title: string; subtitle: string }
+> = {
+  host: {
+    eyebrow: 'About Us · Host Institution',
+    title: 'Host Institution',
+    subtitle:
+      'Learn about ICMR–National Institute of Health Research, Jodhpur — host institution for the 55th IAPSMCON 2028.',
+  },
+  about: {
+    eyebrow: 'About Us · About the Conference',
+    title: 'About the Conference',
+    subtitle:
+      'Read the official invitation, four-day academic architecture, leadership messages, and key milestones.',
+  },
+  committees: {
+    eyebrow: 'About Us · Governance',
+    title: 'Committees & Organizing Team',
+    subtitle: 'Structure of the organizing and scientific committees guiding IAPSMCON 2028.',
+  },
+  mascot: {
+    eyebrow: 'About Us · Official Mascot',
+    title: 'Our Mascot — MARU',
+    subtitle: 'The Spirit of Marwar and the Ambassador of Healthy Communities.',
+  },
+  theme: {
+    eyebrow: 'About Us · Cultural Theme',
+    title: 'Our Cultural Theme',
+    subtitle:
+      'Tradition Meets Tomorrow — connecting Rajasthan’s living heritage with the future of public health.',
+  },
+};
 
 const HOST_RESEARCH_PILLARS = [
   {
@@ -123,7 +157,7 @@ const LEADERSHIP_MESSAGES = [
   },
 ];
 
-export function AboutView({ onNavigate }: AboutViewProps) {
+export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
   const [activeLeaderId, setActiveLeaderId] = useState<string>(LEADERSHIP_MESSAGES[0].id);
   const [committeeFilter, setCommitteeFilter] = useState<string>('All');
 
@@ -135,15 +169,13 @@ export function AboutView({ onNavigate }: AboutViewProps) {
       ? ORGANISING_COMMITTEES
       : ORGANISING_COMMITTEES.filter((c) => c.name === committeeFilter);
 
-  const jumpTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const heroMeta = ABOUT_HERO_META[focus];
 
   return (
-    <div className="pb-20 space-y-16">
+    <div className="pb-20 space-y-12">
       {/* Parallax Architectural Header */}
       <SpatialParallaxBanner
-        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[340px] flex items-end"
+        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] flex items-end"
         background={
           <>
             <ResilientImage
@@ -162,43 +194,24 @@ export function AboutView({ onNavigate }: AboutViewProps) {
           </>
         }
       >
-        <div className="max-w-6xl mx-auto w-full px-6 py-12 space-y-6">
-          <div className="space-y-3 max-w-3xl">
-            <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
-              About Us · 55th Annual National Conference of IAPSM
-            </p>
-            <KineticHeadline
-              as="h1"
-              text="Host Legacy, Governance & Cultural Identity"
-              className="font-serif text-4xl sm:text-5xl font-semibold text-white leading-[1.08]"
-            />
-            <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl">
-              Discover our host institution ICMR–NIHR Jodhpur, the national mission of IAPSMCON
-              2028, our organising committees, official mascot MARU, and the cultural philosophy of
-              Tradition Meets Tomorrow.
-            </p>
-          </div>
-
-          <div
-            aria-label="About Us section navigation"
-            className="flex flex-wrap items-center gap-1.5 p-1 bg-white/15 backdrop-blur-sm rounded-lg w-fit"
-          >
-            {ABOUT_JUMP_LINKS.map((link) => (
-              <button
-                key={link.id}
-                type="button"
-                onClick={() => jumpTo(link.id)}
-                className="px-3.5 py-2 text-xs font-medium text-white/90 hover:bg-white hover:text-[#183D7A] rounded-md transition-colors whitespace-nowrap shrink-0"
-              >
-                {link.label}
-              </button>
-            ))}
-          </div>
+        <div className="max-w-6xl mx-auto w-full px-6 py-10 space-y-3 max-w-3xl">
+          <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
+            {heroMeta.eyebrow}
+          </p>
+          <KineticHeadline
+            as="h1"
+            text={heroMeta.title}
+            className="font-serif text-4xl sm:text-5xl font-semibold text-white leading-[1.08]"
+          />
+          <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl">
+            {heroMeta.subtitle}
+          </p>
         </div>
       </SpatialParallaxBanner>
 
-      <div className="max-w-6xl mx-auto px-6 space-y-20">
+      <div className="max-w-6xl mx-auto px-6 space-y-12">
         {/* 1. HOST INSTITUTION (#host) */}
+        {focus === 'host' && (
         <ScrollReveal3D>
           <section id="host" className="scroll-mt-32 space-y-8">
             <div className="bg-white border border-[#E0D8C8] rounded-xl p-6 sm:p-8 flex flex-col justify-between space-y-6">
@@ -263,10 +276,10 @@ export function AboutView({ onNavigate }: AboutViewProps) {
             </div>
           </section>
         </ScrollReveal3D>
-
-        <SelfDrawingHeritageDivider />
+        )}
 
         {/* 2. ABOUT THE CONFERENCE (#about) */}
+        {focus === 'about' && (
         <ScrollReveal3D>
           <section id="about" className="scroll-mt-32 space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -462,10 +475,10 @@ export function AboutView({ onNavigate }: AboutViewProps) {
             </div>
           </section>
         </ScrollReveal3D>
-
-        <SelfDrawingHeritageDivider />
+        )}
 
         {/* 3. COMMITTEES & ORGANIZING TEAM (#committees) */}
+        {focus === 'committees' && (
         <ScrollReveal3D>
           <section id="committees" className="scroll-mt-32 space-y-6">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E0D8C8] pb-5">
@@ -534,10 +547,10 @@ export function AboutView({ onNavigate }: AboutViewProps) {
             </CinematicTabStage>
           </section>
         </ScrollReveal3D>
-
-        <SelfDrawingHeritageDivider />
+        )}
 
         {/* 4. OUR MASCOT (#mascot) — Matched to https://iapsmcon-2028.radiantpath128.chatgpt.site/#mascot */}
+        {focus === 'mascot' && (
         <ScrollReveal3D>
           <section id="mascot" aria-labelledby="mascot-title" className="scroll-mt-32 space-y-10">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
@@ -610,10 +623,10 @@ export function AboutView({ onNavigate }: AboutViewProps) {
             </footer>
           </section>
         </ScrollReveal3D>
-
-        <SelfDrawingHeritageDivider />
+        )}
 
         {/* 5. OUR CULTURAL THEME (#theme) */}
+        {focus === 'theme' && (
         <ScrollReveal3D>
           <section id="theme" className="scroll-mt-32 space-y-8">
             <div className="bg-white border border-[#E0D8C8] rounded-xl p-6 sm:p-8 space-y-4">
@@ -681,6 +694,7 @@ export function AboutView({ onNavigate }: AboutViewProps) {
             </div>
           </section>
         </ScrollReveal3D>
+        )}
       </div>
     </div>
   );

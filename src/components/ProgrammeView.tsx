@@ -28,10 +28,35 @@ import {
   CinematicTabStage,
   KineticHeadline,
   ScrollReveal3D,
-  SelfDrawingHeritageDivider,
   SpatialParallaxBanner,
   SpatialTiltCard,
 } from './SpatialMotion';
+
+const PROGRAMME_HERO_META: Record<
+  ProgrammeFocus,
+  { eyebrow: string; title: string; subtitle: string }
+> = {
+  all: {
+    eyebrow: 'Scientific & Abstracts · Scientific Program',
+    title: 'Scientific Program',
+    subtitle: OFFICIAL_PENDING_NOTICES.programme,
+  },
+  workshops: {
+    eyebrow: 'Scientific & Abstracts · Pre-Conference Workshops',
+    title: 'Pre-Conference Workshops',
+    subtitle: OFFICIAL_PENDING_NOTICES.workshops,
+  },
+  awards: {
+    eyebrow: 'Scientific & Abstracts · Award Categories',
+    title: 'Award Categories',
+    subtitle: OFFICIAL_PENDING_NOTICES.awards,
+  },
+  quiz: {
+    eyebrow: 'Scientific & Abstracts · Public Health Quiz',
+    title: 'Public Health Quiz',
+    subtitle: OFFICIAL_PENDING_NOTICES.quiz,
+  },
+};
 
 interface ProgrammeViewProps {
   onNavigate: (section: NavSection, portalTab?: PortalSubTab) => void;
@@ -227,21 +252,20 @@ export function ProgrammeView({ onNavigate, initialFocus }: ProgrammeViewProps) 
     (q) => quizAnswers[q.id] === q.correctIndex,
   ).length;
 
-  const jumpTo = (id: string) => {
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
+  const activeFocus: ProgrammeFocus = initialFocus ?? 'all';
+  const heroMeta = PROGRAMME_HERO_META[activeFocus];
 
   return (
     <div className="pb-20 space-y-12">
-      {/* Full-Bleed Architectural Auditorium Parallax Header */}
+      {/* Focused Scientific Header */}
       <SpatialParallaxBanner
-        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[360px] flex items-end"
+        className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[260px] flex items-end"
         background={
           <>
             <ResilientImage
               src={ASSETS.conferenceAuditorium}
               alt="IAPSMCON 2028 plenary auditorium inspired by Rajasthani sandstone arches"
-              fallbackTitle="Scientific Programme — Plenary Auditorium"
+              fallbackTitle={heroMeta.title}
               className="w-full h-full object-cover object-center"
             />
             <div
@@ -254,77 +278,54 @@ export function ProgrammeView({ onNavigate, initialFocus }: ProgrammeViewProps) 
           </>
         }
       >
-        <div className="max-w-6xl mx-auto w-full px-6 py-12 space-y-6">
+        <div className="max-w-6xl mx-auto w-full px-6 py-10 space-y-5">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-3 max-w-2xl">
+            <div className="space-y-2.5 max-w-2xl">
               <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
-                {CONFERENCE_META.proposedDates} · Scientific Programme, Workshops, Awards & Quiz
+                {heroMeta.eyebrow}
               </p>
               <KineticHeadline
                 as="h1"
-                text="Scientific Programme & Academic Tracks"
+                text={heroMeta.title}
                 className="font-serif text-4xl sm:text-5xl font-semibold text-white"
               />
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                {OFFICIAL_PENDING_NOTICES.programme}
+                {heroMeta.subtitle}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowSavedOnly((prev) => !prev)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 ${
-                  showSavedOnly
-                    ? 'bg-white text-[#183D7A] border-white'
-                    : 'bg-white/10 text-white border-white/30 hover:bg-white/20 backdrop-blur-sm'
-                }`}
-              >
-                <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
-                My Schedule ({savedIds.length})
-              </button>
+            {activeFocus === 'all' && (
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setShowSavedOnly((prev) => !prev)}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold rounded-md border transition-colors whitespace-nowrap shrink-0 ${
+                    showSavedOnly
+                      ? 'bg-white text-[#183D7A] border-white'
+                      : 'bg-white/10 text-white border-white/30 hover:bg-white/20 backdrop-blur-sm'
+                  }`}
+                >
+                  <BookmarkCheck className="w-4 h-4" aria-hidden="true" />
+                  My Schedule ({savedIds.length})
+                </button>
 
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-white bg-white/10 border border-white/30 hover:bg-white/20 backdrop-blur-sm rounded-md transition-colors whitespace-nowrap shrink-0"
-              >
-                <Printer className="w-4 h-4" aria-hidden="true" />
-                Print
-              </button>
-            </div>
-          </div>
-
-          {/* Quick Jump Strip for Scientific Submenu Targets */}
-          <div className="flex flex-wrap items-center gap-1.5 p-1 bg-white/15 backdrop-blur-sm rounded-lg w-fit">
-            {[
-              { id: 'programme', label: 'Scientific Program' },
-              { id: 'workshops', label: 'Pre-Conference Workshops' },
-              { id: 'awards', label: 'Award Categories' },
-              { id: 'quiz', label: 'Public Health Quiz' },
-            ].map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => jumpTo(item.id)}
-                className="px-3.5 py-2 text-xs font-medium text-white/90 hover:bg-white hover:text-[#183D7A] rounded-md transition-colors whitespace-nowrap shrink-0"
-              >
-                {item.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => onNavigate('portal', 'abstracts')}
-              className="px-3.5 py-2 text-xs font-semibold text-[#171A21] bg-[#E8C57B] hover:bg-[#DFB660] rounded-md transition-colors whitespace-nowrap shrink-0"
-            >
-              Abstract Submission →
-            </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium text-white bg-white/10 border border-white/30 hover:bg-white/20 backdrop-blur-sm rounded-md transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Printer className="w-4 h-4" aria-hidden="true" />
+                  Print
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </SpatialParallaxBanner>
 
-      <div className="max-w-6xl mx-auto px-6 space-y-20">
+      <div className="max-w-6xl mx-auto px-6 space-y-12">
         {/* 1. SCIENTIFIC PROGRAM PLANNER (#programme) */}
+        {activeFocus === 'all' && (
         <section id="programme" className="scroll-mt-32 space-y-6">
           <div className="flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
             {/* Day Tabs */}
@@ -506,10 +507,10 @@ export function ProgrammeView({ onNavigate, initialFocus }: ProgrammeViewProps) 
             </CinematicTabStage>
           </div>
         </section>
-
-        <SelfDrawingHeritageDivider />
+        )}
 
         {/* 2. PRE-CONFERENCE WORKSHOPS (#workshops) */}
+        {activeFocus === 'workshops' && (
         <ScrollReveal3D>
           <section id="workshops" className="scroll-mt-32 space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E0D8C8] pb-5">
@@ -564,10 +565,10 @@ export function ProgrammeView({ onNavigate, initialFocus }: ProgrammeViewProps) 
             </div>
           </section>
         </ScrollReveal3D>
-
-        <SelfDrawingHeritageDivider />
+        )}
 
         {/* 3. AWARD CATEGORIES (#awards) */}
+        {activeFocus === 'awards' && (
         <section id="awards" className="scroll-mt-32 space-y-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
@@ -637,10 +638,10 @@ export function ProgrammeView({ onNavigate, initialFocus }: ProgrammeViewProps) 
             ))}
           </div>
         </section>
-
-        <SelfDrawingHeritageDivider />
+        )}
 
         {/* 4. NATIONAL PUBLIC HEALTH QUIZ (#quiz) */}
+        {activeFocus === 'quiz' && (
         <ScrollReveal3D>
           <section id="quiz" className="scroll-mt-32 space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -806,6 +807,7 @@ export function ProgrammeView({ onNavigate, initialFocus }: ProgrammeViewProps) 
             </div>
           </section>
         </ScrollReveal3D>
+        )}
       </div>
     </div>
   );

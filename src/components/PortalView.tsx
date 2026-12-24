@@ -43,9 +43,9 @@ const PORTAL_HERO_META: Record<
   },
   registration: {
     eyebrow: 'Registration · Online Registration',
-    title: 'Online Registration',
+    title: 'Register For The 55th IAPSMCON 2028',
     subtitle:
-      'Preview delegate categories, optional pre-conference workshops, and live GST fee totals.',
+      'Complete your delegate category selection, personal, contact, affiliation, membership, and medical registration details in one single form.',
   },
   abstracts: {
     eyebrow: 'Scientific & Abstracts · Abstract Submission',

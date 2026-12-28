@@ -14,7 +14,12 @@ interface RefCategory {
   currency: 'INR' | 'USD';
   requiresPgProof?: boolean;
   defaultMember?: 'yes' | 'no';
-  fees: [FeeTriple, FeeTriple, FeeTriple]; // [Early Bird, Regular Slab, Spot Registration]
+  forceMemberStatus?: boolean;
+  fees: [FeeTriple, FeeTriple, FeeTriple]; // API fees are repeated across slabs until separate slabs are provided.
+  feeSource?: 'api' | 'reference';
+  feeVersion?: string;
+  feeEndsAt?: string;
+  eligibility?: string;
 }
 
 export const REFERENCE_FEE_SLABS = [
@@ -39,73 +44,6 @@ export const REFERENCE_FEE_SLABS = [
 ] as const;
 
 export const REFERENCE_FEE_CATEGORIES: RefCategory[] = [
-  {
-    id: 'nat-iapsm',
-    group: 'National Delegates',
-    label: 'IAPSM Members',
-    displayLabel: 'National: IAPSM Member',
-    currency: 'INR',
-    defaultMember: 'yes',
-    fees: [
-      { base: 10500, total: 12390 },
-      { base: 12000, total: 14160 },
-      { base: 13000, total: 15340 },
-    ],
-  },
-  {
-    id: 'nat-iapsm-70',
-    group: 'National Delegates',
-    label: 'IAPSM Members ≥ 70 years',
-    displayLabel: 'National: IAPSM Member (≥ 70 years)',
-    currency: 'INR',
-    defaultMember: 'yes',
-    fees: [
-      { base: 10000, total: 11800 },
-      { base: 11000, total: 12980 },
-      { base: 12000, total: 14160 },
-    ],
-  },
-  {
-    id: 'nat-non-member',
-    group: 'National Delegates',
-    label: 'Non-IAPSM Members',
-    displayLabel: 'National: Non-IAPSM Member',
-    currency: 'INR',
-    defaultMember: 'no',
-    fees: [
-      { base: 12500, total: 14750 },
-      { base: 14000, total: 16520 },
-      { base: 15000, total: 17700 },
-    ],
-  },
-  {
-    id: 'pg-iapsm',
-    group: 'Post Graduate Students',
-    label: 'IAPSM Member',
-    displayLabel: 'PG Student: IAPSM Member',
-    currency: 'INR',
-    requiresPgProof: true,
-    defaultMember: 'yes',
-    fees: [
-      { base: 9000, total: 10620 },
-      { base: 11000, total: 12980 },
-      { base: 12000, total: 14160 },
-    ],
-  },
-  {
-    id: 'pg-non-member',
-    group: 'Post Graduate Students',
-    label: 'Non-IAPSM Member',
-    displayLabel: 'PG Student: Non-IAPSM Member',
-    currency: 'INR',
-    requiresPgProof: true,
-    defaultMember: 'no',
-    fees: [
-      { base: 11500, total: 13570 },
-      { base: 13500, total: 15930 },
-      { base: 14500, total: 17110 },
-    ],
-  },
   {
     id: 'accompanying',
     group: 'Others',
@@ -262,10 +200,140 @@ const INITIAL_FORM: FormState = {
 };
 
 export function RegistrationWizard() {
-  const delegateCategories = useMemo(
-    () => REFERENCE_FEE_CATEGORIES.filter((c) => c.id !== 'accompanying'),
-    [],
-  );
+
+const API_BASE = 'https://api-iapsmcon.tallylink.in:8443/api/v1/registration';
+
+interface ApiCategory {
+  code: string;
+  name: string;
+  eligibility: string;
+  membership_required: boolean;
+}
+
+interface ApiFee {
+  category_code: string;
+  amount: string;
+  currency: 'INR' | 'USD';
+  fee_version: string;
+  ends_at: string;
+}
+
+   // ---- API state ----
+  const [apiCategories, setApiCategories] = useState<ApiCategory[] | null>(null);
+  const [apiFees, setApiFees] = useState<ApiFee[] | null>(null);
+  const [apiError, setApiError] = useState<string>('');
+  const [apiLoading, setApiLoading] = useState(true);
+
+  // Supports both plain arrays and common API envelopes, including DRF pagination.
+  const extractApiArray = <T,>(payload: unknown, candidateKeys: string[]): T[] => {
+    if (Array.isArray(payload)) return payload as T[];
+    if (!payload || typeof payload !== 'object') return [];
+
+    const record = payload as Record<string, unknown>;
+    for (const key of candidateKeys) {
+      const value = record[key];
+      if (Array.isArray(value)) return value as T[];
+    }
+
+    // Some APIs wrap the actual response inside { data: ... }.
+    if (record.data && typeof record.data === 'object') {
+      return extractApiArray<T>(record.data, candidateKeys);
+    }
+    return [];
+  };
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadApiData() {
+      setApiLoading(true);
+      setApiError('');
+      try {
+        const [catRes, feeRes] = await Promise.all([
+          fetch(`${API_BASE}/categories/`, { headers: { Accept: 'application/json' } }),
+          fetch(`${API_BASE}/fees/`, { headers: { Accept: 'application/json' } }),
+        ]);
+        if (!catRes.ok) throw new Error(`Categories HTTP ${catRes.status}`);
+        if (!feeRes.ok) throw new Error(`Fees HTTP ${feeRes.status}`);
+
+        const [catPayload, feePayload] = await Promise.all([catRes.json(), feeRes.json()]);
+        // Categories may be [] or { count, next, previous, results: [] }.
+        // Fees may be [] or { conference_code, fees: [] }.
+        const cats = extractApiArray<ApiCategory>(catPayload, ['results', 'categories', 'data']);
+        const fees = extractApiArray<ApiFee>(feePayload, ['fees', 'results', 'data']);
+
+        if (!cats.length || !fees.length) {
+          const catShape = Array.isArray(catPayload) ? 'array' : Object.keys((catPayload ?? {}) as object).join(', ') || typeof catPayload;
+          const feeShape = Array.isArray(feePayload) ? 'array' : Object.keys((feePayload ?? {}) as object).join(', ') || typeof feePayload;
+          throw new Error(`No category/fee records found. Categories response keys: [${catShape}]; fees response keys: [${feeShape}].`);
+        }
+
+        const validCats = cats.filter((item) => item && typeof item.code === 'string' && typeof item.name === 'string');
+        const validFees = fees.filter((item) => item && typeof item.category_code === 'string' && item.amount !== undefined);
+        if (!validCats.length || !validFees.length) {
+          throw new Error('API data fields do not match the expected category (code, name) and fee (category_code, amount) fields.');
+        }
+
+        if (!cancelled) {
+          setApiCategories(validCats);
+          setApiFees(validFees);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setApiError(
+            err instanceof Error
+              ? `Could not load live delegate categories and fees (${err.message}).`
+              : 'Could not load live delegate categories and fees.',
+          );
+        }
+      } finally {
+        if (!cancelled) setApiLoading(false);
+      }
+    }
+
+    loadApiData();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const delegateCategories = useMemo<RefCategory[]>(() => {
+    // Delegate categories and fees are sourced exclusively from the live API.
+    if (apiCategories === null || apiFees === null) return [];
+
+    return apiCategories.flatMap((category) => {
+      const apiFee = apiFees.find((fee) => fee.category_code === category.code);
+      if (!apiFee) return [];
+
+      const amount = Number(apiFee.amount);
+      if (!Number.isFinite(amount) || amount < 0) return [];
+
+      const currency = apiFee.currency === 'USD' ? 'USD' : 'INR';
+      const feeTriple = { base: amount, total: amount };
+      const categoryText = `${category.code} ${category.name} ${category.eligibility ?? ''}`.toLowerCase();
+      const isPgCategory = /post.?graduate|\bpg\b|pg student|pg resident/.test(categoryText);
+      const group: RefCategory['group'] = isPgCategory
+        ? 'Post Graduate Students'
+        : currency === 'USD'
+          ? 'International'
+          : 'National Delegates';
+      return [{
+        id: category.code,
+        group,
+        label: category.name,
+        displayLabel: category.name,
+        currency,
+        requiresPgProof: isPgCategory,
+        defaultMember: category.membership_required ? 'yes' : 'no',
+        forceMemberStatus: /iapsm/.test(categoryText),
+        eligibility: category.eligibility,
+        fees: [feeTriple, feeTriple, feeTriple] as [FeeTriple, FeeTriple, FeeTriple],
+        feeSource: 'api' as const,
+        feeVersion: apiFee.fee_version,
+        feeEndsAt: apiFee.ends_at,
+      }];
+    });
+  }, [apiCategories, apiFees]);
   const domesticGuest = useMemo(
     () => REFERENCE_FEE_CATEGORIES.find((c) => c.id === 'accompanying')!,
     [],
@@ -284,6 +352,9 @@ export function RegistrationWizard() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [errorSummary, setErrorSummary] = useState<string[]>([]);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [submitSuccess, setSubmitSuccess] = useState('');
 
   const backButtonRef = useRef<HTMLButtonElement | null>(null);
   const errorBannerRef = useRef<HTMLDivElement | null>(null);
@@ -309,6 +380,7 @@ export function RegistrationWizard() {
   );
 
   const requiresPgProof = Boolean(activeCategory?.requiresPgProof);
+  const forceMemberStatus = Boolean(activeCategory?.forceMemberStatus);
   const isDomestic = activeCategory ? activeCategory.currency === 'INR' : true;
 
   const accompanyingGuestCount = useMemo(() => {
@@ -327,7 +399,9 @@ export function RegistrationWizard() {
     const accompanyingSubtotal = accompanyingGuestCount * perGuest.total;
     return {
       currency: activeCategory.currency,
-      tierLabel: `${activeCategory.displayLabel} · ${activeSlab.short}`,
+      tierLabel: activeCategory.feeSource === 'api'
+        ? `${activeCategory.displayLabel} · Current API fee`
+        : `${activeCategory.displayLabel} · ${activeSlab.short}`,
       delegateAmount: delegateFee.total,
       accompanyingGuestCount,
       accompanyingUnitAmount: perGuest.total,
@@ -351,9 +425,8 @@ export function RegistrationWizard() {
     setForm((prev) => ({
       ...prev,
       categoryId: cat.id,
-      iapsmMember: cat.defaultMember ?? prev.iapsmMember,
-      iapsmMembershipNumber:
-        cat.defaultMember === 'no' ? '' : prev.iapsmMembershipNumber,
+      iapsmMember: cat.forceMemberStatus ? 'yes' : cat.defaultMember ?? prev.iapsmMember,
+      iapsmMembershipNumber: cat.defaultMember === 'no' && !cat.forceMemberStatus ? '' : prev.iapsmMembershipNumber,
     }));
     if (!cat.requiresPgProof) {
       setStudentProofFile(null);
@@ -372,6 +445,13 @@ export function RegistrationWizard() {
     if (!file) {
       setStudentProofFile(null);
       setStudentProofError('');
+      return;
+    }
+    const allowedMimeTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+    const allowedExtensions = /\.(pdf|jpe?g|png)$/i;
+    if (!allowedMimeTypes.includes(file.type) && !allowedExtensions.test(file.name)) {
+      setStudentProofFile(null);
+      setStudentProofError('Only PDF, JPG, or PNG files are accepted.');
       return;
     }
     if (file.size > MAX_PROOF_BYTES) {
@@ -515,8 +595,78 @@ export function RegistrationWizard() {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    if (validate()) {
-      setReviewOpen(true);
+    setSubmitError('');
+    setSubmitSuccess('');
+    if (validate()) setReviewOpen(true);
+  };
+
+  // POST all registration fields. FormData is used so the optional student-proof
+  // document can be sent in the same request as the registration details.
+  const submitRegistration = async () => {
+    if (!activeCategory || !quote || isSubmitting) return;
+
+    setIsSubmitting(true);
+    setSubmitError('');
+    setSubmitSuccess('');
+
+    try {
+      const payload = new FormData();
+      const fields: Record<string, string> = {
+        category_code: activeCategory.id,
+        title: form.nameTitle,
+        full_name: form.fullName.trim(),
+        age: form.age,
+        gender: form.gender,
+        designation: form.designationPreset === 'Other' ? form.designationOther.trim() : form.designationPreset,
+        designation_other: form.designationPreset === 'Other' ? form.designationOther.trim() : '',
+        address: form.addressLine.trim(),
+        pin_code: form.addressPin.trim(),
+        city: form.city.trim(),
+        state: form.state,
+        contact_number: form.contactNumber.trim(),
+        email: form.email.trim().toLowerCase(),
+        institution_name: form.institutionName.trim(),
+        institution_address: form.institutionAddress.trim(),
+        institution_city: form.institutionCity.trim(),
+        institution_state: form.institutionState,
+        iapsm_member: form.iapsmMember,
+        iapsm_membership_number: form.iapsmMembershipNumber.trim(),
+        medical_registration_number: form.medicalRegistrationNumber.trim(),
+        medical_registration_state: form.medicalRegistrationState,
+        food_preference: form.foodPreference,
+        accompanying_persons: form.accompanyingPersons,
+        accompanying_count: String(accompanyingGuestCount),
+        declaration_accepted: String(form.declarationAccepted),
+      };
+
+      Object.entries(fields).forEach(([key, value]) => payload.append(key, value));
+      if (requiresPgProof && studentProofFile) payload.append('student_proof', studentProofFile, studentProofFile.name);
+
+      const response = await fetch('https://api-iapsmcon.tallylink.in:8443/api/v1/registrations/', {
+        method: 'POST',
+        headers: { Accept: 'application/json' },
+        body: payload,
+      });
+
+      const responseText = await response.text();
+      let responseData: any = null;
+      try { responseData = responseText ? JSON.parse(responseText) : null; } catch { responseData = responseText; }
+
+      if (!response.ok) {
+        const detail = responseData && typeof responseData === 'object'
+          ? (responseData.detail || responseData.message || responseData.error || JSON.stringify(responseData))
+          : (typeof responseData === 'string' && responseData ? responseData : `HTTP ${response.status}`);
+        throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+      }
+
+      const reference = responseData && typeof responseData === 'object'
+        ? (responseData.registration_number || responseData.registration_id || responseData.id || responseData.reference)
+        : null;
+      setSubmitSuccess(`Registration submitted successfully${reference ? `. Reference: ${reference}` : '.'}`);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Registration submission failed. Please try again.');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -581,17 +731,20 @@ export function RegistrationWizard() {
               Delegate Category
             </h3>
             <p className="text-xs sm:text-sm text-[#525866] leading-relaxed max-w-4xl">
-              Please select an option. Fees are based on today&apos;s date, IST. If you add
-              accompanying persons in the next step, each will be charged the published
-              accompanying-person rate for the same tier. International delegates will be charged
-              the applicable international rate for accompanying persons.
+              Select one of the delegate categories published by the registration API. The
+              displayed delegate fee is the current API amount. Accompanying-person charges, if
+              selected, continue to use the configured reference rate until an accompanying-person
+              fee is published by the API.
             </p>
+            {apiLoading && (
+              <p className="text-xs text-[#525866]" role="status">Loading live delegate categories and fees…</p>
+            )}
+            {apiError && (
+              <p className="text-xs text-[#A84426]" role="status">{apiError}</p>
+            )}
           </div>
 
           <div className="space-y-3">
-            <label htmlFor="reg-category" className="block text-xs font-medium text-[#171A21]">
-              Select Delegate Category *
-            </label>
             <select
               id="reg-category"
               name="cat"
@@ -607,13 +760,15 @@ export function RegistrationWizard() {
                 }
               }}
               required
+              disabled={apiLoading || delegateCategories.length === 0}
               className={`${inputClass('categoryId')} max-w-full`}
             >
-              <option value="">Select delegate category</option>
+              <option value="">{apiLoading ? 'Loading categories…' : 'Choose a delegate category'}</option>
               {delegateCategories.map((cat) => {
                 const fee = cat.fees[slabIndex];
-                const feeText =
-                  cat.currency === 'USD'
+                const feeText = cat.feeSource === 'api'
+                  ? formatAmount(fee.total, cat.currency)
+                  : cat.currency === 'USD'
                     ? `${formatAmount(fee.total, 'USD')} USD · ${activeSlab.short}`
                     : `${formatAmount(fee.total, 'INR')} (${formatAmount(fee.base, 'INR')} + 18% GST) · ${activeSlab.short}`;
                 const proofNote = cat.requiresPgProof ? ' — Proof required (max 500 KB)' : '';
@@ -633,10 +788,24 @@ export function RegistrationWizard() {
                     {activeCategory.displayLabel}
                   </p>
                   <p className="text-xs text-[#525866] font-mono tabular-nums">
-                    {activeCategory.currency === 'USD'
-                      ? `USD · ${activeSlab.short}`
-                      : `${formatAmount(activeCategory.fees[slabIndex].base, 'INR')} + 18% GST · ${activeSlab.short}`}
+                    {activeCategory.feeSource === 'api'
+                      ? `Current fee from API${activeCategory.feeVersion ? ` · Version ${activeCategory.feeVersion}` : ''}`
+                      : activeCategory.currency === 'USD'
+                        ? `USD · ${activeSlab.short}`
+                        : `${formatAmount(activeCategory.fees[slabIndex].base, 'INR')} + 18% GST · ${activeSlab.short}`}
                   </p>
+                  {activeCategory.eligibility && (
+                    <p className="text-[11px] text-[#525866]">{activeCategory.eligibility}</p>
+                  )}
+                  {activeCategory.feeSource === 'api' && activeCategory.feeEndsAt && (
+                    <p className="text-[11px] text-[#525866]">
+                      Valid until {new Date(activeCategory.feeEndsAt).toLocaleString('en-IN', {
+                        timeZone: 'Asia/Kolkata',
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })} IST
+                    </p>
+                  )}
                   {activeCategory.requiresPgProof && (
                     <p className="text-xs text-[#A84426] font-medium pt-0.5">
                       * Proof of student status required (max 500 KB)
@@ -1078,6 +1247,11 @@ export function RegistrationWizard() {
             <legend className="text-xs font-semibold text-[#171A21]">
               10. Membership Status *
             </legend>
+            <p className="text-[11px] text-[#525866]">
+              {forceMemberStatus
+                ? 'IAPSM membership is required for this delegate category; Member is selected automatically.'
+                : 'Membership status is pre-selected from the selected delegate category. Confirm or update it if applicable.'}
+            </p>
             <div className="flex flex-wrap items-center gap-6 pt-1">
               <label className="inline-flex items-center gap-2 cursor-pointer text-sm text-[#171A21]">
                 <input
@@ -1096,7 +1270,9 @@ export function RegistrationWizard() {
                   name="iapsmMember"
                   value="no"
                   checked={form.iapsmMember === 'no'}
+                  disabled={forceMemberStatus}
                   onChange={() => {
+                    if (forceMemberStatus) return;
                     setForm((prev) => ({
                       ...prev,
                       iapsmMember: 'no',
@@ -1109,7 +1285,7 @@ export function RegistrationWizard() {
                       return next;
                     });
                   }}
-                  className="accent-[#183D7A]"
+                  className="accent-[#183D7A] disabled:cursor-not-allowed disabled:opacity-50"
                 />
                 <span>Not a Member</span>
               </label>
@@ -1316,7 +1492,9 @@ export function RegistrationWizard() {
             </p>
             {isDomestic && (
               <p className="text-[11px] text-[#525866]">
-                All INR amounts shown are inclusive of 18% GST.
+                {activeCategory?.feeSource === 'api'
+                  ? 'Delegate fee is displayed exactly as returned by the registration API.'
+                  : 'Reference INR rates are inclusive of 18% GST.'}
               </p>
             )}
             <div className="pt-1.5 flex items-baseline gap-2.5">
@@ -1362,7 +1540,7 @@ export function RegistrationWizard() {
                 <input
                   id="reg-studentProof"
                   type="file"
-                  accept=".pdf,.jpg,.jpeg,.png"
+                  accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
                   onChange={(e) => handleProofFileChange(e.target.files?.[0] ?? null)}
                   className="sr-only"
                 />
@@ -1534,27 +1712,52 @@ export function RegistrationWizard() {
                   </div>
                 )}
                 <div className="pt-2 mt-1 border-t border-[#E0D8C8] flex justify-between items-baseline gap-3">
-                  <dt className="font-semibold text-[#171A21]">Total Due ({activeSlab.short})</dt>
+                  <dt className="font-semibold text-[#171A21]">
+                    {activeCategory.feeSource === 'api'
+                      ? 'Total Due (Current API fee)'
+                      : `Total Due (${activeSlab.short})`}
+                  </dt>
                   <dd className="font-mono text-base font-bold text-[#183D7A] tabular-nums">
                     {formatAmount(quote.total, quote.currency)}
                   </dd>
                 </div>
               </dl>
 
+              {submitError && (
+                <p role="alert" className="rounded-md border border-[#E8C5B8] bg-[#FCF4F1] px-3 py-2 text-xs text-[#8B3218]">
+                  Submission failed: {submitError}
+                </p>
+              )}
+              {submitSuccess && (
+                <p role="status" className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-3 py-2 text-xs text-[#245B32]">
+                  {submitSuccess}
+                </p>
+              )}
               <p className="text-xs text-[#525866] leading-relaxed">
-                Your form details have been validated as a preview. Official online submission for
-                the 55th IAPSMCON 2028 will open once notified by the Organising Committee.
+                Please verify all details. Selecting “Confirm &amp; Submit Registration” will send
+                the registration data to the IAPSMCON registration API.
               </p>
             </div>
 
-            <button
-              ref={backButtonRef}
-              type="button"
-              onClick={() => setReviewOpen(false)}
-              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] rounded-md transition-colors"
-            >
-              Back to registration
-            </button>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={submitRegistration}
+                disabled={isSubmitting || Boolean(submitSuccess)}
+                className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors"
+              >
+                {isSubmitting ? 'Submitting registration…' : submitSuccess ? 'Registration Submitted' : 'Confirm & Submit Registration'}
+              </button>
+              <button
+                ref={backButtonRef}
+                type="button"
+                onClick={() => setReviewOpen(false)}
+                disabled={isSubmitting}
+                className="w-full py-2.5 px-4 text-sm font-semibold text-[#183D7A] border border-[#183D7A] hover:bg-[#F4F6FA] disabled:opacity-60 rounded-md transition-colors"
+              >
+                Back to registration
+              </button>
+            </div>
           </div>
         </div>
       )}

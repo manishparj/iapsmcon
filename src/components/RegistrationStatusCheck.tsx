@@ -28,22 +28,6 @@ import { ToastViewport, type ToastItem, type ToastVariant } from './Toast';
 type ApiRecord = Record<string, unknown>;
 type LookupMode = 'registration_id' | 'mobile_email';
 
-const COUNTRY_OPTIONS = [
-  ['IN', 'India (IN)'],
-  ['US', 'United States (US)'],
-  ['GB', 'United Kingdom (GB)'],
-  ['AE', 'United Arab Emirates (AE)'],
-  ['SG', 'Singapore (SG)'],
-  ['AU', 'Australia (AU)'],
-  ['CA', 'Canada (CA)'],
-  ['NP', 'Nepal (NP)'],
-  ['BD', 'Bangladesh (BD)'],
-  ['LK', 'Sri Lanka (LK)'],
-  ['DE', 'Germany (DE)'],
-  ['FR', 'France (FR)'],
-  ['JP', 'Japan (JP)'],
-] as const;
-
 const inputClass = (invalid?: boolean) =>
   `w-full px-3.5 py-2.5 text-sm bg-[#FAF8F4] border rounded-md text-[#171A21] placeholder:text-[#7A808E] focus:bg-white focus:outline-none transition-colors disabled:opacity-60 ${
     invalid ? 'border-[#A84426] focus:border-[#A84426]' : 'border-[#D8CFBE] focus:border-[#183D7A]'
@@ -206,7 +190,6 @@ export function RegistrationStatusCheck() {
   const [tempRegNo, setTempRegNo] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
-  const [country, setCountry] = useState('IN');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [record, setRecord] = useState<ApiRecord | null>(null);
@@ -280,7 +263,7 @@ export function RegistrationStatusCheck() {
         next.registrationId = 'Please enter your Temporary Registration No.';
       }
     } else {
-      const phoneErr = validatePhoneNumber(mobile, country !== 'IN');
+      const phoneErr = validatePhoneNumber(mobile, false);
       if (phoneErr) next.contactNumber = phoneErr;
       const emailErr = validateEmail(email);
       if (emailErr) next.email = emailErr;
@@ -304,14 +287,17 @@ export function RegistrationStatusCheck() {
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedMobile = mobile.trim();
 
-    const payload = {
-      conference_code: conferenceCode,
-      temporary_registration_no: mode === 'registration_id' ? trimmedId : '',
-      mobile: mode === 'mobile_email' ? trimmedMobile : '',
-      email: mode === 'mobile_email' ? trimmedEmail : '',
-      country,
-      captcha_token: '',
-    };
+    const payload =
+      mode === 'registration_id'
+        ? {
+            conference_code: conferenceCode,
+            temporary_registration_no: trimmedId,
+          }
+        : {
+            conference_code: conferenceCode,
+            mobile: trimmedMobile,
+            email: trimmedEmail,
+          };
 
     try {
       const res = await fetch(REGISTRATION_STATUS_URL, {
@@ -531,7 +517,7 @@ export function RegistrationStatusCheck() {
                 setTempRegNo(e.target.value);
                 clearError('registrationId');
               }}
-              placeholder="e.g. TMP-2028-FCACF1B99442"
+              placeholder="e.g. TMP-2028-0123456789AB"
               required
               className={`${inputClass(Boolean(errors.registrationId))} font-mono`}
             />
@@ -542,34 +528,7 @@ export function RegistrationStatusCheck() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-            <div className="min-w-0 space-y-1.5">
-              <label htmlFor="status-country" className="block text-xs font-medium text-[#171A21]">
-                Country *
-              </label>
-              <select
-                id="status-country"
-                value={country}
-                onChange={(e) => {
-                  setCountry(e.target.value);
-                  clearError('country');
-                  clearError('contactNumber');
-                }}
-                className={inputClass(Boolean(errors.country))}
-              >
-                {COUNTRY_OPTIONS.map(([code, label]) => (
-                  <option key={code} value={code}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-              {errors.country && (
-                <p role="alert" className="text-xs text-[#A84426]">
-                  {errors.country}
-                </p>
-              )}
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
             <div className="min-w-0 space-y-1.5">
               <label htmlFor="status-mobile" className="block text-xs font-medium text-[#171A21]">
                 Mobile Number *
@@ -585,19 +544,14 @@ export function RegistrationStatusCheck() {
                 }}
                 onBlur={() => {
                   if (mobile.trim()) {
-                    const err = validatePhoneNumber(mobile, country !== 'IN');
+                    const err = validatePhoneNumber(mobile, false);
                     if (err) setErrors((prev) => ({ ...prev, contactNumber: err }));
                   }
                 }}
-                placeholder={country === 'IN' ? 'e.g. 9876543210' : 'e.g. +1 4155552671'}
+                placeholder="e.g. 9876543210"
                 required
                 className={inputClass(Boolean(errors.contactNumber))}
               />
-              <p className="text-[11px] text-[#525866]">
-                {country === 'IN'
-                  ? '10-digit Indian mobile or +91 number'
-                  : 'Include +country code (e.g. +1, +44, +971)'}
-              </p>
               {errors.contactNumber && (
                 <p role="alert" className="text-xs text-[#A84426]">
                   {errors.contactNumber}
@@ -623,7 +577,7 @@ export function RegistrationStatusCheck() {
                     if (err) setErrors((prev) => ({ ...prev, email: err }));
                   }
                 }}
-                placeholder="name@example.com"
+                placeholder="delegate@example.com"
                 required
                 className={`${inputClass(Boolean(errors.email))} lowercase`}
               />

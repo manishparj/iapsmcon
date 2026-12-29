@@ -12,6 +12,7 @@ import {
 } from '../data/conferenceData';
 import type { PortalFocus, PortalSubTab } from '../types/navigation';
 import { AmbientDesertCanvas } from './AmbientDesertCanvas';
+import { RegistrationStatusCheck } from './RegistrationStatusCheck';
 import {
   REFERENCE_FEE_CATEGORIES,
   REFERENCE_FEE_SLABS,
@@ -46,6 +47,12 @@ const PORTAL_HERO_META: Record<
     title: 'Register For The 55th IAPSMCON 2028',
     subtitle:
       'Complete your delegate category selection, personal, contact, affiliation, membership, and medical registration details in one single form.',
+  },
+  status: {
+    eyebrow: 'Registration · Status & Payment',
+    title: 'Check Registration / Payment Status',
+    subtitle:
+      'Verify your registration details, check payment confirmation, and proceed to payment if pending.',
   },
   abstracts: {
     eyebrow: 'Scientific & Abstracts · Abstract Submission',
@@ -209,7 +216,7 @@ export function PortalView({ initialTab, focus }: PortalViewProps) {
     DOWNLOAD_RESOURCES.find((d) => d.id === previewDocId) ?? DOWNLOAD_RESOURCES[0];
 
   const portalBannerSrc =
-    effectiveFocus === 'registration' || effectiveFocus === 'fees'
+    effectiveFocus === 'registration' || effectiveFocus === 'fees' || effectiveFocus === 'status'
       ? ASSETS.registrationBanner
       : effectiveFocus === 'abstracts'
         ? ASSETS.abstractsBanner
@@ -217,7 +224,7 @@ export function PortalView({ initialTab, focus }: PortalViewProps) {
           ? ASSETS.brochureBanner
           : ASSETS.galleryBanner;
   const portalBannerAlt =
-    effectiveFocus === 'registration' || effectiveFocus === 'fees'
+    effectiveFocus === 'registration' || effectiveFocus === 'fees' || effectiveFocus === 'status'
       ? 'Online registration laptop and contactless payment card for IAPSMCON 2028'
       : effectiveFocus === 'abstracts'
         ? 'Scientific manuscript charts and digital tablet for abstract submission'
@@ -400,6 +407,9 @@ export function PortalView({ initialTab, focus }: PortalViewProps) {
           <RegistrationWizard />
         </section>
       )}
+
+      {/* CHECK REGISTRATION / PAYMENT STATUS (#status) */}
+      {effectiveFocus === 'status' && <RegistrationStatusCheck />}
 
       {/* ABSTRACT SUBMISSION ONLY (#abstracts) */}
       {effectiveFocus === 'abstracts' && (

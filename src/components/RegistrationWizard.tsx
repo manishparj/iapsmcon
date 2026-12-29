@@ -1,17 +1,25 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { AlertTriangle, Check, Upload, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { AlertTriangle, Check, CreditCard, Upload, X } from 'lucide-react';
+import {
+  FEE_STRUCTURE_URL,
+  LAST_REGISTRATION_ID_KEY,
+  SUBMIT_URL,
+  formatAmount,
+  formatDate,
+  formatSize,
+  isSafeHttpsUrl,
+  parseBackendErrors,
+  validateEmail,
+  validatePhoneNumber,
+  type Currency,
+} from '../utils/registrationApi';
+import { ToastViewport, type ToastItem, type ToastVariant } from './Toast';
 
 // ---------------------------------------------------------------------------
 // API configuration. Fees and submission MUST use the same server.
-// Change API_ORIGIN for production, e.g. 'https://api-iapsmcon.tallylink.in:8443'
 // ---------------------------------------------------------------------------
-const API_ORIGIN = 'https://api-iapsmcon.tallylink.in:8443';
-const FEE_STRUCTURE_URL = `${API_ORIGIN}/api/v1/registration/fee-structure/`;
-const SUBMIT_URL = `${API_ORIGIN}/api/v1/registrations/`; // confirm this path with the backend
 const SUBMIT_TIMEOUT_MS = 60_000;
 const DEFAULT_PROOF_BYTES = 10 * 1024 * 1024;
-
-type Currency = 'INR' | 'USD';
 
 interface ApiFee {
   id: string;
@@ -76,38 +84,9 @@ const accompanyingRow = (data: FeeStructure, currency: Currency) =>
 
 const isNonIapsm = (row: ApiRow) => /non[\s_-]*iapsm/i.test(`${row.code} ${row.name}`);
 
-const formatAmount = (amount: number | string, currency: Currency) =>
-  `${currency === 'INR' ? '₹' : '$'}${Number(amount).toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US')}`;
-
-const formatDate = (iso: string) =>
-  `${new Date(iso).toLocaleString('en-IN', {
-    timeZone: 'Asia/Kolkata',
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })} IST`;
-
-const formatSize = (bytes: number) =>
-  bytes >= 1024 * 1024
-    ? `${+(bytes / 1024 / 1024).toFixed(1)} MB`
-    : `${+(bytes / 1024).toFixed(1)} KB`;
-
-/** Turns DRF-style errors ({ field: ["msg"] }) into readable text. */
-function describeError(body: unknown): string {
-  if (!body) return '';
-  if (typeof body === 'string') return body.trim().startsWith('<') ? '' : body.slice(0, 300);
-  if (Array.isArray(body)) return body.map(describeError).join(' ');
-  return Object.entries(body as Record<string, unknown>)
-    .map(([k, v]) =>
-      ['detail', 'message', 'error', 'non_field_errors'].includes(k)
-        ? describeError(v)
-        : `${k.replace(/_/g, ' ')}: ${describeError(v)}`,
-    )
-    .join(' · ');
-}
-
 // ---------------------------------------------------------------------------
 // Static reference data, kept only because PortalView.tsx imports it.
-// The registration form does NOT use it. TODO: move PortalView to the API.
+// The registration form does NOT use it.
 // ---------------------------------------------------------------------------
 export const REFERENCE_FEE_SLABS = [
   { index: 0 as const, label: 'Early Bird (14 Apr – 15 Aug 2027)', short: 'Early Bird', dates: '14 Apr–15 Aug 2027' },
@@ -163,7 +142,7 @@ export const REFERENCE_FEE_CATEGORIES: RefCategory[] = [
   },
 ];
 
-const TITLE_OPTIONS =['Dr.', 'Mr.', 'Mrs.', 'Ms.', 'Prof.'];
+const TITLE_OPTIONS = ['Dr.', 'Mr.', 'Mrs.', 'Ms.', 'Prof.'];
 const DESIGNATION_OPTIONS = [
   'Professor',
   'Additional Professor',
@@ -235,8 +214,12 @@ function Field(props: {
         {props.label} *
       </label>
       {props.children}
-      {props.hint && <p className="text-[11px] text-[#525866]">{props.hint}</p>}
-      {props.error && <p className="text-xs text-[#A84426]">{props.error}</p>}
+      {props.hint && <p className="text-[11px] text-[#525866] leading-snug">{props.hint}</p>}
+      {props.error && (
+        <p role="alert" className="text-xs text-[#A84426] break-words">
+          {props.error}
+        </p>
+      )}
     </div>
   );
 }
@@ -264,27 +247,46 @@ export function RegistrationWizard() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submitSuccess, setSubmitSuccess] = useState('');
+  const [submittedRef, setSubmittedRef] = useState('');
+  const [paymentUrl, setPaymentUrl] = useState('');
+  const [livePaymentsEnabled, setLivePaymentsEnabled] = useState(false);
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const submittingRef = useRef(false);
   const backButtonRef = useRef<HTMLButtonElement | null>(null);
   const errorBannerRef = useRef<HTMLDivElement | null>(null);
+  const toastSeq = useRef(0);
+
+  const pushToast = useCallback((variant: ToastVariant, message: string, title?: string) => {
+    const id = ++toastSeq.current;
+    setToasts((prev) => [...prev.slice(-3), { id, variant, message, title }]);
+  }, []);
+
+  const dismissToast = useCallback((id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
     setApiLoading(true);
     setApiError('');
     fetchFeeStructure(controller.signal)
-      .then(setData)
+      .then((res) => {
+        setData(res);
+        setLivePaymentsEnabled(Boolean(res.calculation.live_payments_enabled));
+      })
       .catch((err) => {
         if (!controller.signal.aborted) {
-          setApiError(`Could not load delegate categories and fees (${err.message}).`);
+          const msg = `Could not load delegate categories and fees (${err.message}).`;
+          setApiError(msg);
+          pushToast('error', msg, 'Fee Structure Error');
         }
       })
       .finally(() => {
         if (!controller.signal.aborted) setApiLoading(false);
       });
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [reloadKey, pushToast]);
 
   useEffect(() => {
     if (!reviewOpen) return;
@@ -312,7 +314,6 @@ export function RegistrationWizard() {
   const forcedMember = category?.membership_required ? 'yes' : category && isNonIapsm(category) ? 'no' : '';
 
   const guestCount = form.accompanyingPersons === 'yes' ? Number(form.accompanyingCount) || 0 : 0;
-  // Sum in paise/cents to avoid floating point errors.
   const total =
     (Math.round(Number(fee?.total_amount ?? 0) * 100) +
       guestCount * Math.round(Number(guestFee?.total_amount ?? 0) * 100)) / 100;
@@ -342,7 +343,6 @@ export function RegistrationWizard() {
         categoryId: code,
         iapsmMember: member,
         iapsmMembershipNumber: member === 'no' ? '' : prev.iapsmMembershipNumber,
-        // Indian and foreign address values are not interchangeable.
         ...(wasInternational !== nowInternational
           ? { state: '', institutionState: '', medicalRegistrationState: '', addressPin: '' }
           : {}),
@@ -358,12 +358,30 @@ export function RegistrationWizard() {
     setProofError('');
     if (!file) return;
     if (!/\.(pdf|jpe?g|png)$/i.test(file.name)) {
-      setProofError('Only PDF, JPG, or PNG files are accepted.');
+      const msg = 'Only PDF, JPG, or PNG files are accepted.';
+      setProofError(msg);
+      pushToast('error', msg, 'Invalid File');
     } else if (file.size > maxProofBytes) {
-      setProofError(`File is ${formatSize(file.size)}. The maximum is ${formatSize(maxProofBytes)}.`);
+      const msg = `File is ${formatSize(file.size)}. The maximum is ${formatSize(maxProofBytes)}.`;
+      setProofError(msg);
+      pushToast('error', msg, 'File Too Large');
     } else {
       setProofFile(file);
       clearErrors('studentProof');
+    }
+  };
+
+  const focusField = (fieldKey: string) => {
+    const idMap: Record<string, string> = {
+      declarationAccepted: 'reg-declaration',
+      iapsmMember: 'reg-iapsm-yes',
+    };
+    const el = document.getElementById(idMap[fieldKey] ?? `reg-${fieldKey}`);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.focus?.({ preventScroll: true });
+    } else {
+      errorBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
 
@@ -377,7 +395,7 @@ export function RegistrationWizard() {
       ['gender', 'Gender'],
       ['designationPreset', 'Designation'],
       ['addressLine', 'Address'],
-      ['addressPin', 'PIN / postal code'],
+      ['addressPin', isInternational ? 'Postal code' : 'PIN code'],
       ['city', 'City'],
       ['state', 'State'],
       ['contactNumber', 'Contact number'],
@@ -413,13 +431,15 @@ export function RegistrationWizard() {
       e.designationOther = 'Please enter your designation.';
     }
     if (!isInternational && form.addressPin && !/^\d{6}$/.test(form.addressPin.trim())) {
-      e.addressPin = 'PIN must be 6 digits.';
+      e.addressPin = 'Indian PIN code must be exactly 6 digits.';
     }
-    if (form.contactNumber && form.contactNumber.replace(/\D/g, '').length < (isInternational ? 7 : 10)) {
-      e.contactNumber = 'Enter a complete contact number.';
+    if (form.contactNumber.trim()) {
+      const phoneErr = validatePhoneNumber(form.contactNumber, Boolean(isInternational));
+      if (phoneErr) e.contactNumber = phoneErr;
     }
-    if (form.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
-      e.email = 'Enter a valid email address.';
+    if (form.email.trim()) {
+      const emailErr = validateEmail(form.email);
+      if (emailErr) e.email = emailErr;
     }
     if (form.iapsmMember === 'yes' && !form.iapsmMembershipNumber.trim()) {
       e.iapsmMembershipNumber = 'IAPSM membership number is required for members.';
@@ -435,11 +455,17 @@ export function RegistrationWizard() {
     if (!form.declarationAccepted) e.declarationAccepted = 'Please accept the declaration.';
 
     setErrors(e);
-    const valid = Object.keys(e).length === 0;
-    if (!valid) {
-      setTimeout(() => errorBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 40);
+    const keys = Object.keys(e);
+    if (keys.length > 0) {
+      pushToast(
+        'error',
+        `Please fix ${keys.length} highlighted ${keys.length === 1 ? 'field' : 'fields'} before submitting.`,
+        'Validation Error',
+      );
+      setTimeout(() => focusField(keys[0]), 40);
+      return false;
     }
-    return valid;
+    return true;
   };
 
   const handleSubmit = (event: FormEvent) => {
@@ -447,6 +473,21 @@ export function RegistrationWizard() {
     if (submitSuccess) return;
     setSubmitError('');
     if (isOpen && validate()) setReviewOpen(true);
+  };
+
+  const handleProceedToPayment = () => {
+    if (!submitSuccess) return;
+    if (paymentUrl) {
+      window.location.assign(paymentUrl);
+      return;
+    }
+    pushToast(
+      'info',
+      livePaymentsEnabled
+        ? 'Payment link was not returned by the server. Use Check Registration / Payment Status with your Registration ID to retry payment.'
+        : `Your registration${submittedRef ? ` (${submittedRef})` : ''} is submitted. Online payment link will activate once live payments are enabled by the organisers.`,
+      'Payment Pending',
+    );
   };
 
   const submitRegistration = async () => {
@@ -470,6 +511,7 @@ export function RegistrationWizard() {
           (latestGuest?.id !== guestFee?.id || latestGuest?.total_amount !== guestFee?.total_amount));
       if (changed) {
         setData(latest);
+        setLivePaymentsEnabled(Boolean(latest.calculation.live_payments_enabled));
         throw new Error('Fees or availability have changed. Please check the updated amount and confirm again.');
       }
 
@@ -527,39 +569,69 @@ export function RegistrationWizard() {
       } finally {
         clearTimeout(timer);
       }
-      sent = false; // the server answered
+      sent = false;
 
-      let body: any = text;
+      let body: unknown = text;
       try {
-        body = JSON.parse(text);
+        body = text ? JSON.parse(text) : null;
       } catch {
         /* not JSON */
       }
-      if (!response.ok) throw new Error(describeError(body) || `Server error (HTTP ${response.status})`);
 
-      const reference =
-        body?.registration_number ?? body?.registration_id ?? body?.reference ?? body?.id;
-      setSubmitSuccess(
-        `Registration submitted${reference ? `. Reference: ${reference}` : ''}. No payment has been collected on this page.`,
-      );
-
-      // ASSUMPTION: once live payments are on, the backend returns an https `payment_url`.
-      // Confirm the real payment contract with the backend before going live.
-      if (
-        latest.calculation.live_payments_enabled &&
-        typeof body?.payment_url === 'string' &&
-        body.payment_url.startsWith('https://')
-      ) {
-        window.location.assign(body.payment_url);
+      if (!response.ok) {
+        const parsed = parseBackendErrors(body, `Server error (HTTP ${response.status})`);
+        if (Object.keys(parsed.fieldErrors).length > 0) {
+          setErrors((prev) => ({ ...prev, ...parsed.fieldErrors }));
+          if (parsed.fieldErrors.studentProof) {
+            setProofError(parsed.fieldErrors.studentProof);
+          }
+          setReviewOpen(false);
+          const firstKey = Object.keys(parsed.fieldErrors)[0];
+          setTimeout(() => focusField(firstKey), 80);
+        }
+        setSubmitError(parsed.generalMessage);
+        pushToast('error', parsed.generalMessage, 'Submission Failed');
+        return;
       }
+
+      const bodyObj =
+        body && typeof body === 'object' && !Array.isArray(body)
+          ? (body as Record<string, unknown>)
+          : {};
+      const referenceRaw =
+        bodyObj.registration_number ??
+        bodyObj.registration_id ??
+        bodyObj.reference ??
+        bodyObj.id ??
+        '';
+      const reference = referenceRaw ? String(referenceRaw) : '';
+      if (reference) {
+        setSubmittedRef(reference);
+        try {
+          window.localStorage.setItem(LAST_REGISTRATION_ID_KEY, reference);
+        } catch {
+          // Ignore storage error
+        }
+      }
+
+      const urlCandidate =
+        bodyObj.payment_url ?? bodyObj.checkout_url ?? bodyObj.redirect_url ?? bodyObj.payment_link;
+      if (isSafeHttpsUrl(urlCandidate)) {
+        setPaymentUrl(urlCandidate);
+      }
+      setLivePaymentsEnabled(Boolean(latest.calculation.live_payments_enabled));
+
+      const msg = `Registration submitted successfully${reference ? `. Reference: ${reference}` : ''}. Click "Proceed to Payment" to continue.`;
+      setSubmitSuccess(msg);
+      pushToast('success', msg, 'Registration Submitted');
     } catch (error) {
-      setSubmitError(
-        sent
-          ? 'No response from the server. Your registration may or may not have been received. Please check your email or contact the organisers before trying again.'
-          : error instanceof Error
-            ? error.message
-            : 'Submission failed. Please try again.',
-      );
+      const msg = sent
+        ? 'No response from the server. Your registration may or may not have been received. Please check your email or Registration Status before trying again.'
+        : error instanceof Error
+          ? error.message
+          : 'Submission failed. Please try again.';
+      setSubmitError(msg);
+      pushToast('error', msg, sent ? 'Timeout / No Response' : 'Submission Error');
     } finally {
       submittingRef.current = false;
       setIsSubmitting(false);
@@ -571,12 +643,13 @@ export function RegistrationWizard() {
     key: TextKey,
     label: string,
     props: Record<string, unknown> = {},
-    opts: { hint?: string; className?: string; rows?: number } = {},
+    opts: { hint?: string; className?: string; rows?: number; onBlur?: () => void } = {},
   ) => {
     const shared = {
       id: `reg-${key}`,
       value: form[key],
       onChange: (e: { target: { value: string } }) => update(key, e.target.value),
+      onBlur: opts.onBlur,
       required: true,
       className: inputClass(Boolean(errors[key])),
       ...props,
@@ -633,15 +706,18 @@ export function RegistrationWizard() {
   ];
 
   const errorList = Object.entries(errors);
+  const paymentEnabled = Boolean(submitSuccess);
 
   return (
     <article id="registration" aria-labelledby="registration-title" className="scroll-mt-32 space-y-6">
+      <ToastViewport toasts={toasts} onDismiss={dismissToast} />
+
       <form
         id="reg-form"
         noValidate
         onSubmit={handleSubmit}
         autoComplete="off"
-        className="bg-white border border-[#E0D8C8] rounded-xl p-5 sm:p-8 lg:p-10 space-y-8 shadow-sm"
+        className="bg-white border border-[#E0D8C8] rounded-xl p-4 sm:p-7 lg:p-10 space-y-7 sm:space-y-8 shadow-sm"
       >
         <header className="border-b border-[#EFEAE0] pb-5 space-y-2">
           <p className="font-mono text-xs tracking-widest uppercase text-[#B07C25] font-semibold">
@@ -651,7 +727,9 @@ export function RegistrationWizard() {
             Delegate Registration Form
           </h2>
           {data?.testing_mode && (
-            <p className="text-xs font-semibold text-[#A84426]">Testing mode: fees and submissions are for testing only.</p>
+            <p className="text-xs font-semibold text-[#A84426]">
+              Testing mode: fees and submissions are for testing only.
+            </p>
           )}
         </header>
 
@@ -659,10 +737,10 @@ export function RegistrationWizard() {
           <div
             ref={errorBannerRef}
             role="alert"
-            className="bg-[#FCF4F1] border border-[#E8C5B8] rounded-lg px-4 py-3.5 text-sm text-[#8B3218] space-y-1.5"
+            className="bg-[#FCF4F1] border border-[#E8C5B8] rounded-lg px-4 py-3.5 text-xs sm:text-sm text-[#8B3218] space-y-1.5"
           >
             <p className="font-semibold">Please fix the following before continuing:</p>
-            <ul className="list-disc pl-5 space-y-0.5">
+            <ul className="list-disc pl-5 space-y-0.5 break-words">
               {errorList.map(([key, message]) => (
                 <li key={key}>{message}</li>
               ))}
@@ -671,12 +749,18 @@ export function RegistrationWizard() {
         )}
 
         <section className="space-y-3">
-          <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">Delegate Category</h3>
-          {apiLoading && <p className="text-xs text-[#525866]" role="status">Loading categories and fees…</p>}
+          <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
+            Delegate Category
+          </h3>
+          {apiLoading && (
+            <p className="text-xs text-[#525866]" role="status">
+              Loading categories and fees…
+            </p>
+          )}
           {apiError && (
-            <p className="text-xs text-[#A84426]" role="alert">
+            <p className="text-xs text-[#A84426] break-words" role="alert">
               {apiError}{' '}
-              <button type="button" className="underline" onClick={() => setReloadKey((k) => k + 1)}>
+              <button type="button" className="underline font-semibold" onClick={() => setReloadKey((k) => k + 1)}>
                 Retry
               </button>
             </p>
@@ -688,36 +772,43 @@ export function RegistrationWizard() {
             </p>
           )}
 
-          <select
-            id="reg-categoryId"
-            aria-label="Delegate category"
-            value={form.categoryId}
-            onChange={(e) => changeCategory(e.target.value)}
-            disabled={!isOpen || delegateRows.length === 0}
-            required
-            className={inputClass(Boolean(errors.categoryId))}
-          >
-            <option value="">Choose a delegate category</option>
-            {data?.groups.map((group) => {
-              const rows = delegateRows.filter((r) => r.group_code === group.code);
-              if (!rows.length) return null;
-              return (
-                <optgroup key={group.code} label={group.label}>
-                  {rows.map((r) => (
-                    <option key={r.code} value={r.code}>
-                      {r.name} — {formatAmount(currentFee(r)!.total_amount, r.currency)}
-                    </option>
-                  ))}
-                </optgroup>
-              );
-            })}
-          </select>
+          <div className="space-y-1.5">
+            <select
+              id="reg-categoryId"
+              aria-label="Delegate category"
+              value={form.categoryId}
+              onChange={(e) => changeCategory(e.target.value)}
+              disabled={!isOpen || delegateRows.length === 0}
+              required
+              className={inputClass(Boolean(errors.categoryId))}
+            >
+              <option value="">Choose a delegate category</option>
+              {data?.groups.map((group) => {
+                const rows = delegateRows.filter((r) => r.group_code === group.code);
+                if (!rows.length) return null;
+                return (
+                  <optgroup key={group.code} label={group.label}>
+                    {rows.map((r) => (
+                      <option key={r.code} value={r.code}>
+                        {r.name} — {formatAmount(currentFee(r)!.total_amount, r.currency)}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
+            </select>
+            {errors.categoryId && (
+              <p role="alert" className="text-xs text-[#A84426]">
+                {errors.categoryId}
+              </p>
+            )}
+          </div>
 
           {category && fee && (
             <div className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
               <div className="min-w-0 space-y-0.5 text-xs text-[#525866]">
-                <p className="text-sm font-semibold text-[#171A21]">{category.name}</p>
-                <p>
+                <p className="text-sm font-semibold text-[#171A21] break-words">{category.name}</p>
+                <p className="break-words">
                   {slabLabel}
                   {fee.base_amount &&
                     ` · ${formatAmount(fee.base_amount, category.currency)} + ${formatAmount(fee.gst_amount ?? 0, category.currency)} GST (${Number(fee.gst_rate_percent)}%)`}
@@ -739,13 +830,15 @@ export function RegistrationWizard() {
 
         <Section title="Personal Details">
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
-            {selectField('nameTitle', 'Title', TITLE_OPTIONS, { className: 'sm:col-span-3' })}
-            {textField('fullName', 'Full Name', {}, { className: 'sm:col-span-9' })}
+            {selectField('nameTitle', 'Title', TITLE_OPTIONS, { className: 'sm:col-span-4 md:col-span-3' })}
+            {textField('fullName', 'Full Name', {}, { className: 'sm:col-span-8 md:col-span-9' })}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
             {textField('age', 'Age (Years)', { type: 'number', min: category?.minimum_age ?? 1, max: 120 })}
             {selectField('gender', 'Gender', [['male', 'Male'], ['female', 'Female'], ['other', 'Other']])}
-            {selectField('designationPreset', 'Designation', DESIGNATION_OPTIONS)}
+            {selectField('designationPreset', 'Designation', DESIGNATION_OPTIONS, {
+              className: 'sm:col-span-2 lg:col-span-1',
+            })}
           </div>
           {form.designationPreset === 'Other' &&
             textField('designationOther', 'Other — Please Specify', {}, { className: 'sm:max-w-md' })}
@@ -753,25 +846,68 @@ export function RegistrationWizard() {
 
         <Section title="Contact Details">
           {textField('addressLine', 'Address', {}, { rows: 2 })}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
             {textField('city', 'City')}
             {stateField('state', 'State')}
-            {textField('addressPin', isInternational ? 'Postal Code' : 'PIN', {
-              maxLength: isInternational ? 12 : 6,
-              inputMode: isInternational ? 'text' : 'numeric',
-            })}
+            {textField(
+              'addressPin',
+              isInternational ? 'Postal Code' : 'PIN',
+              {
+                maxLength: isInternational ? 12 : 6,
+                inputMode: isInternational ? 'text' : 'numeric',
+                onBlur: () => {
+                  if (!isInternational && form.addressPin.trim() && !/^\d{6}$/.test(form.addressPin.trim())) {
+                    setErrors((prev) => ({
+                      ...prev,
+                      addressPin: 'Indian PIN code must be exactly 6 digits.',
+                    }));
+                  }
+                },
+              },
+            )}
             {isInternational && textField('country', 'Country')}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {textField('contactNumber', 'Contact (preferably WhatsApp)', { type: 'tel' }, { hint: 'Include country code if abroad' })}
-            {textField('email', 'Email', { type: 'email' })}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+            {textField(
+              'contactNumber',
+              'Contact (preferably WhatsApp)',
+              { type: 'tel', inputMode: 'tel', placeholder: isInternational ? '+1 4155552671' : '9876543210 or +91 9876543210' },
+              {
+                hint: isInternational
+                  ? 'Include country code starting with + (e.g. +1, +44, +971)'
+                  : '10-digit Indian mobile or foreign number with +country code',
+                onBlur: () => {
+                  if (form.contactNumber.trim()) {
+                    const phoneErr = validatePhoneNumber(form.contactNumber, Boolean(isInternational));
+                    if (phoneErr) setErrors((prev) => ({ ...prev, contactNumber: phoneErr }));
+                  }
+                },
+              },
+            )}
+            {textField(
+              'email',
+              'Email',
+              {
+                type: 'email',
+                placeholder: 'name@example.com',
+                className: `${inputClass(Boolean(errors.email))} lowercase`,
+              },
+              {
+                onBlur: () => {
+                  if (form.email.trim()) {
+                    const emailErr = validateEmail(form.email);
+                    if (emailErr) setErrors((prev) => ({ ...prev, email: emailErr }));
+                  }
+                },
+              },
+            )}
           </div>
         </Section>
 
         <Section title="Affiliation Details">
           {textField('institutionName', 'Institution Name')}
           {textField('institutionAddress', 'Institution Address With PIN', {}, { rows: 2 })}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
             {textField('institutionCity', 'Institution City')}
             {stateField('institutionState', 'Institution State')}
             {isInternational && textField('institutionCountry', 'Institution Country')}
@@ -788,6 +924,7 @@ export function RegistrationWizard() {
               {[['yes', 'Member'], ['no', 'Not a Member']].map(([value, label]) => (
                 <label key={value} className="inline-flex items-center gap-2 text-sm text-[#171A21]">
                   <input
+                    id={value === 'yes' ? 'reg-iapsm-yes' : 'reg-iapsm-no'}
                     type="radio"
                     name="iapsmMember"
                     checked={form.iapsmMember === value}
@@ -806,14 +943,18 @@ export function RegistrationWizard() {
                 </label>
               ))}
             </div>
-            {errors.iapsmMember && <p className="text-xs text-[#A84426]">{errors.iapsmMember}</p>}
+            {errors.iapsmMember && (
+              <p role="alert" className="text-xs text-[#A84426]">
+                {errors.iapsmMember}
+              </p>
+            )}
           </fieldset>
           {form.iapsmMember === 'yes' &&
             textField('iapsmMembershipNumber', 'IAPSM Membership Number', {}, { className: 'max-w-md' })}
         </Section>
 
         <Section title="Medical Registration">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
             {textField('medicalRegistrationNumber', 'Medical Registration Number')}
             {stateField('medicalRegistrationState', 'Issuing State')}
             {isInternational && textField('medicalRegistrationCountry', 'Issuing Country')}
@@ -829,9 +970,9 @@ export function RegistrationWizard() {
         </Section>
 
         {category && fee && (
-          <section aria-live="polite" className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-xl p-5 space-y-1.5">
+          <section aria-live="polite" className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-xl p-4 sm:p-5 space-y-1.5">
             <p className="text-sm font-semibold text-[#171A21]">Fee Preview · {slabLabel}</p>
-            <p className="text-sm text-[#3E434E] font-mono tabular-nums">
+            <p className="text-xs sm:text-sm text-[#3E434E] font-mono tabular-nums break-words">
               Delegate: {formatAmount(fee.total_amount, category.currency)}
               {guestCount > 0 && guestFee &&
                 ` + ${guestCount} × ${formatAmount(guestFee.total_amount, category.currency)} (Accompanying)`}
@@ -865,7 +1006,7 @@ export function RegistrationWizard() {
               />
             </label>
             {(proofError || errors.studentProof) && (
-              <p role="alert" className="text-xs text-[#A84426] font-medium">
+              <p role="alert" className="text-xs text-[#A84426] font-medium break-words">
                 {proofError || errors.studentProof}
               </p>
             )}
@@ -881,39 +1022,71 @@ export function RegistrationWizard() {
               onChange={(e) => update('declarationAccepted', e.target.checked)}
               className="mt-1 accent-[#183D7A] shrink-0"
             />
-            <span className="text-sm text-[#3E434E] leading-relaxed">
+            <span className="text-xs sm:text-sm text-[#3E434E] leading-relaxed">
               I declare that the information provided is true and correct and I agree to abide by the
               conference rules and regulations.
             </span>
           </label>
           {errors.declarationAccepted && (
-            <p className="text-xs text-[#A84426] font-medium">{errors.declarationAccepted}</p>
+            <p role="alert" className="text-xs text-[#A84426] font-medium">
+              {errors.declarationAccepted}
+            </p>
           )}
         </Section>
 
-        <div role="note" className="bg-[#FDF6E7] border border-[#E6CA8A] rounded-lg px-4 py-3.5 flex items-start gap-3 text-sm text-[#6E4B0C]">
+        <div
+          role="note"
+          className="bg-[#FDF6E7] border border-[#E6CA8A] rounded-lg px-4 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-[#6E4B0C]"
+        >
           <AlertTriangle className="w-5 h-5 text-[#B07C25] shrink-0 mt-0.5" aria-hidden="true" />
-          <p>
-            <strong>Important:</strong> Please check all details carefully before submitting.
+          <p className="leading-relaxed">
+            <strong>Important:</strong> Please be careful with your data. Before submitting, please
+            check all details carefully.
           </p>
         </div>
 
         {submitSuccess && (
-          <p role="status" className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-3 py-2 text-sm text-[#245B32]">
-            {submitSuccess}
-          </p>
+          <div
+            role="status"
+            className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-4 py-3 text-xs sm:text-sm text-[#245B32] space-y-1"
+          >
+            <p className="font-medium">{submitSuccess}</p>
+            <p className="text-xs">
+              You can also check your status anytime in{' '}
+              <a href="#status" className="underline font-semibold text-[#183D7A]">
+                Check Registration / Payment Status
+              </a>
+              .
+            </p>
+          </div>
         )}
 
-        <div className="pt-4 border-t border-[#EFEAE0] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="pt-4 border-t border-[#EFEAE0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <p className="text-xs text-[#525866]">Fields marked with * are mandatory.</p>
-          <button
-            type="submit"
-            disabled={!isOpen || Boolean(submitSuccess)}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md"
-          >
-            <Check className="w-4 h-4" aria-hidden="true" />
-            {submitSuccess ? 'Registration Submitted' : 'Submit Registration'}
-          </button>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+            <button
+              type="submit"
+              disabled={!isOpen || Boolean(submitSuccess)}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
+            >
+              <Check className="w-4 h-4" aria-hidden="true" />
+              {submitSuccess ? 'Registration Submitted' : 'Submit Registration'}
+            </button>
+            <button
+              type="button"
+              onClick={handleProceedToPayment}
+              disabled={!paymentEnabled}
+              title={
+                paymentEnabled
+                  ? 'Proceed to online payment'
+                  : 'Complete and submit your registration to enable payment'
+              }
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0E6B6B] hover:bg-[#0A5454] disabled:bg-[#9DA7B3] disabled:opacity-70 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
+            >
+              <CreditCard className="w-4 h-4" aria-hidden="true" />
+              Proceed to Payment
+            </button>
+          </div>
         </div>
       </form>
 
@@ -922,68 +1095,87 @@ export function RegistrationWizard() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="reg-review-title"
-          className="fixed inset-0 z-50 bg-[#0A1326]/75 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0A1326]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
           onClick={() => !isSubmitting && setReviewOpen(false)}
         >
           <div
-            className="bg-white border border-[#E0D8C8] rounded-xl p-6 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl"
+            className="bg-white border border-[#E0D8C8] rounded-xl p-5 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#EFEAE0] pb-3">
-              <h3 id="reg-review-title" className="font-serif text-2xl font-semibold text-[#171A21]">
+              <h3 id="reg-review-title" className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
                 Registration Summary
               </h3>
-              <button type="button" aria-label="Close registration summary" disabled={isSubmitting} onClick={() => setReviewOpen(false)}>
+              <button
+                type="button"
+                aria-label="Close registration summary"
+                disabled={isSubmitting}
+                onClick={() => setReviewOpen(false)}
+                className="p-1 text-[#525866] hover:text-[#171A21] rounded-md"
+              >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <p className="text-sm font-semibold text-[#171A21]">
+            <p className="text-sm font-semibold text-[#171A21] break-words">
               {form.nameTitle} {form.fullName} · {category.name}
             </p>
-            <dl className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-lg p-4 space-y-2 text-xs text-[#3E434E]">
+            <dl className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-lg p-3.5 sm:p-4 space-y-2 text-xs text-[#3E434E]">
               {summary.map(([label, value]) => (
-                <div key={label} className="flex justify-between gap-3">
-                  <dt>{label}</dt>
-                  <dd className="text-right text-[#171A21] break-all">{value}</dd>
+                <div key={label} className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-3">
+                  <dt className="font-medium sm:font-normal text-[#525866]">{label}</dt>
+                  <dd className="sm:text-right text-[#171A21] break-words">{value}</dd>
                 </div>
               ))}
               <div className="pt-2 border-t border-[#E0D8C8] flex justify-between items-baseline gap-3">
                 <dt className="font-semibold text-[#171A21]">Total Due ({slabLabel})</dt>
-                <dd className="font-mono text-base font-bold text-[#183D7A]">
+                <dd className="font-mono text-base font-bold text-[#183D7A] tabular-nums shrink-0">
                   {formatAmount(total, category.currency)}
                 </dd>
               </div>
             </dl>
 
             {submitError && (
-              <p role="alert" className="rounded-md border border-[#E8C5B8] bg-[#FCF4F1] px-3 py-2 text-xs text-[#8B3218]">
+              <p role="alert" className="rounded-md border border-[#E8C5B8] bg-[#FCF4F1] px-3 py-2 text-xs text-[#8B3218] break-words">
                 Submission failed: {submitError}
               </p>
             )}
             {submitSuccess && (
-              <p role="status" className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-3 py-2 text-xs text-[#245B32]">
+              <p role="status" className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-3 py-2 text-xs text-[#245B32] break-words">
                 {submitSuccess}
               </p>
             )}
 
-            <button
-              type="button"
-              onClick={submitRegistration}
-              disabled={isSubmitting || Boolean(submitSuccess)}
-              className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md"
-            >
-              {isSubmitting ? 'Submitting registration…' : submitSuccess ? 'Registration Submitted' : 'Confirm & Submit Registration'}
-            </button>
-            <button
-              ref={backButtonRef}
-              type="button"
-              onClick={() => setReviewOpen(false)}
-              disabled={isSubmitting}
-              className="w-full py-2.5 px-4 text-sm font-semibold text-[#183D7A] border border-[#183D7A] rounded-md disabled:opacity-60"
-            >
-              {submitSuccess ? 'Close' : 'Back to registration'}
-            </button>
+            <div className="space-y-2.5">
+              {!submitSuccess ? (
+                <button
+                  type="button"
+                  onClick={submitRegistration}
+                  disabled={isSubmitting}
+                  className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors"
+                >
+                  {isSubmitting ? 'Submitting registration…' : 'Confirm & Submit Registration'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleProceedToPayment}
+                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white bg-[#0E6B6B] hover:bg-[#0A5454] rounded-md transition-colors"
+                >
+                  <CreditCard className="w-4 h-4" aria-hidden="true" />
+                  Proceed to Payment
+                </button>
+              )}
+              <button
+                ref={backButtonRef}
+                type="button"
+                onClick={() => setReviewOpen(false)}
+                disabled={isSubmitting}
+                className="w-full py-2.5 px-4 text-sm font-semibold text-[#183D7A] border border-[#183D7A] rounded-md disabled:opacity-60 transition-colors"
+              >
+                {submitSuccess ? 'Close' : 'Back to registration'}
+              </button>
+            </div>
           </div>
         </div>
       )}

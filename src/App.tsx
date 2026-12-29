@@ -86,6 +86,12 @@ const NAV_GROUPS: NavGroup[] = [
         href: '#registration',
         target: { section: 'portal', portalTab: 'registration', portalFocus: 'registration' },
       },
+      {
+        id: 'status',
+        label: 'Check Registration / Payment Status',
+        href: '#status',
+        target: { section: 'portal', portalTab: 'registration', portalFocus: 'status' },
+      },
     ],
   },
   {

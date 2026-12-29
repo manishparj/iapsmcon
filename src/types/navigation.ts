@@ -10,7 +10,7 @@ export type AboutFocus = 'host' | 'about' | 'committees' | 'mascot' | 'theme';
 
 export type PortalSubTab = 'registration' | 'abstracts' | 'downloads';
 
-export type PortalFocus = 'fees' | 'registration' | 'abstracts' | 'brochure' | 'gallery';
+export type PortalFocus = 'fees' | 'registration' | 'status' | 'abstracts' | 'brochure' | 'gallery';
 
 export type JodhpurSubTab =
   | 'heritage'

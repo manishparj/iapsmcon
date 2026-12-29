@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { AlertTriangle, Check, CreditCard, Upload, X } from 'lucide-react';
 import {
+  CONFERENCE_CODE_KEY,
   FEE_STRUCTURE_URL,
   LAST_REGISTRATION_ID_KEY,
   SUBMIT_URL,
@@ -274,6 +275,13 @@ export function RegistrationWizard() {
       .then((res) => {
         setData(res);
         setLivePaymentsEnabled(Boolean(res.calculation.live_payments_enabled));
+        if (res.conference_code) {
+          try {
+            window.localStorage.setItem(CONFERENCE_CODE_KEY, res.conference_code);
+          } catch {
+            // Ignore storage error
+          }
+        }
       })
       .catch((err) => {
         if (!controller.signal.aborted) {
@@ -599,6 +607,7 @@ export function RegistrationWizard() {
           ? (body as Record<string, unknown>)
           : {};
       const referenceRaw =
+        bodyObj.temporary_registration_no ??
         bodyObj.registration_number ??
         bodyObj.registration_id ??
         bodyObj.reference ??

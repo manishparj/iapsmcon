@@ -4,6 +4,8 @@ export const SUBMIT_URL = `${API_ORIGIN}/api/v1/registrations/`;
 export const REGISTRATION_STATUS_URL = `${API_ORIGIN}/api/v1/registrations/status/`;
 
 export const LAST_REGISTRATION_ID_KEY = 'iapsmcon2028_last_registration_id';
+export const CONFERENCE_CODE_KEY = 'iapsmcon2028_conference_code';
+export const DEFAULT_CONFERENCE_CODE = 'Ceg65Ln1bwUGv8KL2ef_tCf9bQt';
 
 export type Currency = 'INR' | 'USD';
 
@@ -157,6 +159,7 @@ const BACKEND_FIELD_MAP: Record<string, string> = {
   accompanying_count: 'accompanyingCount',
   student_proof: 'studentProof',
   declaration_accepted: 'declarationAccepted',
+  temporary_registration_no: 'registrationId',
   registration_id: 'registrationId',
   registration_number: 'registrationId',
 };

@@ -9,6 +9,9 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import {
+  CONFERENCE_CODE_KEY,
+  DEFAULT_CONFERENCE_CODE,
+  FEE_STRUCTURE_URL,
   LAST_REGISTRATION_ID_KEY,
   REGISTRATION_STATUS_URL,
   formatAmount,
@@ -24,6 +27,22 @@ import { ToastViewport, type ToastItem, type ToastVariant } from './Toast';
 
 type ApiRecord = Record<string, unknown>;
 type LookupMode = 'registration_id' | 'mobile_email';
+
+const COUNTRY_OPTIONS = [
+  ['IN', 'India (IN)'],
+  ['US', 'United States (US)'],
+  ['GB', 'United Kingdom (GB)'],
+  ['AE', 'United Arab Emirates (AE)'],
+  ['SG', 'Singapore (SG)'],
+  ['AU', 'Australia (AU)'],
+  ['CA', 'Canada (CA)'],
+  ['NP', 'Nepal (NP)'],
+  ['BD', 'Bangladesh (BD)'],
+  ['LK', 'Sri Lanka (LK)'],
+  ['DE', 'Germany (DE)'],
+  ['FR', 'France (FR)'],
+  ['JP', 'Japan (JP)'],
+] as const;
 
 const inputClass = (invalid?: boolean) =>
   `w-full px-3.5 py-2.5 text-sm bg-[#FAF8F4] border rounded-md text-[#171A21] placeholder:text-[#7A808E] focus:bg-white focus:outline-none transition-colors disabled:opacity-60 ${
@@ -84,6 +103,9 @@ function unwrapRegistration(body: unknown): ApiRecord | null {
 
 const KNOWN_KEYS = new Set([
   'id',
+  'conference_code',
+  'captcha_token',
+  'temporary_registration_no',
   'registration_id',
   'registration_number',
   'reference',
@@ -179,10 +201,12 @@ function DetailSection({
 }
 
 export function RegistrationStatusCheck() {
-  const [mode, setMode] = useState<LookupMode>('mobile_email');
-  const [registrationId, setRegistrationId] = useState('');
+  const [mode, setMode] = useState<LookupMode>('registration_id');
+  const [conferenceCode, setConferenceCode] = useState(DEFAULT_CONFERENCE_CODE);
+  const [tempRegNo, setTempRegNo] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
+  const [country, setCountry] = useState('IN');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [record, setRecord] = useState<ApiRecord | null>(null);
@@ -202,14 +226,37 @@ export function RegistrationStatusCheck() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(LAST_REGISTRATION_ID_KEY);
-      if (saved) {
-        setRegistrationId(saved);
-        setMode('registration_id');
-      }
+      const savedReg = window.localStorage.getItem(LAST_REGISTRATION_ID_KEY);
+      if (savedReg) setTempRegNo(savedReg);
+      const savedCode = window.localStorage.getItem(CONFERENCE_CODE_KEY);
+      if (savedCode) setConferenceCode(savedCode);
     } catch {
       // Ignore storage access errors
     }
+
+    // Refresh conference_code from live fee-structure if reachable.
+    const controller = new AbortController();
+    fetch(FEE_STRUCTURE_URL, {
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (json && typeof json.conference_code === 'string' && json.conference_code.trim()) {
+          const code = json.conference_code.trim();
+          setConferenceCode(code);
+          try {
+            window.localStorage.setItem(CONFERENCE_CODE_KEY, code);
+          } catch {
+            // Ignore storage access errors
+          }
+        }
+      })
+      .catch(() => {
+        // Fallback silently to DEFAULT_CONFERENCE_CODE
+      });
+    return () => controller.abort();
   }, []);
 
   const clearError = (key: string) => {
@@ -229,11 +276,11 @@ export function RegistrationStatusCheck() {
   const validate = (): boolean => {
     const next: Record<string, string> = {};
     if (mode === 'registration_id') {
-      if (!registrationId.trim()) {
-        next.registrationId = 'Please enter your Registration ID.';
+      if (!tempRegNo.trim()) {
+        next.registrationId = 'Please enter your Temporary Registration No.';
       }
     } else {
-      const phoneErr = validatePhoneNumber(mobile);
+      const phoneErr = validatePhoneNumber(mobile, country !== 'IN');
       if (phoneErr) next.contactNumber = phoneErr;
       const emailErr = validateEmail(email);
       if (emailErr) next.email = emailErr;
@@ -253,17 +300,18 @@ export function RegistrationStatusCheck() {
 
     setLoading(true);
     setRecord(null);
-    const trimmedId = registrationId.trim();
+    const trimmedId = tempRegNo.trim();
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedMobile = mobile.trim();
 
-    const payload: Record<string, string> =
-      mode === 'registration_id'
-        ? { registration_id: trimmedId }
-        : {
-            contact_number: trimmedMobile,
-            email: trimmedEmail,
-          };
+    const payload = {
+      conference_code: conferenceCode,
+      temporary_registration_no: mode === 'registration_id' ? trimmedId : '',
+      mobile: mode === 'mobile_email' ? trimmedMobile : '',
+      email: mode === 'mobile_email' ? trimmedEmail : '',
+      country,
+      captcha_token: '',
+    };
 
     try {
       const res = await fetch(REGISTRATION_STATUS_URL, {
@@ -375,8 +423,13 @@ export function RegistrationStatusCheck() {
       ? (record.payment as ApiRecord)
       : null;
   const refId = record
-    ? readString(record, ['registration_number', 'registration_id', 'reference', 'id']) ||
-      registrationId.trim()
+    ? readString(record, [
+        'temporary_registration_no',
+        'registration_number',
+        'registration_id',
+        'reference',
+        'id',
+      ]) || tempRegNo.trim()
     : '';
   const paymentStatusLabel = record
     ? readString(record, ['payment_status', 'fee_status']) ||
@@ -424,9 +477,10 @@ export function RegistrationStatusCheck() {
             Check Registration &amp; Payment Status
           </h2>
           <p className="text-xs sm:text-sm text-[#525866] leading-relaxed max-w-2xl">
-            Look up your registration using either your <strong>Registration ID</strong> or your
-            registered <strong>Mobile Number &amp; Email</strong> to view complete details and
-            proceed to payment if pending.
+            Look up your registration using either your{' '}
+            <strong>Temporary Registration No.</strong> or your registered{' '}
+            <strong>Mobile Number &amp; Email</strong> to view complete details and proceed to
+            payment if pending.
           </p>
         </div>
 
@@ -447,7 +501,7 @@ export function RegistrationStatusCheck() {
                 : 'text-[#3E434E] hover:text-[#183D7A]'
             }`}
           >
-            Registration ID
+            Registration No.
           </button>
           <button
             type="button"
@@ -467,17 +521,17 @@ export function RegistrationStatusCheck() {
         {mode === 'registration_id' ? (
           <div className="max-w-md space-y-1.5">
             <label htmlFor="status-regId" className="block text-xs font-medium text-[#171A21]">
-              Registration ID *
+              Temporary Registration No. *
             </label>
             <input
               id="status-regId"
               type="text"
-              value={registrationId}
+              value={tempRegNo}
               onChange={(e) => {
-                setRegistrationId(e.target.value);
+                setTempRegNo(e.target.value);
                 clearError('registrationId');
               }}
-              placeholder="e.g. IAPSM2028-0001"
+              placeholder="e.g. TMP-2028-FCACF1B99442"
               required
               className={`${inputClass(Boolean(errors.registrationId))} font-mono`}
             />
@@ -488,7 +542,34 @@ export function RegistrationStatusCheck() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+            <div className="min-w-0 space-y-1.5">
+              <label htmlFor="status-country" className="block text-xs font-medium text-[#171A21]">
+                Country *
+              </label>
+              <select
+                id="status-country"
+                value={country}
+                onChange={(e) => {
+                  setCountry(e.target.value);
+                  clearError('country');
+                  clearError('contactNumber');
+                }}
+                className={inputClass(Boolean(errors.country))}
+              >
+                {COUNTRY_OPTIONS.map(([code, label]) => (
+                  <option key={code} value={code}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+              {errors.country && (
+                <p role="alert" className="text-xs text-[#A84426]">
+                  {errors.country}
+                </p>
+              )}
+            </div>
+
             <div className="min-w-0 space-y-1.5">
               <label htmlFor="status-mobile" className="block text-xs font-medium text-[#171A21]">
                 Mobile Number *
@@ -504,16 +585,18 @@ export function RegistrationStatusCheck() {
                 }}
                 onBlur={() => {
                   if (mobile.trim()) {
-                    const err = validatePhoneNumber(mobile);
+                    const err = validatePhoneNumber(mobile, country !== 'IN');
                     if (err) setErrors((prev) => ({ ...prev, contactNumber: err }));
                   }
                 }}
-                placeholder="e.g. 9876543210 or +1 4155552671"
+                placeholder={country === 'IN' ? 'e.g. 9876543210' : 'e.g. +1 4155552671'}
                 required
                 className={inputClass(Boolean(errors.contactNumber))}
               />
               <p className="text-[11px] text-[#525866]">
-                India 10-digit or foreign number with +country code
+                {country === 'IN'
+                  ? '10-digit Indian mobile or +91 number'
+                  : 'Include +country code (e.g. +1, +44, +971)'}
               </p>
               {errors.contactNumber && (
                 <p role="alert" className="text-xs text-[#A84426]">
@@ -556,7 +639,7 @@ export function RegistrationStatusCheck() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#EFEAE0]">
           <p className="text-xs text-[#525866] inline-flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#0E6B6B] shrink-0" aria-hidden="true" />
-            Search using Registration ID or Mobile Number with Email.
+            Search using Temporary Registration No. or Mobile Number with Email.
           </p>
           <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
             {record && (
@@ -594,8 +677,8 @@ export function RegistrationStatusCheck() {
           {/* Status Summary Header */}
           <div className="bg-[#0D172A] text-white p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
-              <p className="font-mono text-xs uppercase tracking-widest text-[#E8C57B]">
-                Registration ID · {refId || '—'}
+              <p className="font-mono text-xs uppercase tracking-widest text-[#E8C57B] break-all">
+                Registration No. · {refId || '—'}
               </p>
               <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-white break-words">
                 {[readString(record, ['title']), readString(record, ['full_name'])]
@@ -635,6 +718,8 @@ export function RegistrationStatusCheck() {
             <DetailSection
               title="Personal & Contact Details"
               items={[
+                ['Temporary Reg. No.', readString(record, ['temporary_registration_no'])],
+                ['Registration No.', readString(record, ['registration_number', 'registration_id'])],
                 ['Full Name', [readString(record, ['title']), readString(record, ['full_name'])].filter(Boolean).join(' ')],
                 ['Age', readString(record, ['age']) ? `${readString(record, ['age'])} years` : ''],
                 ['Gender', readString(record, ['gender'])],
@@ -761,7 +846,7 @@ export function RegistrationStatusCheck() {
                 <CheckCircle2 className="w-5 h-5 text-[#0E6B47] shrink-0 mt-0.5" aria-hidden="true" />
                 <p className="leading-relaxed">
                   <strong>Payment Completed.</strong> Your registration and payment are confirmed.
-                  Keep your Registration ID (<span className="font-mono font-semibold">{refId}</span>)
+                  Keep your Registration No. (<span className="font-mono font-semibold">{refId}</span>)
                   for conference check-in.
                 </p>
               </div>

@@ -1,8 +1,7 @@
 export const API_ORIGIN = 'https://api-iapsmcon.tallylink.in:8443';
 export const FEE_STRUCTURE_URL = `${API_ORIGIN}/api/v1/registration/fee-structure/`;
 export const SUBMIT_URL = `${API_ORIGIN}/api/v1/registrations/`;
-export const getRegistrationStatusUrl = (registrationId: string) =>
-  `${API_ORIGIN}/api/v1/registration/${encodeURIComponent(registrationId.trim())}`;
+export const REGISTRATION_STATUS_URL = `${API_ORIGIN}/api/v1/registrations/status/`;
 
 export const LAST_REGISTRATION_ID_KEY = 'iapsmcon2028_last_registration_id';
 

@@ -10,9 +10,9 @@ import {
 } from 'lucide-react';
 import {
   LAST_REGISTRATION_ID_KEY,
+  REGISTRATION_STATUS_URL,
   formatAmount,
   formatDate,
-  getRegistrationStatusUrl,
   isSafeHttpsUrl,
   normalizePhoneForCompare,
   parseBackendErrors,
@@ -23,6 +23,7 @@ import {
 import { ToastViewport, type ToastItem, type ToastVariant } from './Toast';
 
 type ApiRecord = Record<string, unknown>;
+type LookupMode = 'registration_id' | 'mobile_email';
 
 const inputClass = (invalid?: boolean) =>
   `w-full px-3.5 py-2.5 text-sm bg-[#FAF8F4] border rounded-md text-[#171A21] placeholder:text-[#7A808E] focus:bg-white focus:outline-none transition-colors disabled:opacity-60 ${
@@ -178,6 +179,7 @@ function DetailSection({
 }
 
 export function RegistrationStatusCheck() {
+  const [mode, setMode] = useState<LookupMode>('mobile_email');
   const [registrationId, setRegistrationId] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
@@ -201,7 +203,10 @@ export function RegistrationStatusCheck() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(LAST_REGISTRATION_ID_KEY);
-      if (saved) setRegistrationId(saved);
+      if (saved) {
+        setRegistrationId(saved);
+        setMode('registration_id');
+      }
     } catch {
       // Ignore storage access errors
     }
@@ -216,15 +221,23 @@ export function RegistrationStatusCheck() {
     });
   };
 
+  const switchMode = (nextMode: LookupMode) => {
+    setMode(nextMode);
+    setErrors({});
+  };
+
   const validate = (): boolean => {
     const next: Record<string, string> = {};
-    if (!registrationId.trim()) {
-      next.registrationId = 'Registration ID is required to look up your record.';
+    if (mode === 'registration_id') {
+      if (!registrationId.trim()) {
+        next.registrationId = 'Please enter your Registration ID.';
+      }
+    } else {
+      const phoneErr = validatePhoneNumber(mobile);
+      if (phoneErr) next.contactNumber = phoneErr;
+      const emailErr = validateEmail(email);
+      if (emailErr) next.email = emailErr;
     }
-    const phoneErr = validatePhoneNumber(mobile);
-    if (phoneErr) next.contactNumber = phoneErr;
-    const emailErr = validateEmail(email);
-    if (emailErr) next.email = emailErr;
 
     setErrors(next);
     if (Object.keys(next).length > 0) {
@@ -244,35 +257,23 @@ export function RegistrationStatusCheck() {
     const trimmedEmail = email.trim().toLowerCase();
     const trimmedMobile = mobile.trim();
 
-    try {
-      const baseUrl = getRegistrationStatusUrl(trimmedId);
-      const query = new URLSearchParams({
-        registration_id: trimmedId,
-        email: trimmedEmail,
-        contact_number: trimmedMobile,
-      });
-
-      let res = await fetch(`${baseUrl}?${query.toString()}`, {
-        method: 'GET',
-        headers: { Accept: 'application/json' },
-        cache: 'no-store',
-      });
-
-      // Some backends accept POST with registration_id payload on this endpoint.
-      if (res.status === 405) {
-        res = await fetch(baseUrl, {
-          method: 'POST',
-          headers: {
-            Accept: 'application/json',
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            registration_id: trimmedId,
-            email: trimmedEmail,
+    const payload: Record<string, string> =
+      mode === 'registration_id'
+        ? { registration_id: trimmedId }
+        : {
             contact_number: trimmedMobile,
-          }),
-        });
-      }
+            email: trimmedEmail,
+          };
+
+    try {
+      const res = await fetch(REGISTRATION_STATUS_URL, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
 
       const rawText = await res.text();
       let body: unknown = rawText;
@@ -286,7 +287,7 @@ export function RegistrationStatusCheck() {
         const parsed = parseBackendErrors(
           body,
           res.status === 404
-            ? 'No registration found for this Registration ID.'
+            ? 'No registration found for the details provided.'
             : `Unable to fetch registration status (HTTP ${res.status}).`,
         );
         if (Object.keys(parsed.fieldErrors).length > 0) {
@@ -302,32 +303,33 @@ export function RegistrationStatusCheck() {
         return;
       }
 
-      // Verify submitted email/mobile match returned record if present.
-      const recordEmail = readString(data, ['email']).toLowerCase();
-      const recordPhone = readString(data, [
-        'contact_number',
-        'mobile',
-        'mobile_number',
-        'phone',
-      ]);
-      const mismatchErrors: Record<string, string> = {};
-      if (recordEmail && recordEmail !== trimmedEmail) {
-        mismatchErrors.email = 'Email does not match this registration record.';
-      }
-      if (
-        recordPhone &&
-        normalizePhoneForCompare(recordPhone) !== normalizePhoneForCompare(trimmedMobile)
-      ) {
-        mismatchErrors.contactNumber = 'Mobile number does not match this registration record.';
-      }
-      if (Object.keys(mismatchErrors).length > 0) {
-        setErrors(mismatchErrors);
-        pushToast(
-          'error',
-          'The email or mobile number entered does not match this Registration ID.',
-          'Verification Failed',
-        );
-        return;
+      if (mode === 'mobile_email') {
+        const recordEmail = readString(data, ['email']).toLowerCase();
+        const recordPhone = readString(data, [
+          'contact_number',
+          'mobile',
+          'mobile_number',
+          'phone',
+        ]);
+        const mismatchErrors: Record<string, string> = {};
+        if (recordEmail && recordEmail !== trimmedEmail) {
+          mismatchErrors.email = 'Email does not match this registration record.';
+        }
+        if (
+          recordPhone &&
+          normalizePhoneForCompare(recordPhone) !== normalizePhoneForCompare(trimmedMobile)
+        ) {
+          mismatchErrors.contactNumber = 'Mobile number does not match this registration record.';
+        }
+        if (Object.keys(mismatchErrors).length > 0) {
+          setErrors(mismatchErrors);
+          pushToast(
+            'error',
+            'The email or mobile number entered does not match the registration record.',
+            'Verification Failed',
+          );
+          return;
+        }
       }
 
       setRecord(data);
@@ -422,13 +424,48 @@ export function RegistrationStatusCheck() {
             Check Registration &amp; Payment Status
           </h2>
           <p className="text-xs sm:text-sm text-[#525866] leading-relaxed max-w-2xl">
-            Enter your Registration ID along with the Mobile Number and Email used during
-            registration to view your complete record and complete payment if pending.
+            Look up your registration using either your <strong>Registration ID</strong> or your
+            registered <strong>Mobile Number &amp; Email</strong> to view complete details and
+            proceed to payment if pending.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
-          <div className="min-w-0 space-y-1.5">
+        {/* Lookup Mode Selector */}
+        <div
+          role="tablist"
+          aria-label="Lookup method"
+          className="inline-grid grid-cols-2 w-full sm:w-auto rounded-lg border border-[#D8CFBE] bg-[#FAF8F4] p-1 gap-1"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'registration_id'}
+            onClick={() => switchMode('registration_id')}
+            className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap ${
+              mode === 'registration_id'
+                ? 'bg-[#183D7A] text-white shadow-xs'
+                : 'text-[#3E434E] hover:text-[#183D7A]'
+            }`}
+          >
+            Registration ID
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'mobile_email'}
+            onClick={() => switchMode('mobile_email')}
+            className={`px-4 py-2 text-xs sm:text-sm font-semibold rounded-md transition-colors whitespace-nowrap ${
+              mode === 'mobile_email'
+                ? 'bg-[#183D7A] text-white shadow-xs'
+                : 'text-[#3E434E] hover:text-[#183D7A]'
+            }`}
+          >
+            Mobile + Email
+          </button>
+        </div>
+
+        {mode === 'registration_id' ? (
+          <div className="max-w-md space-y-1.5">
             <label htmlFor="status-regId" className="block text-xs font-medium text-[#171A21]">
               Registration ID *
             </label>
@@ -450,74 +487,76 @@ export function RegistrationStatusCheck() {
               </p>
             )}
           </div>
-
-          <div className="min-w-0 space-y-1.5">
-            <label htmlFor="status-mobile" className="block text-xs font-medium text-[#171A21]">
-              Mobile Number *
-            </label>
-            <input
-              id="status-mobile"
-              type="tel"
-              inputMode="tel"
-              value={mobile}
-              onChange={(e) => {
-                setMobile(e.target.value);
-                clearError('contactNumber');
-              }}
-              onBlur={() => {
-                if (mobile.trim()) {
-                  const err = validatePhoneNumber(mobile);
-                  if (err) setErrors((prev) => ({ ...prev, contactNumber: err }));
-                }
-              }}
-              placeholder="e.g. 9876543210 or +1 4155552671"
-              required
-              className={inputClass(Boolean(errors.contactNumber))}
-            />
-            <p className="text-[11px] text-[#525866]">
-              India 10-digit or foreign number with +country code
-            </p>
-            {errors.contactNumber && (
-              <p role="alert" className="text-xs text-[#A84426]">
-                {errors.contactNumber}
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+            <div className="min-w-0 space-y-1.5">
+              <label htmlFor="status-mobile" className="block text-xs font-medium text-[#171A21]">
+                Mobile Number *
+              </label>
+              <input
+                id="status-mobile"
+                type="tel"
+                inputMode="tel"
+                value={mobile}
+                onChange={(e) => {
+                  setMobile(e.target.value);
+                  clearError('contactNumber');
+                }}
+                onBlur={() => {
+                  if (mobile.trim()) {
+                    const err = validatePhoneNumber(mobile);
+                    if (err) setErrors((prev) => ({ ...prev, contactNumber: err }));
+                  }
+                }}
+                placeholder="e.g. 9876543210 or +1 4155552671"
+                required
+                className={inputClass(Boolean(errors.contactNumber))}
+              />
+              <p className="text-[11px] text-[#525866]">
+                India 10-digit or foreign number with +country code
               </p>
-            )}
-          </div>
+              {errors.contactNumber && (
+                <p role="alert" className="text-xs text-[#A84426]">
+                  {errors.contactNumber}
+                </p>
+              )}
+            </div>
 
-          <div className="min-w-0 space-y-1.5">
-            <label htmlFor="status-email" className="block text-xs font-medium text-[#171A21]">
-              Email Address *
-            </label>
-            <input
-              id="status-email"
-              type="email"
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value.toLowerCase());
-                clearError('email');
-              }}
-              onBlur={() => {
-                if (email.trim()) {
-                  const err = validateEmail(email);
-                  if (err) setErrors((prev) => ({ ...prev, email: err }));
-                }
-              }}
-              placeholder="name@example.com"
-              required
-              className={`${inputClass(Boolean(errors.email))} lowercase`}
-            />
-            {errors.email && (
-              <p role="alert" className="text-xs text-[#A84426]">
-                {errors.email}
-              </p>
-            )}
+            <div className="min-w-0 space-y-1.5">
+              <label htmlFor="status-email" className="block text-xs font-medium text-[#171A21]">
+                Email Address *
+              </label>
+              <input
+                id="status-email"
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value.toLowerCase());
+                  clearError('email');
+                }}
+                onBlur={() => {
+                  if (email.trim()) {
+                    const err = validateEmail(email);
+                    if (err) setErrors((prev) => ({ ...prev, email: err }));
+                  }
+                }}
+                placeholder="name@example.com"
+                required
+                className={`${inputClass(Boolean(errors.email))} lowercase`}
+              />
+              {errors.email && (
+                <p role="alert" className="text-xs text-[#A84426]">
+                  {errors.email}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-[#EFEAE0]">
           <p className="text-xs text-[#525866] inline-flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#0E6B6B] shrink-0" aria-hidden="true" />
-            Verified against your registered email and mobile number.
+            Search using Registration ID or Mobile Number with Email.
           </p>
           <div className="flex flex-col sm:flex-row gap-2.5 w-full sm:w-auto">
             {record && (
@@ -556,7 +595,7 @@ export function RegistrationStatusCheck() {
           <div className="bg-[#0D172A] text-white p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1 min-w-0">
               <p className="font-mono text-xs uppercase tracking-widest text-[#E8C57B]">
-                Registration ID · {refId}
+                Registration ID · {refId || '—'}
               </p>
               <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-white break-words">
                 {[readString(record, ['title']), readString(record, ['full_name'])]

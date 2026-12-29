@@ -757,9 +757,9 @@ export function RegistrationWizard() {
           </div>
         )}
 
-        <section className="space-y-3">
+        <section className="space-y-4">
           <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
-            Delegate Category
+            Delegate Category &amp; Accompanying Persons
           </h3>
           {apiLoading && (
             <p className="text-xs text-[#525866]" role="status">
@@ -781,36 +781,78 @@ export function RegistrationWizard() {
             </p>
           )}
 
-          <div className="space-y-1.5">
-            <select
-              id="reg-categoryId"
-              aria-label="Delegate category"
-              value={form.categoryId}
-              onChange={(e) => changeCategory(e.target.value)}
-              disabled={!isOpen || delegateRows.length === 0}
-              required
-              className={inputClass(Boolean(errors.categoryId))}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              form.accompanyingPersons === 'yes' ? 'lg:grid-cols-12' : 'lg:grid-cols-12'
+            } gap-3.5 sm:gap-4 items-start`}
+          >
+            <div
+              className={`min-w-0 space-y-1.5 sm:col-span-2 ${
+                form.accompanyingPersons === 'yes' ? 'lg:col-span-6' : 'lg:col-span-8'
+              }`}
             >
-              <option value="">Choose a delegate category</option>
-              {data?.groups.map((group) => {
-                const rows = delegateRows.filter((r) => r.group_code === group.code);
-                if (!rows.length) return null;
-                return (
-                  <optgroup key={group.code} label={group.label}>
-                    {rows.map((r) => (
-                      <option key={r.code} value={r.code}>
-                        {r.name} — {formatAmount(currentFee(r)!.total_amount, r.currency)}
-                      </option>
-                    ))}
-                  </optgroup>
-                );
-              })}
-            </select>
-            {errors.categoryId && (
-              <p role="alert" className="text-xs text-[#A84426]">
-                {errors.categoryId}
-              </p>
+              <label htmlFor="reg-categoryId" className="block text-xs font-medium text-[#171A21]">
+                Delegate Category *
+              </label>
+              <select
+                id="reg-categoryId"
+                aria-label="Delegate category"
+                value={form.categoryId}
+                onChange={(e) => changeCategory(e.target.value)}
+                disabled={!isOpen || delegateRows.length === 0}
+                required
+                className={inputClass(Boolean(errors.categoryId))}
+              >
+                <option value="">Choose a delegate category</option>
+                {data?.groups.map((group) => {
+                  const rows = delegateRows.filter((r) => r.group_code === group.code);
+                  if (!rows.length) return null;
+                  return (
+                    <optgroup key={group.code} label={group.label}>
+                      {rows.map((r) => (
+                        <option key={r.code} value={r.code}>
+                          {r.name} — {formatAmount(currentFee(r)!.total_amount, r.currency)}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
+              </select>
+              {errors.categoryId && (
+                <p role="alert" className="text-xs text-[#A84426]">
+                  {errors.categoryId}
+                </p>
+              )}
+            </div>
+
+            {selectField(
+              'accompanyingPersons',
+              'Accompanying Persons',
+              [
+                ['yes', 'Yes'],
+                ['no', 'No'],
+              ],
+              {
+                className:
+                  form.accompanyingPersons === 'yes' ? 'lg:col-span-3' : 'sm:col-span-2 lg:col-span-4',
+                hint:
+                  guestFee && category
+                    ? `${formatAmount(guestFee.total_amount, category.currency)} each`
+                    : undefined,
+              },
             )}
+
+            {form.accompanyingPersons === 'yes' &&
+              textField(
+                'accompanyingCount',
+                'Number',
+                {
+                  type: 'number',
+                  min: 1,
+                  max: maxGuests,
+                },
+                { className: 'lg:col-span-3' },
+              )}
           </div>
 
           {category && fee && (
@@ -837,25 +879,87 @@ export function RegistrationWizard() {
           )}
         </section>
 
-        <Section title="Personal Details">
-          <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
-            {selectField('nameTitle', 'Title', TITLE_OPTIONS, { className: 'sm:col-span-4 md:col-span-3' })}
-            {textField('fullName', 'Full Name', {}, { className: 'sm:col-span-8 md:col-span-9' })}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
-            {textField('age', 'Age (Years)', { type: 'number', min: category?.minimum_age ?? 1, max: 120 })}
-            {selectField('gender', 'Gender', [['male', 'Male'], ['female', 'Female'], ['other', 'Other']])}
-            {selectField('designationPreset', 'Designation', DESIGNATION_OPTIONS, {
-              className: 'sm:col-span-2 lg:col-span-1',
+        <Section title="Personal & Contact Details">
+          {/* Row 1: Title, Full Name, Age, Gender */}
+          <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-start">
+            {selectField('nameTitle', 'Title', TITLE_OPTIONS, {
+              className: 'sm:col-span-3 lg:col-span-2',
             })}
+            {textField('fullName', 'Full Name', {}, {
+              className: 'sm:col-span-9 lg:col-span-6',
+            })}
+            {textField(
+              'age',
+              'Age (Years)',
+              { type: 'number', min: category?.minimum_age ?? 1, max: 120 },
+              { className: 'sm:col-span-4 lg:col-span-2' },
+            )}
+            {selectField(
+              'gender',
+              'Gender',
+              [['male', 'Male'], ['female', 'Female'], ['other', 'Other']],
+              { className: 'sm:col-span-8 lg:col-span-2' },
+            )}
           </div>
-          {form.designationPreset === 'Other' &&
-            textField('designationOther', 'Other — Please Specify', {}, { className: 'sm:max-w-md' })}
-        </Section>
 
-        <Section title="Contact Details">
+          {/* Row 2: Designation (+ Other), Mobile, Email */}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              form.designationPreset === 'Other' ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+            } gap-3.5 sm:gap-4 items-start`}
+          >
+            {selectField('designationPreset', 'Designation', DESIGNATION_OPTIONS)}
+            {form.designationPreset === 'Other' &&
+              textField('designationOther', 'Other — Please Specify')}
+            {textField(
+              'contactNumber',
+              'Contact (preferably WhatsApp)',
+              {
+                type: 'tel',
+                inputMode: 'tel',
+                placeholder: isInternational ? '+1 4155552671' : '9876543210 or +91 9876543210',
+              },
+              {
+                hint: isInternational
+                  ? 'Include +country code (e.g. +1, +44, +971)'
+                  : '10-digit Indian mobile or +country code',
+                onBlur: () => {
+                  if (form.contactNumber.trim()) {
+                    const phoneErr = validatePhoneNumber(form.contactNumber, Boolean(isInternational));
+                    if (phoneErr) setErrors((prev) => ({ ...prev, contactNumber: phoneErr }));
+                  }
+                },
+              },
+            )}
+            {textField(
+              'email',
+              'Email',
+              {
+                type: 'email',
+                placeholder: 'name@example.com',
+                className: `${inputClass(Boolean(errors.email))} lowercase`,
+              },
+              {
+                className: form.designationPreset === 'Other' ? '' : 'sm:col-span-2 lg:col-span-1',
+                onBlur: () => {
+                  if (form.email.trim()) {
+                    const emailErr = validateEmail(form.email);
+                    if (emailErr) setErrors((prev) => ({ ...prev, email: emailErr }));
+                  }
+                },
+              },
+            )}
+          </div>
+
+          {/* Row 3: Full Address */}
           {textField('addressLine', 'Address', {}, { rows: 2 })}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+
+          {/* Row 4: City, State, PIN / Postal Code (+ Country if international) */}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              isInternational ? 'lg:grid-cols-4' : 'lg:grid-cols-3'
+            } gap-3.5 sm:gap-4 items-start`}
+          >
             {textField('city', 'City')}
             {stateField('state', 'State')}
             {textField(
@@ -876,105 +980,96 @@ export function RegistrationWizard() {
             )}
             {isInternational && textField('country', 'Country')}
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-            {textField(
-              'contactNumber',
-              'Contact (preferably WhatsApp)',
-              { type: 'tel', inputMode: 'tel', placeholder: isInternational ? '+1 4155552671' : '9876543210 or +91 9876543210' },
-              {
-                hint: isInternational
-                  ? 'Include country code starting with + (e.g. +1, +44, +971)'
-                  : '10-digit Indian mobile or foreign number with +country code',
-                onBlur: () => {
-                  if (form.contactNumber.trim()) {
-                    const phoneErr = validatePhoneNumber(form.contactNumber, Boolean(isInternational));
-                    if (phoneErr) setErrors((prev) => ({ ...prev, contactNumber: phoneErr }));
-                  }
-                },
-              },
-            )}
-            {textField(
-              'email',
-              'Email',
-              {
-                type: 'email',
-                placeholder: 'name@example.com',
-                className: `${inputClass(Boolean(errors.email))} lowercase`,
-              },
-              {
-                onBlur: () => {
-                  if (form.email.trim()) {
-                    const emailErr = validateEmail(form.email);
-                    if (emailErr) setErrors((prev) => ({ ...prev, email: emailErr }));
-                  }
-                },
-              },
-            )}
-          </div>
         </Section>
 
         <Section title="Affiliation Details">
-          {textField('institutionName', 'Institution Name')}
-          {textField('institutionAddress', 'Institution Address With PIN', {}, { rows: 2 })}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
-            {textField('institutionCity', 'Institution City')}
-            {stateField('institutionState', 'Institution State')}
-            {isInternational && textField('institutionCountry', 'Institution Country')}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              isInternational ? 'lg:grid-cols-4' : 'lg:grid-cols-12'
+            } gap-3.5 sm:gap-4 items-start`}
+          >
+            {textField('institutionName', 'Institution Name', {}, {
+              className: isInternational ? '' : 'sm:col-span-2 lg:col-span-6',
+            })}
+            {textField('institutionCity', 'Institution City', {}, {
+              className: isInternational ? '' : 'lg:col-span-3',
+            })}
+            {isInternational ? (
+              <>
+                {stateField('institutionState', 'Institution State')}
+                {textField('institutionCountry', 'Institution Country')}
+              </>
+            ) : (
+              <div className="min-w-0 lg:col-span-3">
+                {stateField('institutionState', 'Institution State')}
+              </div>
+            )}
           </div>
+          {textField('institutionAddress', 'Institution Address With PIN', {}, { rows: 2 })}
         </Section>
 
         <Section title="IAPSM Membership">
-          <fieldset className="space-y-2">
-            <legend className="text-xs font-semibold text-[#171A21]">Membership Status *</legend>
-            {forcedMember && (
-              <p className="text-[11px] text-[#525866]">Set automatically by your delegate category.</p>
-            )}
-            <div className="flex flex-wrap gap-6">
-              {[['yes', 'Member'], ['no', 'Not a Member']].map(([value, label]) => (
-                <label key={value} className="inline-flex items-center gap-2 text-sm text-[#171A21]">
-                  <input
-                    id={value === 'yes' ? 'reg-iapsm-yes' : 'reg-iapsm-no'}
-                    type="radio"
-                    name="iapsmMember"
-                    checked={form.iapsmMember === value}
-                    disabled={Boolean(forcedMember) && forcedMember !== value}
-                    onChange={() => {
-                      setForm((prev) => ({
-                        ...prev,
-                        iapsmMember: value,
-                        iapsmMembershipNumber: value === 'no' ? '' : prev.iapsmMembershipNumber,
-                      }));
-                      clearErrors('iapsmMember', 'iapsmMembershipNumber');
-                    }}
-                    className="accent-[#183D7A]"
-                  />
-                  {label}
-                </label>
-              ))}
-            </div>
-            {errors.iapsmMember && (
-              <p role="alert" className="text-xs text-[#A84426]">
-                {errors.iapsmMember}
-              </p>
-            )}
-          </fieldset>
-          {form.iapsmMember === 'yes' &&
-            textField('iapsmMembershipNumber', 'IAPSM Membership Number', {}, { className: 'max-w-md' })}
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <fieldset className="space-y-2 md:col-span-5">
+              <legend className="text-xs font-semibold text-[#171A21]">Membership Status *</legend>
+              {forcedMember && (
+                <p className="text-[11px] text-[#525866]">Set automatically by your delegate category.</p>
+              )}
+              <div className="flex flex-wrap gap-x-6 gap-y-2 pt-0.5">
+                {[['yes', 'Member'], ['no', 'Not a Member']].map(([value, label]) => (
+                  <label key={value} className="inline-flex items-center gap-2 text-sm text-[#171A21]">
+                    <input
+                      id={value === 'yes' ? 'reg-iapsm-yes' : 'reg-iapsm-no'}
+                      type="radio"
+                      name="iapsmMember"
+                      checked={form.iapsmMember === value}
+                      disabled={Boolean(forcedMember) && forcedMember !== value}
+                      onChange={() => {
+                        setForm((prev) => ({
+                          ...prev,
+                          iapsmMember: value,
+                          iapsmMembershipNumber: value === 'no' ? '' : prev.iapsmMembershipNumber,
+                        }));
+                        clearErrors('iapsmMember', 'iapsmMembershipNumber');
+                      }}
+                      className="accent-[#183D7A]"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              {errors.iapsmMember && (
+                <p role="alert" className="text-xs text-[#A84426]">
+                  {errors.iapsmMember}
+                </p>
+              )}
+            </fieldset>
+
+            {form.iapsmMember === 'yes' &&
+              textField('iapsmMembershipNumber', 'IAPSM Membership Number', {}, {
+                className: 'md:col-span-7',
+              })}
+          </div>
         </Section>
 
         <Section title="Medical Registration">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 ${
+              isInternational ? 'lg:grid-cols-3' : 'lg:grid-cols-2'
+            } gap-3.5 sm:gap-4 items-start`}
+          >
             {textField('medicalRegistrationNumber', 'Medical Registration Number')}
             {stateField('medicalRegistrationState', 'Issuing State')}
             {isInternational && textField('medicalRegistrationCountry', 'Issuing Country')}
-            {selectField('foodPreference', 'Food Preference', [['vegetarian', 'Vegetarian'], ['non-vegetarian', 'Non-vegetarian']])}
-            {selectField('accompanyingPersons', 'Accompanying Persons', [['yes', 'Yes'], ['no', 'No']], {
-              hint: guestFee && category
-                ? `${formatAmount(guestFee.total_amount, category.currency)} each`
-                : undefined,
-            })}
-            {form.accompanyingPersons === 'yes' &&
-              textField('accompanyingCount', 'Number', { type: 'number', min: 1, max: maxGuests })}
+          </div>
+        </Section>
+
+        <Section title="Food Preference">
+          <div className="max-w-sm">
+            {selectField('foodPreference', 'Food Preference', [
+              ['vegetarian', 'Vegetarian'],
+              ['non-vegetarian', 'Non-vegetarian'],
+            ])}
           </div>
         </Section>
 

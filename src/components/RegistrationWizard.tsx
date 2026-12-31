@@ -208,8 +208,8 @@ type FormState = typeof INITIAL_FORM;
 type TextKey = Exclude<keyof FormState, 'declarationAccepted'>;
 
 const inputClass = (invalid?: boolean) =>
-  `w-full px-3.5 py-2.5 text-sm bg-[#FAF8F4] border rounded-md text-[#171A21] placeholder:text-[#7A808E] focus:bg-white focus:outline-none transition-colors disabled:opacity-60 ${
-    invalid ? 'border-[#A84426] focus:border-[#A84426]' : 'border-[#D8CFBE] focus:border-[#183D7A]'
+  `w-full px-3.5 py-2.5 text-base leading-normal bg-[#FAF8F4] border rounded-md text-[#171A21] placeholder:text-[#6B7280] focus:bg-white focus:outline-none transition-colors disabled:opacity-60 ${
+    invalid ? 'border-[#A84426] focus:border-[#A84426]' : 'border-[#CFC5B2] focus:border-[#183D7A]'
   }`;
 
 function Field(props: {
@@ -222,13 +222,13 @@ function Field(props: {
 }) {
   return (
     <div className={`min-w-0 space-y-1.5 ${props.className ?? ''}`}>
-      <label htmlFor={props.htmlFor} className="block text-xs font-medium text-[#171A21]">
+      <label htmlFor={props.htmlFor} className="block text-sm font-semibold text-[#171A21] leading-snug">
         {props.label} *
       </label>
       {props.children}
-      {props.hint && <p className="text-[11px] text-[#525866] leading-snug">{props.hint}</p>}
+      {props.hint && <p className="text-[13px] text-[#4A505E] leading-snug">{props.hint}</p>}
       {props.error && (
-        <p role="alert" className="text-xs text-[#A84426] font-medium break-words">
+        <p role="alert" className="text-[13px] text-[#A84426] font-medium leading-snug break-words">
           {props.error}
         </p>
       )}
@@ -247,7 +247,7 @@ function Section({
 }) {
   return (
     <section id={id} className="scroll-mt-24 space-y-4 pt-6 border-t border-[#EFEAE0]">
-      <h3 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-[#171A21]">
+      <h3 className="text-xl sm:text-2xl font-bold text-[#171A21] tracking-normal">
         {title}
       </h3>
       {children}
@@ -1059,7 +1059,11 @@ export function RegistrationWizard() {
   const paymentEnabled = Boolean(submitSuccess);
 
   return (
-    <article id="registration" aria-labelledby="registration-title" className="scroll-mt-32 space-y-6">
+    <article
+      id="registration"
+      aria-labelledby="registration-title"
+      className="font-readable scroll-mt-32 space-y-6 text-[#171A21] leading-normal"
+    >
       <ToastViewport toasts={toasts} onDismiss={dismissToast} />
 
       <form
@@ -1067,21 +1071,21 @@ export function RegistrationWizard() {
         noValidate
         onSubmit={handleSubmit}
         autoComplete="off"
-        className="bg-white border border-[#E0D8C8] rounded-xl p-3.5 sm:p-6 lg:p-10 space-y-6 sm:space-y-8 shadow-sm"
+        className="bg-white border border-[#E0D8C8] rounded-xl p-4 sm:p-6 lg:p-10 space-y-7 sm:space-y-8 shadow-sm"
       >
         <header className="border-b border-[#EFEAE0] pb-5 space-y-2">
-          <p className="font-mono text-xs tracking-widest uppercase text-[#B07C25] font-semibold">
+          <p className="text-sm font-semibold text-[#9A6A18]">
             55th Annual National Conference of IAPSM · Pre-Conf: 10th Feb 2028 · Main: 11–13th Feb 2028
           </p>
-          <h2 id="registration-title" className="font-serif text-2xl sm:text-3xl font-semibold text-[#171A21]">
+          <h2 id="registration-title" className="text-2xl sm:text-3xl font-bold text-[#171A21]">
             Delegate Registration Form
           </h2>
-          <p className="text-xs sm:text-sm text-[#525866]">
+          <p className="text-sm sm:text-[15px] text-[#4A505E] leading-relaxed">
             Errors appear immediately as you complete each field. You will see a full preview with
             edit options before final submission.
           </p>
           {data?.testing_mode && (
-            <p className="text-xs font-semibold text-[#A84426]">
+            <p className="text-sm font-semibold text-[#A84426]">
               Testing mode: fees and submissions are for testing only.
             </p>
           )}
@@ -1091,13 +1095,13 @@ export function RegistrationWizard() {
           <div
             ref={errorBannerRef}
             role="alert"
-            className="bg-[#FCF4F1] border border-[#E8C5B8] rounded-lg px-4 py-3.5 text-xs sm:text-sm text-[#8B3218] space-y-2"
+            className="bg-[#FCF4F1] border border-[#E8C5B8] rounded-lg px-4 py-3.5 text-sm text-[#8B3218] space-y-2"
           >
-            <p className="font-semibold">
+            <p className="font-bold">
               Please fix {errorList.length} {errorList.length === 1 ? 'issue' : 'issues'} before
               previewing &amp; submitting (click any item to jump to that field):
             </p>
-            <ul className="list-disc pl-5 space-y-1 break-words">
+            <ul className="list-disc pl-5 space-y-1.5 break-words">
               {errorList.map(([key, message]) => (
                 <li key={key}>
                   <button
@@ -1114,24 +1118,24 @@ export function RegistrationWizard() {
         )}
 
         <section id="reg-sec-category" className="scroll-mt-24 space-y-4">
-          <h3 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-[#171A21]">
+          <h3 className="text-xl sm:text-2xl font-bold text-[#171A21]">
             Delegate Category &amp; Accompanying Persons
           </h3>
           {apiLoading && (
-            <p className="text-xs text-[#525866]" role="status">
+            <p className="text-sm text-[#4A505E]" role="status">
               Loading categories and fees…
             </p>
           )}
           {apiError && (
-            <p className="text-xs text-[#A84426] break-words" role="alert">
+            <p className="text-sm text-[#A84426] break-words" role="alert">
               {apiError}{' '}
-              <button type="button" className="underline font-semibold" onClick={() => setReloadKey((k) => k + 1)}>
+              <button type="button" className="underline font-bold" onClick={() => setReloadKey((k) => k + 1)}>
                 Retry
               </button>
             </p>
           )}
           {data && !isOpen && (
-            <p className="text-sm text-[#A84426]">
+            <p className="text-[15px] text-[#A84426] font-medium">
               Registration is closed. Window: {formatDate(data.registration_window.opens_at)} to{' '}
               {formatDate(data.registration_window.closes_at)}.
             </p>
@@ -1140,14 +1144,14 @@ export function RegistrationWizard() {
           <div
             className={`grid grid-cols-1 sm:grid-cols-2 ${
               form.accompanyingPersons === 'yes' ? 'lg:grid-cols-12' : 'lg:grid-cols-12'
-            } gap-3.5 sm:gap-4 items-start`}
+            } gap-4 items-start`}
           >
             <div
               className={`min-w-0 space-y-1.5 sm:col-span-2 ${
                 form.accompanyingPersons === 'yes' ? 'lg:col-span-6' : 'lg:col-span-8'
               }`}
             >
-              <label htmlFor="reg-categoryId" className="block text-xs font-medium text-[#171A21]">
+              <label htmlFor="reg-categoryId" className="block text-sm font-semibold text-[#171A21] leading-snug">
                 Delegate Category *
               </label>
               <select
@@ -1175,7 +1179,7 @@ export function RegistrationWizard() {
                 })}
               </select>
               {errors.categoryId && (
-                <p role="alert" className="text-xs text-[#A84426]">
+                <p role="alert" className="text-[13px] text-[#A84426] font-medium">
                   {errors.categoryId}
                 </p>
               )}
@@ -1212,9 +1216,9 @@ export function RegistrationWizard() {
           </div>
 
           {category && fee && (
-            <div className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <div className="min-w-0 space-y-0.5 text-xs text-[#525866]">
-                <p className="text-sm font-semibold text-[#171A21] break-words">{category.name}</p>
+            <div className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-lg px-4 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+              <div className="min-w-0 space-y-1 text-sm text-[#4A505E]">
+                <p className="text-base font-bold text-[#171A21] break-words">{category.name}</p>
                 <p className="break-words">
                   {slabLabel}
                   {fee.base_amount &&
@@ -1223,12 +1227,12 @@ export function RegistrationWizard() {
                 <p>Valid before {formatDate(fee.ends_at)}</p>
                 {category.eligibility && <p>{category.eligibility}</p>}
                 {requiresProof && (
-                  <p className="text-[#A84426] font-medium">
+                  <p className="text-[#A84426] font-semibold">
                     * Student proof required (max {formatSize(maxProofBytes)})
                   </p>
                 )}
               </div>
-              <p className="font-mono text-lg font-bold text-[#183D7A] tabular-nums shrink-0">
+              <p className="text-xl font-bold text-[#183D7A] tabular-nums shrink-0">
                 {formatAmount(fee.total_amount, category.currency)}
               </p>
             </div>
@@ -1243,7 +1247,7 @@ export function RegistrationWizard() {
               profilePhotoError || errors.profilePhoto ? 'border-[#A84426]' : 'border-[#E0D8C8]'
             }`}
           >
-            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-[#D8CFBE] bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
+            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-[#CFC5B2] bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
               {profilePhotoPreview ? (
                 <img
                   src={profilePhotoPreview}
@@ -1251,22 +1255,22 @@ export function RegistrationWizard() {
                   className="w-full h-full object-cover object-top"
                 />
               ) : (
-                <div className="flex flex-col items-center justify-center text-[#7A808E] gap-1 px-2 text-center">
+                <div className="flex flex-col items-center justify-center text-[#5A6270] gap-1 px-2 text-center">
                   <Camera className="w-6 h-6 text-[#183D7A]/70" aria-hidden="true" />
-                  <span className="text-[10px] font-medium leading-tight">No Photo</span>
+                  <span className="text-xs font-medium leading-tight">No Photo</span>
                 </div>
               )}
             </div>
 
             <div className="flex-1 min-w-0 w-full space-y-2 text-center sm:text-left">
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 <label
                   htmlFor="reg-profilePhoto"
-                  className="block text-sm font-semibold text-[#171A21]"
+                  className="block text-base font-bold text-[#171A21]"
                 >
                   Profile Photo *
                 </label>
-                <p className="text-xs text-[#525866] leading-relaxed">
+                <p className="text-sm text-[#4A505E] leading-relaxed">
                   Upload a clear, passport-style headshot for your conference badge &amp; delegate
                   profile (compulsory). Accepted: JPG, PNG, or WebP (max {formatSize(MAX_PHOTO_BYTES)}).
                 </p>
@@ -1275,9 +1279,9 @@ export function RegistrationWizard() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center sm:justify-start gap-2.5 pt-1">
                 <label
                   htmlFor="reg-profilePhoto"
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#183D7A] bg-white border border-[#183D7A] hover:bg-[#183D7A] hover:text-white rounded-md cursor-pointer transition-colors whitespace-nowrap"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#183D7A] bg-white border border-[#183D7A] hover:bg-[#183D7A] hover:text-white rounded-md cursor-pointer transition-colors whitespace-nowrap"
                 >
-                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Upload className="w-4 h-4" aria-hidden="true" />
                   {profilePhoto ? 'Change Photo' : 'Upload Photo'}
                   <input
                     id="reg-profilePhoto"
@@ -1297,21 +1301,21 @@ export function RegistrationWizard() {
                   <button
                     type="button"
                     onClick={() => changeProfilePhoto(null)}
-                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#A84426] bg-white border border-[#E8C5B8] hover:bg-[#FCF4F1] rounded-md transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-medium text-[#A84426] bg-white border border-[#E8C5B8] hover:bg-[#FCF4F1] rounded-md transition-colors whitespace-nowrap"
                   >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                     Remove
                   </button>
                 )}
               </div>
 
               {profilePhoto && (
-                <p className="text-[11px] text-[#0E6B6B] font-medium truncate">
+                <p className="text-[13px] text-[#0E6B6B] font-semibold truncate">
                   Selected: {profilePhoto.name} ({formatSize(profilePhoto.size)})
                 </p>
               )}
               {(profilePhotoError || errors.profilePhoto) && (
-                <p role="alert" className="text-xs text-[#A84426] font-medium break-words">
+                <p role="alert" className="text-[13px] text-[#A84426] font-medium break-words">
                   {profilePhotoError || errors.profilePhoto}
                 </p>
               )}
@@ -1429,13 +1433,13 @@ export function RegistrationWizard() {
         <Section id="reg-sec-membership" title="IAPSM Membership">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
             <fieldset className="space-y-2 md:col-span-5">
-              <legend className="text-xs font-semibold text-[#171A21]">Membership Status *</legend>
+              <legend className="text-sm font-semibold text-[#171A21]">Membership Status *</legend>
               {forcedMember && (
-                <p className="text-[11px] text-[#525866]">Set automatically by your delegate category.</p>
+                <p className="text-[13px] text-[#4A505E]">Set automatically by your delegate category.</p>
               )}
-              <div className="flex flex-wrap gap-x-6 gap-y-2 pt-0.5">
+              <div className="flex flex-wrap gap-x-6 gap-y-2.5 pt-1">
                 {[['yes', 'Member'], ['no', 'Not a Member']].map(([value, label]) => (
-                  <label key={value} className="inline-flex items-center gap-2 text-sm text-[#171A21]">
+                  <label key={value} className="inline-flex items-center gap-2 text-[15px] text-[#171A21] cursor-pointer">
                     <input
                       id={value === 'yes' ? 'reg-iapsm-yes' : 'reg-iapsm-no'}
                       type="radio"
@@ -1450,14 +1454,14 @@ export function RegistrationWizard() {
                         }));
                         clearErrors('iapsmMember', 'iapsmMembershipNumber');
                       }}
-                      className="accent-[#183D7A]"
+                      className="w-4 h-4 accent-[#183D7A]"
                     />
                     {label}
                   </label>
                 ))}
               </div>
               {errors.iapsmMember && (
-                <p role="alert" className="text-xs text-[#A84426]">
+                <p role="alert" className="text-[13px] text-[#A84426] font-medium">
                   {errors.iapsmMember}
                 </p>
               )}
@@ -1492,19 +1496,19 @@ export function RegistrationWizard() {
         </Section>
 
         {category && fee && (
-          <section aria-live="polite" className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-xl p-4 sm:p-5 space-y-1.5">
-            <p className="text-sm font-semibold text-[#171A21]">Fee Preview · {slabLabel}</p>
-            <p className="text-xs sm:text-sm text-[#3E434E] font-mono tabular-nums break-words">
+          <section aria-live="polite" className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-xl p-4 sm:p-5 space-y-2">
+            <p className="text-base font-bold text-[#171A21]">Fee Preview · {slabLabel}</p>
+            <p className="text-sm sm:text-[15px] text-[#3E434E] tabular-nums break-words">
               Delegate: {formatAmount(fee.total_amount, category.currency)}
               {guestCount > 0 && guestFee &&
                 ` + ${guestCount} × ${formatAmount(guestFee.total_amount, category.currency)} (Accompanying)`}
             </p>
-            {!isInternational && <p className="text-[11px] text-[#525866]">INR amounts include GST.</p>}
-            <p className="pt-1.5">
-              <span className="font-mono text-2xl font-bold text-[#183D7A]">
+            {!isInternational && <p className="text-[13px] text-[#4A505E]">INR amounts include GST.</p>}
+            <p className="pt-1">
+              <span className="text-2xl sm:text-3xl font-bold text-[#183D7A] tabular-nums">
                 {formatAmount(total, category.currency)}
               </span>{' '}
-              <span className="text-sm text-[#525866]">Total Due</span>
+              <span className="text-sm font-medium text-[#4A505E]">Total Due</span>
             </p>
           </section>
         )}
@@ -1513,7 +1517,7 @@ export function RegistrationWizard() {
           <Section id="reg-sec-proof" title="Student Status Proof">
             <label className="flex items-center gap-3 px-4 py-3 max-w-lg rounded-md border border-dashed border-[#BFA982] bg-[#FAF8F4] hover:border-[#183D7A] cursor-pointer">
               <Upload className="w-4 h-4 text-[#183D7A] shrink-0" aria-hidden="true" />
-              <span className="text-xs font-medium text-[#171A21] truncate">
+              <span className="text-sm font-medium text-[#171A21] truncate">
                 {proofFile
                   ? `${proofFile.name} (${formatSize(proofFile.size)})`
                   : `Choose PDF, JPG, or PNG (max ${formatSize(maxProofBytes)})`}
@@ -1528,7 +1532,7 @@ export function RegistrationWizard() {
               />
             </label>
             {(proofError || errors.studentProof) && (
-              <p role="alert" className="text-xs text-[#A84426] font-medium break-words">
+              <p role="alert" className="text-[13px] text-[#A84426] font-medium break-words">
                 {proofError || errors.studentProof}
               </p>
             )}
@@ -1542,15 +1546,15 @@ export function RegistrationWizard() {
               type="checkbox"
               checked={form.declarationAccepted}
               onChange={(e) => update('declarationAccepted', e.target.checked)}
-              className="mt-1 accent-[#183D7A] shrink-0"
+              className="mt-1 w-4 h-4 accent-[#183D7A] shrink-0"
             />
-            <span className="text-xs sm:text-sm text-[#3E434E] leading-relaxed">
+            <span className="text-sm sm:text-[15px] text-[#2F3440] leading-relaxed">
               I declare that the information provided is true and correct and I agree to abide by the
               conference rules and regulations.
             </span>
           </label>
           {errors.declarationAccepted && (
-            <p role="alert" className="text-xs text-[#A84426] font-medium">
+            <p role="alert" className="text-[13px] text-[#A84426] font-medium">
               {errors.declarationAccepted}
             </p>
           )}
@@ -1558,7 +1562,7 @@ export function RegistrationWizard() {
 
         <div
           role="note"
-          className="bg-[#FDF6E7] border border-[#E6CA8A] rounded-lg px-4 py-3.5 flex items-start gap-3 text-xs sm:text-sm text-[#6E4B0C]"
+          className="bg-[#FDF6E7] border border-[#E6CA8A] rounded-lg px-4 py-3.5 flex items-start gap-3 text-sm sm:text-[15px] text-[#5C3E08]"
         >
           <AlertTriangle className="w-5 h-5 text-[#B07C25] shrink-0 mt-0.5" aria-hidden="true" />
           <p className="leading-relaxed">
@@ -1570,12 +1574,12 @@ export function RegistrationWizard() {
         {submitSuccess && (
           <div
             role="status"
-            className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-4 py-3 text-xs sm:text-sm text-[#245B32] space-y-1"
+            className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-4 py-3.5 text-sm sm:text-[15px] text-[#1E4F2A] space-y-1.5"
           >
-            <p className="font-medium">{submitSuccess}</p>
-            <p className="text-xs">
+            <p className="font-semibold">{submitSuccess}</p>
+            <p className="text-sm">
               You can also check your status anytime in{' '}
-              <a href="#status" className="underline font-semibold text-[#183D7A]">
+              <a href="#status" className="underline font-bold text-[#183D7A]">
                 Check Registration / Payment Status
               </a>
               .
@@ -1584,10 +1588,10 @@ export function RegistrationWizard() {
         )}
 
         <div className="pt-4 border-t border-[#EFEAE0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-0.5 text-xs">
-            <p className="text-[#525866]">Fields marked with * are mandatory.</p>
+          <div className="space-y-1 text-sm">
+            <p className="text-[#4A505E]">Fields marked with * are mandatory.</p>
             {errorList.length > 0 && (
-              <p className="text-[#A84426] font-medium">
+              <p className="text-[#A84426] font-semibold">
                 {errorList.length} validation {errorList.length === 1 ? 'error needs' : 'errors need'} attention before preview.
               </p>
             )}
@@ -1596,7 +1600,7 @@ export function RegistrationWizard() {
             <button
               type="submit"
               disabled={!isOpen || Boolean(submitSuccess)}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-[15px] font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
             >
               {submitSuccess ? (
                 <Check className="w-4 h-4" aria-hidden="true" />
@@ -1614,7 +1618,7 @@ export function RegistrationWizard() {
                   ? 'Proceed to online payment'
                   : 'Complete and submit your registration to enable payment'
               }
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0E6B6B] hover:bg-[#0A5454] disabled:bg-[#9DA7B3] disabled:opacity-70 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-[15px] font-semibold text-white bg-[#0E6B6B] hover:bg-[#0A5454] disabled:bg-[#9DA7B3] disabled:opacity-70 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
             >
               <CreditCard className="w-4 h-4" aria-hidden="true" />
               Proceed to Payment
@@ -1628,7 +1632,7 @@ export function RegistrationWizard() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="reg-review-title"
-          className="fixed inset-0 z-50 bg-[#0A1326]/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4"
+          className="font-readable fixed inset-0 z-50 bg-[#0A1326]/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4"
           onClick={() => !isSubmitting && setReviewOpen(false)}
         >
           <div
@@ -1637,17 +1641,17 @@ export function RegistrationWizard() {
           >
             {/* Sticky Modal Header */}
             <div className="px-4 sm:px-6 py-4 border-b border-[#EFEAE0] bg-[#FAF8F4] flex items-start justify-between gap-3 shrink-0">
-              <div className="min-w-0">
-                <p className="font-mono text-[11px] uppercase tracking-widest text-[#B07C25] font-semibold">
+              <div className="min-w-0 space-y-0.5">
+                <p className="text-xs sm:text-[13px] font-semibold text-[#9A6A18]">
                   Final Verification
                 </p>
                 <h3
                   id="reg-review-title"
-                  className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]"
+                  className="text-xl sm:text-2xl font-bold text-[#171A21]"
                 >
                   Preview Your Registration
                 </h3>
-                <p className="text-xs text-[#525866] mt-0.5">
+                <p className="text-sm text-[#4A505E] leading-snug">
                   Review every detail carefully. Use any <strong>Edit</strong> button to make changes
                   before final submission.
                 </p>
@@ -1657,7 +1661,7 @@ export function RegistrationWizard() {
                 aria-label="Close registration preview"
                 disabled={isSubmitting}
                 onClick={() => setReviewOpen(false)}
-                className="p-1.5 text-[#525866] hover:text-[#171A21] hover:bg-[#EFEAE0] rounded-md shrink-0"
+                className="p-1.5 text-[#4A505E] hover:text-[#171A21] hover:bg-[#EFEAE0] rounded-md shrink-0"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
@@ -1680,34 +1684,34 @@ export function RegistrationWizard() {
                     </div>
                   )}
                   <div className="min-w-0 space-y-0.5">
-                    <p className="font-serif text-lg sm:text-xl font-semibold text-white break-words">
+                    <p className="text-lg sm:text-xl font-bold text-white break-words">
                       {form.nameTitle} {form.fullName}
                     </p>
-                    <p className="text-xs text-[#E8C57B] break-words">{category.name}</p>
-                    <p className="text-[11px] text-white/75">{slabLabel}</p>
+                    <p className="text-sm text-[#E8C57B] font-medium break-words">{category.name}</p>
+                    <p className="text-[13px] text-white/85">{slabLabel}</p>
                   </div>
                 </div>
 
                 <div className="sm:text-right border-t border-white/15 pt-3 sm:border-t-0 sm:pt-0 shrink-0">
-                  <p className="text-[11px] uppercase tracking-wider text-white/70">Total Due</p>
-                  <p className="font-mono text-xl sm:text-2xl font-bold text-[#E8C57B] tabular-nums">
+                  <p className="text-xs font-semibold text-white/80">Total Due</p>
+                  <p className="text-2xl font-bold text-[#E8C57B] tabular-nums">
                     {formatAmount(total, category.currency)}
                   </p>
                   {!isInternational && (
-                    <p className="text-[10px] text-white/70">Inclusive of GST</p>
+                    <p className="text-xs text-white/80">Inclusive of GST</p>
                   )}
                 </div>
               </div>
 
               {/* Sectioned Full Details with Edit Buttons */}
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 {previewSections.map((sec) => (
                   <div
                     key={sec.id}
                     className="border border-[#E0D8C8] rounded-lg overflow-hidden bg-white"
                   >
-                    <div className="px-4 py-2.5 bg-[#FAF8F4] border-b border-[#EFEAE0] flex items-center justify-between gap-2">
-                      <h4 className="font-serif text-sm sm:text-base font-semibold text-[#171A21] min-w-0">
+                    <div className="px-4 py-3 bg-[#FAF8F4] border-b border-[#EFEAE0] flex items-center justify-between gap-2">
+                      <h4 className="text-base font-bold text-[#171A21] min-w-0">
                         {sec.title}
                       </h4>
                       {!submitSuccess && (
@@ -1715,20 +1719,20 @@ export function RegistrationWizard() {
                           type="button"
                           disabled={isSubmitting}
                           onClick={() => jumpToEdit(sec.sectionId, sec.focusKey)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#183D7A] bg-white border border-[#D8CFBE] hover:border-[#183D7A] hover:bg-[#F4F0E7] rounded transition-colors shrink-0 disabled:opacity-50"
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-[13px] font-semibold text-[#183D7A] bg-white border border-[#CFC5B2] hover:border-[#183D7A] hover:bg-[#F4F0E7] rounded transition-colors shrink-0 disabled:opacity-50"
                         >
-                          <Pencil className="w-3 h-3" aria-hidden="true" />
+                          <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                           Edit
                         </button>
                       )}
                     </div>
-                    <dl className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs">
+                    <dl className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3">
                       {sec.items.map(([label, value]) => (
                         <div key={label} className="min-w-0 space-y-0.5">
-                          <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#525866]">
+                          <dt className="text-xs font-semibold text-[#525866]">
                             {label}
                           </dt>
-                          <dd className="text-xs sm:text-[13px] text-[#171A21] font-medium break-words">
+                          <dd className="text-sm sm:text-[15px] text-[#171A21] font-medium break-words">
                             {value || '—'}
                           </dd>
                         </div>
@@ -1738,8 +1742,8 @@ export function RegistrationWizard() {
                 ))}
               </div>
 
-              <div className="bg-[#FDF6E7] border border-[#E6CA8A] rounded-lg px-4 py-3 flex items-start gap-2.5 text-xs text-[#6E4B0C]">
-                <AlertTriangle className="w-4 h-4 text-[#B07C25] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="bg-[#FDF6E7] border border-[#E6CA8A] rounded-lg px-4 py-3 flex items-start gap-2.5 text-sm text-[#5C3E08]">
+                <AlertTriangle className="w-4 h-4 text-[#B07C25] shrink-0 mt-1" aria-hidden="true" />
                 <p className="leading-relaxed">
                   <strong>Declaration accepted:</strong> I declare that the information shown above
                   is true and correct. Click <strong>Confirm &amp; Final Submit</strong> only after
@@ -1748,12 +1752,12 @@ export function RegistrationWizard() {
               </div>
 
               {submitError && (
-                <p role="alert" className="rounded-md border border-[#E8C5B8] bg-[#FCF4F1] px-3 py-2 text-xs text-[#8B3218] break-words">
+                <p role="alert" className="rounded-md border border-[#E8C5B8] bg-[#FCF4F1] px-3.5 py-2.5 text-sm text-[#8B3218] break-words">
                   Submission failed: {submitError}
                 </p>
               )}
               {submitSuccess && (
-                <p role="status" className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-3 py-2 text-xs text-[#245B32] break-words">
+                <p role="status" className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-3.5 py-2.5 text-sm text-[#1E4F2A] break-words">
                   {submitSuccess}
                 </p>
               )}
@@ -1766,9 +1770,9 @@ export function RegistrationWizard() {
                 type="button"
                 onClick={() => setReviewOpen(false)}
                 disabled={isSubmitting}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 py-2.5 px-5 text-sm font-semibold text-[#183D7A] bg-white border border-[#183D7A] hover:bg-[#F4F0E7] rounded-md disabled:opacity-60 transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 py-2.5 px-5 text-[15px] font-semibold text-[#183D7A] bg-white border border-[#183D7A] hover:bg-[#F4F0E7] rounded-md disabled:opacity-60 transition-colors"
               >
-                {!submitSuccess && <Pencil className="w-3.5 h-3.5" aria-hidden="true" />}
+                {!submitSuccess && <Pencil className="w-4 h-4" aria-hidden="true" />}
                 {submitSuccess ? 'Close' : 'Edit Details'}
               </button>
               {!submitSuccess ? (
@@ -1776,7 +1780,7 @@ export function RegistrationWizard() {
                   type="button"
                   onClick={submitRegistration}
                   disabled={isSubmitting}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-6 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-6 text-[15px] font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors"
                 >
                   <Check className="w-4 h-4" aria-hidden="true" />
                   {isSubmitting ? 'Submitting registration…' : 'Confirm & Final Submit'}
@@ -1785,7 +1789,7 @@ export function RegistrationWizard() {
                 <button
                   type="button"
                   onClick={handleProceedToPayment}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-6 text-sm font-semibold text-white bg-[#0E6B6B] hover:bg-[#0A5454] rounded-md transition-colors"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-6 text-[15px] font-semibold text-white bg-[#0E6B6B] hover:bg-[#0A5454] rounded-md transition-colors"
                 >
                   <CreditCard className="w-4 h-4" aria-hidden="true" />
                   Proceed to Payment

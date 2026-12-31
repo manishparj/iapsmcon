@@ -87,8 +87,10 @@ export function PortalView({ initialTab, focus }: PortalViewProps) {
           ? 'Conference brochure folder and fountain pen on slate desk'
           : 'Professional camera lens in conference auditorium for official photo gallery';
 
+  const isRegistrationPage = effectiveFocus === 'registration';
+
   return (
-    <div className="pb-20 space-y-10">
+    <div className={`pb-20 space-y-10 ${isRegistrationPage ? 'font-readable' : ''}`}>
       {/* Focused Submenu-Specific Portal Header */}
       <SpatialParallaxBanner
         className="border-b border-[#E0D8C8] bg-[#0D172A] min-h-[280px] sm:min-h-[320px] flex items-end"
@@ -108,15 +110,31 @@ export function PortalView({ initialTab, focus }: PortalViewProps) {
         }
       >
         <div className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-8 sm:py-10 space-y-2.5">
-          <p className="font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium">
+          <p
+            className={
+              isRegistrationPage
+                ? 'text-sm font-semibold text-[#E8C57B] tracking-normal'
+                : 'font-mono text-xs tracking-widest uppercase text-[#E8C57B] font-medium'
+            }
+          >
             {heroMeta.eyebrow}
           </p>
           <KineticHeadline
             as="h1"
             text={heroMeta.title}
-            className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-white"
+            className={
+              isRegistrationPage
+                ? 'text-3xl sm:text-4xl lg:text-[42px] font-bold text-white leading-tight tracking-normal'
+                : 'font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-white'
+            }
           />
-          <p className="text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl">
+          <p
+            className={
+              isRegistrationPage
+                ? 'text-[15px] sm:text-base text-white/95 leading-relaxed max-w-2xl'
+                : 'text-sm sm:text-base text-white/90 leading-relaxed max-w-2xl'
+            }
+          >
             {heroMeta.subtitle}
           </p>
         </div>

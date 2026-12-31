@@ -48,6 +48,16 @@
   font-family: var(--font-hindi);
 }
 
+.font-readable,
+.font-readable input,
+.font-readable select,
+.font-readable textarea,
+.font-readable button,
+.font-readable option,
+.font-readable optgroup {
+  font-family: Arial, Helvetica, "Liberation Sans", sans-serif;
+}
+
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

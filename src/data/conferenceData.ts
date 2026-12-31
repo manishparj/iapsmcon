@@ -60,8 +60,8 @@ export const CONFERENCE_META = {
   edition: '55th Annual National Conference',
   fullName:
     '55th Annual National Conference of the Indian Association of Preventive and Social Medicine',
-  theme: 'Tradition Meets Tomorrow',
-  tagline: 'Advancing Public Health Through Innovation',
+  theme: 'ASPIRE for a Healthy Viksit Bharat @2047',
+  tagline: 'Academia • Start-ups • Partnerships • Innovation • Research • Evidence',
   missionHeadline: 'Public health, rooted in community.',
   missionBody:
     'IAPSMCON brings together researchers, practitioners, educators and students in preventive and social medicine. In Jodhpur, the 55th annual conference will be a place to share evidence, learn from community health practice and build relationships across public health.',
@@ -104,17 +104,21 @@ export const ORGANIZING_LEADERSHIP_SLOTS = [
 
 export const INVITATION_LETTER = {
   heading: 'The Invitation',
-  paragraphs: [
-    'It is with great pleasure and honour that we announce the 55th Annual National Conference of the Indian Association of Preventive and Social Medicine (IAPSMCON 2028), jointly hosted by ICMR–National Institute of Health Research (ICMR–NIHR), Jodhpur and the Department of Community Medicine, Dr. Sampurnanand Medical College (Dr. SNMC), Jodhpur, from 12th to 14th February 2028, along with pre-conference workshops on 11th February 2028.',
+  paragraphsBeforeTheme: [
+    'It is with great pleasure and honour that we announce the 55th Annual National Conference of the Indian Association of Preventive and Social Medicine (IAPSMCON 2028) and IAPSM RAJCON 2028 XVI Annual State Chapter Conference of Indian Association of Preventive and Social Medicine Rajasthan Chapter, hosted by ICMR–National Institute of Health Research (ICMR–NIHR), Jodhpur and with the support of the Department of Community Medicine, Dr. Sampurnanand Medical College (Dr. SNMC), Jodhpur, from 11th to 13th February 2028, along with pre-conference workshops on 10th February 2028.',
     'IAPSMCON 2028 brings together eminent public health professionals, academicians, researchers, postgraduate scholars, and policymakers from across India and abroad to engage in meaningful scientific deliberations and collaborative discourse aimed at advancing preventive medicine, public health research, and health systems strengthening.',
-    'The conference theme, “[Insert Conference Theme]”, underscores the imperative to translate evidence into practice and build resilient, equitable public health systems — placing community participation, innovation, and primary health care at the forefront of national health priorities.',
-    'The academic programme opens with skill-building pre-conference workshops on 11th February 2028, followed by three days of plenary sessions, prestigious orations, competitive scientific presentations, and the national public health quiz from 12th to 14th February 2028. Hosted in Jodhpur, the Sun City — where timeless Rajasthani heritage and royal hospitality meet premier medical and public health research institutions — the conference promises an intellectually enriching scientific experience alongside warm Marwari hospitality.',
+  ],
+  themeLabel: 'Conference theme:',
+  themeTitle: 'ASPIRE for a Healthy Viksit Bharat @2047',
+  themeSubtitle: 'Academia • Start-ups • Partnerships • Innovation • Research • Evidence',
+  paragraphsAfterTheme: [
+    'The academic programme opens with skill-building pre-conference workshops on 10th February 2028, followed by three days of plenary sessions, prestigious orations, competitive scientific presentations, and the national public health quiz from 11th to 13th February 2028. Hosted in Jodhpur, the Sun City — where timeless Rajasthani heritage and royal hospitality meet premier medical and public health research institutions — the conference promises an intellectually enriching scientific experience alongside warm Marwari hospitality.',
     'We cordially invite you to join us at IAPSMCON 2028 in Jodhpur to be a part of and enrich this distinguished national academic endeavour.',
   ],
   signOff: 'Warm regards,',
-  committee: 'The Organizing Committee · IAPSMCON 2028',
-  hosts:
-    'ICMR–National Institute of Health Research (ICMR–NIHR) & Department of Community Medicine, Dr. SNMC, Jodhpur, Rajasthan',
+  committee: 'The Organizing Committee',
+  eventName: 'IAPSMCON 2028',
+  hosts: 'ICMR–National Institute of Health Research (ICMR–NIHR), Jodhpur, Rajasthan',
 } as const;
 
 export const MASCOT_OFFICIAL_COPY = {

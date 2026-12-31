@@ -152,7 +152,7 @@ export function SpatialDeckGallery() {
                 damping: 26,
               }}
               style={{ transformStyle: 'preserve-3d' }}
-              className={`absolute w-[290px] sm:w-[440px] h-[270px] sm:h-[330px] rounded-xl overflow-hidden border text-left focus-visible:outline-none will-change-transform ${
+              className={`absolute w-[250px] sm:w-[400px] lg:w-[440px] h-[250px] sm:h-[320px] lg:h-[330px] rounded-xl overflow-hidden border text-left focus-visible:outline-none will-change-transform ${
                 isCenter
                   ? 'border-[#E8C57B] shadow-2xl cursor-default'
                   : 'border-white/20 cursor-pointer'

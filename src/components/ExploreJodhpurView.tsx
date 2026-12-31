@@ -274,7 +274,7 @@ export function ExploreJodhpurView({
         <div
           role="tablist"
           aria-label="Explore Jodhpur sections"
-          className="flex flex-wrap items-center gap-1 p-1 bg-[#EFEAE0] rounded-lg w-full sm:w-fit"
+          className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1 p-1 bg-[#EFEAE0] rounded-lg w-full sm:w-fit"
         >
           {[
             { id: 'heritage' as const, label: 'Heritage & Map (10)' },

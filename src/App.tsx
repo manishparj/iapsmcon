@@ -416,9 +416,9 @@ export default function App() {
               className="flex-1 lg:flex-initial min-w-0 inline-flex items-center transition-opacity hover:opacity-95"
             >
               <img
-                src="/assets/aistudio/55th_IAPSMCON_2028__Jodhpur_Heritage___Health_f4ca3905.png"
-                alt="55th IAPSMCON 2028 Jodhpur, Rajasthan — Advancing Public Health for a Healthier Tomorrow"
-                className="h-12 sm:h-16 md:h-[68px] lg:h-[78px] xl:h-[86px] w-auto max-w-full lg:max-w-[290px] xl:max-w-[330px] object-contain object-left mix-blend-multiply"
+                src="/assets/aistudio/WhatsApp_Image_2026-12-30_at_15.46.35_97b74f48.jpeg"
+                alt="IAPSMCON Jodhpur 2028"
+                className="h-12 sm:h-16 md:h-[70px] lg:h-[78px] xl:h-[86px] w-auto max-w-[200px] sm:max-w-[260px] lg:max-w-[290px] xl:max-w-[330px] object-contain object-left mix-blend-multiply"
               />
             </a>
 
@@ -726,8 +726,10 @@ export default function App() {
                   {CONFERENCE_META.shortName} · JODHPUR
                 </p>
                 <p className="text-sm text-[#3E434E]">{CONFERENCE_META.fullName}</p>
-                <p className="text-xs text-[#525866]">
-                  {CONFERENCE_META.proposedDates} · Pre-Conf {CONFERENCE_META.preConfDate}
+                <p className="text-xs text-[#525866] leading-relaxed">
+                  Pre-Conference Workshops: {CONFERENCE_META.preConfDate}
+                  <br />
+                  Main Conference: {CONFERENCE_META.proposedDates}
                 </p>
                 <p className="text-xs text-[#525866]">
                   Hosted by{' '}

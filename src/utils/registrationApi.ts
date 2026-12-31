@@ -158,6 +158,8 @@ const BACKEND_FIELD_MAP: Record<string, string> = {
   accompanying_persons: 'accompanyingPersons',
   accompanying_count: 'accompanyingCount',
   student_proof: 'studentProof',
+  profile_photo: 'profilePhoto',
+  photo: 'profilePhoto',
   declaration_accepted: 'declarationAccepted',
   temporary_registration_no: 'registrationId',
   registration_id: 'registrationId',

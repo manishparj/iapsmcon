@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { AlertTriangle, Check, CreditCard, Upload, X } from 'lucide-react';
+import {
+  AlertTriangle,
+  Camera,
+  Check,
+  CreditCard,
+  Eye,
+  Pencil,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
 import {
   CONFERENCE_CODE_KEY,
   FEE_STRUCTURE_URL,
@@ -21,6 +31,7 @@ import { ToastViewport, type ToastItem, type ToastVariant } from './Toast';
 // ---------------------------------------------------------------------------
 const SUBMIT_TIMEOUT_MS = 60_000;
 const DEFAULT_PROOF_BYTES = 10 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 
 interface ApiFee {
   id: string;
@@ -217,7 +228,7 @@ function Field(props: {
       {props.children}
       {props.hint && <p className="text-[11px] text-[#525866] leading-snug">{props.hint}</p>}
       {props.error && (
-        <p role="alert" className="text-xs text-[#A84426] break-words">
+        <p role="alert" className="text-xs text-[#A84426] font-medium break-words">
           {props.error}
         </p>
       )}
@@ -225,10 +236,20 @@ function Field(props: {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+function Section({
+  id,
+  title,
+  children,
+}: {
+  id?: string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
-    <section className="space-y-4 pt-6 border-t border-[#EFEAE0]">
-      <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">{title}</h3>
+    <section id={id} className="scroll-mt-24 space-y-4 pt-6 border-t border-[#EFEAE0]">
+      <h3 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-[#171A21]">
+        {title}
+      </h3>
       {children}
     </section>
   );
@@ -241,9 +262,13 @@ export function RegistrationWizard() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const [form, setForm] = useState<FormState>(INITIAL_FORM);
+  const [profilePhoto, setProfilePhoto] = useState<File | null>(null);
+  const [profilePhotoPreview, setProfilePhotoPreview] = useState('');
+  const [profilePhotoError, setProfilePhotoError] = useState('');
   const [proofFile, setProofFile] = useState<File | null>(null);
   const [proofError, setProofError] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [reviewOpen, setReviewOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -266,6 +291,16 @@ export function RegistrationWizard() {
   const dismissToast = useCallback((id: number) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+  useEffect(() => {
+    if (!profilePhoto) {
+      setProfilePhotoPreview('');
+      return;
+    }
+    const url = URL.createObjectURL(profilePhoto);
+    setProfilePhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [profilePhoto]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -335,9 +370,179 @@ export function RegistrationWizard() {
       return next;
     });
 
+  const validateSingleField = (
+    key: string,
+    state: FormState = form,
+    ctx: {
+      row?: ApiRow | null;
+      intl?: boolean;
+      guestFeeVal?: ApiFee | null;
+      photo?: File | null;
+      proof?: File | null;
+    } = {},
+  ): string => {
+    const activeRow = ctx.row !== undefined ? ctx.row : category;
+    const intl = ctx.intl !== undefined ? ctx.intl : Boolean(isInternational);
+    const activeGuestFee = ctx.guestFeeVal !== undefined ? ctx.guestFeeVal : guestFee;
+    const activePhoto = ctx.photo !== undefined ? ctx.photo : profilePhoto;
+    const activeProof = ctx.proof !== undefined ? ctx.proof : proofFile;
+    const activeGuests =
+      state.accompanyingPersons === 'yes' ? Number(state.accompanyingCount) || 0 : 0;
+
+    switch (key) {
+      case 'categoryId':
+        return state.categoryId.trim() ? '' : 'Delegate category is required.';
+      case 'nameTitle':
+        return state.nameTitle.trim() ? '' : 'Title is required.';
+      case 'fullName': {
+        const val = state.fullName.trim();
+        if (!val) return 'Full name is required.';
+        if (val.length < 2) return 'Full name must be at least 2 characters.';
+        if (!/^[A-Za-z][A-Za-z\s.'-]*$/.test(val)) {
+          return 'Full name should contain only letters, spaces, dots, hyphens, or apostrophes.';
+        }
+        return '';
+      }
+      case 'age': {
+        if (!state.age.trim()) return 'Age is required.';
+        const ageNum = Number(state.age);
+        if (!Number.isInteger(ageNum) || ageNum < 1 || ageNum > 120) {
+          return 'Age must be a whole number between 1 and 120.';
+        }
+        if (activeRow?.minimum_age && ageNum < activeRow.minimum_age) {
+          return `This category requires age ${activeRow.minimum_age} or above.`;
+        }
+        return '';
+      }
+      case 'gender':
+        return state.gender.trim() ? '' : 'Gender is required.';
+      case 'designationPreset':
+        return state.designationPreset.trim() ? '' : 'Designation is required.';
+      case 'designationOther':
+        if (state.designationPreset === 'Other' && !state.designationOther.trim()) {
+          return 'Please enter your designation.';
+        }
+        return '';
+      case 'addressLine':
+        if (!state.addressLine.trim()) return 'Address is required.';
+        if (state.addressLine.trim().length < 5) return 'Please enter your complete street address.';
+        return '';
+      case 'city':
+        return state.city.trim() ? '' : 'City is required.';
+      case 'state':
+        return state.state.trim() ? '' : intl ? 'State / Province is required.' : 'State is required.';
+      case 'addressPin': {
+        const val = state.addressPin.trim();
+        if (!val) return intl ? 'Postal code is required.' : 'PIN code is required.';
+        if (!intl && !/^\d{6}$/.test(val)) return 'Indian PIN code must be exactly 6 digits.';
+        if (intl && val.length < 3) return 'Enter a valid postal code.';
+        return '';
+      }
+      case 'country':
+        return intl && !state.country.trim() ? 'Country is required.' : '';
+      case 'contactNumber':
+        return validatePhoneNumber(state.contactNumber, intl);
+      case 'email':
+        return validateEmail(state.email);
+      case 'institutionName':
+        return state.institutionName.trim() ? '' : 'Institution name is required.';
+      case 'institutionCity':
+        return state.institutionCity.trim() ? '' : 'Institution city is required.';
+      case 'institutionState':
+        return state.institutionState.trim() ? '' : 'Institution state is required.';
+      case 'institutionCountry':
+        return intl && !state.institutionCountry.trim() ? 'Institution country is required.' : '';
+      case 'institutionAddress':
+        if (!state.institutionAddress.trim()) return 'Institution address is required.';
+        if (state.institutionAddress.trim().length < 5) {
+          return 'Please enter the complete institution address with PIN.';
+        }
+        return '';
+      case 'iapsmMember':
+        return state.iapsmMember.trim() ? '' : 'IAPSM membership status is required.';
+      case 'iapsmMembershipNumber':
+        if (state.iapsmMember === 'yes' && !state.iapsmMembershipNumber.trim()) {
+          return 'IAPSM membership number is required for members.';
+        }
+        return '';
+      case 'medicalRegistrationNumber':
+        return state.medicalRegistrationNumber.trim()
+          ? ''
+          : 'Medical registration number is required.';
+      case 'medicalRegistrationState':
+        return state.medicalRegistrationState.trim()
+          ? ''
+          : 'Medical registration issuing state is required.';
+      case 'medicalRegistrationCountry':
+        return intl && !state.medicalRegistrationCountry.trim()
+          ? 'Medical registration country is required.'
+          : '';
+      case 'foodPreference':
+        return state.foodPreference.trim() ? '' : 'Food preference is required.';
+      case 'accompanyingPersons':
+        if (!state.accompanyingPersons.trim()) {
+          return 'Accompanying persons (Yes or No) is required.';
+        }
+        if (state.accompanyingPersons === 'yes' && !activeGuestFee) {
+          return 'Accompanying-person registration is not available right now.';
+        }
+        return '';
+      case 'accompanyingCount':
+        if (state.accompanyingPersons === 'yes') {
+          if (!state.accompanyingCount.trim()) {
+            return `Enter the number of accompanying persons (1 to ${maxGuests}).`;
+          }
+          if (!Number.isInteger(activeGuests) || activeGuests < 1 || activeGuests > maxGuests) {
+            return `Enter a number from 1 to ${maxGuests}.`;
+          }
+        }
+        return '';
+      case 'profilePhoto':
+        return activePhoto ? '' : 'Profile photo is required.';
+      case 'studentProof':
+        if (activeRow?.requires_student_proof && !activeProof) {
+          return 'Please upload your student status proof.';
+        }
+        return '';
+      case 'declarationAccepted':
+        return state.declarationAccepted ? '' : 'Please accept the declaration.';
+      default:
+        return '';
+    }
+  };
+
+  const applyFieldError = (key: string, msg: string) => {
+    setErrors((prev) => {
+      if (!msg) {
+        if (!prev[key]) return prev;
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      }
+      if (prev[key] === msg) return prev;
+      return { ...prev, [key]: msg };
+    });
+  };
+
+  const touchAndValidate = (key: string, nextForm: FormState = form) => {
+    setTouched((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
+    const msg = validateSingleField(key, nextForm);
+    applyFieldError(key, msg);
+  };
+
   const update = (key: keyof FormState, value: string | boolean) => {
-    setForm((prev) => ({ ...prev, [key]: value }));
-    clearErrors(key);
+    const nextForm = { ...form, [key]: value };
+    setForm(nextForm);
+    if (touched[key] || errors[key] || key === 'declarationAccepted') {
+      const msg = validateSingleField(key, nextForm);
+      applyFieldError(key, msg);
+    }
+    if (key === 'designationPreset' && value !== 'Other') {
+      clearErrors('designationOther');
+    }
+    if (key === 'accompanyingPersons' && value !== 'yes') {
+      clearErrors('accompanyingCount');
+    }
   };
 
   const changeCategory = (code: string) => {
@@ -359,6 +564,30 @@ export function RegistrationWizard() {
     setProofFile(null);
     setProofError('');
     setErrors({});
+    setTouched({});
+  };
+
+  const changeProfilePhoto = (file: File | null) => {
+    setProfilePhotoError('');
+    if (!file) {
+      setProfilePhoto(null);
+      clearErrors('profilePhoto');
+      return;
+    }
+    if (!/^image\/(jpeg|png|webp)$/i.test(file.type) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+      const msg = 'Only JPG, PNG, or WebP images are accepted for profile photo.';
+      setProfilePhoto(null);
+      setProfilePhotoError(msg);
+      pushToast('error', msg, 'Invalid Photo');
+    } else if (file.size > MAX_PHOTO_BYTES) {
+      const msg = `Photo is ${formatSize(file.size)}. Maximum allowed size is ${formatSize(MAX_PHOTO_BYTES)}.`;
+      setProfilePhoto(null);
+      setProfilePhotoError(msg);
+      pushToast('error', msg, 'Photo Too Large');
+    } else {
+      setProfilePhoto(file);
+      clearErrors('profilePhoto');
+    }
   };
 
   const changeProof = (file: File | null) => {
@@ -383,91 +612,80 @@ export function RegistrationWizard() {
     const idMap: Record<string, string> = {
       declarationAccepted: 'reg-declaration',
       iapsmMember: 'reg-iapsm-yes',
+      profilePhoto: 'reg-profilePhoto-card',
     };
     const el = document.getElementById(idMap[fieldKey] ?? `reg-${fieldKey}`);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      el.focus?.({ preventScroll: true });
+      if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement) {
+        el.focus({ preventScroll: true });
+      }
     } else {
       errorBannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   };
 
+  const jumpToEdit = (sectionId: string, fieldKey?: string) => {
+    setReviewOpen(false);
+    setTimeout(() => {
+      if (fieldKey) {
+        focusField(fieldKey);
+        return;
+      }
+      const el = document.getElementById(sectionId);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 60);
+  };
+
   const validate = () => {
-    const e: Record<string, string> = {};
-    const required: [TextKey, string][] = [
-      ['categoryId', 'Delegate category'],
-      ['nameTitle', 'Title'],
-      ['fullName', 'Full name'],
-      ['age', 'Age'],
-      ['gender', 'Gender'],
-      ['designationPreset', 'Designation'],
-      ['addressLine', 'Address'],
-      ['addressPin', isInternational ? 'Postal code' : 'PIN code'],
-      ['city', 'City'],
-      ['state', 'State'],
-      ['contactNumber', 'Contact number'],
-      ['email', 'Email'],
-      ['institutionName', 'Institution name'],
-      ['institutionAddress', 'Institution address'],
-      ['institutionCity', 'Institution city'],
-      ['institutionState', 'Institution state'],
-      ['iapsmMember', 'IAPSM membership status'],
-      ['medicalRegistrationNumber', 'Medical registration number'],
-      ['medicalRegistrationState', 'Medical registration issuing state'],
-      ['foodPreference', 'Food preference'],
-      ['accompanyingPersons', 'Accompanying persons (Yes or No)'],
+    const keysToValidate = [
+      'categoryId',
+      'accompanyingPersons',
+      ...(form.accompanyingPersons === 'yes' ? ['accompanyingCount'] : []),
+      'profilePhoto',
+      'nameTitle',
+      'fullName',
+      'age',
+      'gender',
+      'designationPreset',
+      ...(form.designationPreset === 'Other' ? ['designationOther'] : []),
+      'contactNumber',
+      'email',
+      'addressLine',
+      'city',
+      'state',
+      'addressPin',
+      ...(isInternational ? ['country'] : []),
+      'institutionName',
+      'institutionCity',
+      'institutionState',
+      ...(isInternational ? ['institutionCountry'] : []),
+      'institutionAddress',
+      'iapsmMember',
+      ...(form.iapsmMember === 'yes' ? ['iapsmMembershipNumber'] : []),
+      'medicalRegistrationNumber',
+      'medicalRegistrationState',
+      ...(isInternational ? ['medicalRegistrationCountry'] : []),
+      'foodPreference',
+      ...(requiresProof ? ['studentProof'] : []),
+      'declarationAccepted',
     ];
-    if (isInternational) {
-      required.push(
-        ['country', 'Country'],
-        ['institutionCountry', 'Institution country'],
-        ['medicalRegistrationCountry', 'Medical registration country'],
-      );
-    }
-    required.forEach(([key, label]) => {
-      if (!form[key].trim()) e[key] = `${label} is required.`;
+
+    const e: Record<string, string> = {};
+    const allTouched: Record<string, boolean> = {};
+    keysToValidate.forEach((key) => {
+      allTouched[key] = true;
+      const msg = validateSingleField(key);
+      if (msg) e[key] = msg;
     });
 
-    const age = Number(form.age);
-    if (form.age && (!Number.isInteger(age) || age < 1 || age > 120)) {
-      e.age = 'Age must be a whole number between 1 and 120.';
-    } else if (form.age && category?.minimum_age && age < category.minimum_age) {
-      e.age = `This category requires age ${category.minimum_age} or above.`;
-    }
-    if (form.designationPreset === 'Other' && !form.designationOther.trim()) {
-      e.designationOther = 'Please enter your designation.';
-    }
-    if (!isInternational && form.addressPin && !/^\d{6}$/.test(form.addressPin.trim())) {
-      e.addressPin = 'Indian PIN code must be exactly 6 digits.';
-    }
-    if (form.contactNumber.trim()) {
-      const phoneErr = validatePhoneNumber(form.contactNumber, Boolean(isInternational));
-      if (phoneErr) e.contactNumber = phoneErr;
-    }
-    if (form.email.trim()) {
-      const emailErr = validateEmail(form.email);
-      if (emailErr) e.email = emailErr;
-    }
-    if (form.iapsmMember === 'yes' && !form.iapsmMembershipNumber.trim()) {
-      e.iapsmMembershipNumber = 'IAPSM membership number is required for members.';
-    }
-    if (form.accompanyingPersons === 'yes') {
-      if (!guestFee) {
-        e.accompanyingPersons = 'Accompanying-person registration is not available right now.';
-      } else if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > maxGuests) {
-        e.accompanyingCount = `Enter a number from 1 to ${maxGuests}.`;
-      }
-    }
-    if (requiresProof && !proofFile) e.studentProof = 'Please upload your student status proof.';
-    if (!form.declarationAccepted) e.declarationAccepted = 'Please accept the declaration.';
-
+    setTouched((prev) => ({ ...prev, ...allTouched }));
     setErrors(e);
     const keys = Object.keys(e);
     if (keys.length > 0) {
       pushToast(
         'error',
-        `Please fix ${keys.length} highlighted ${keys.length === 1 ? 'field' : 'fields'} before submitting.`,
+        `Please fix ${keys.length} highlighted ${keys.length === 1 ? 'field' : 'fields'} before previewing and submitting.`,
         'Validation Error',
       );
       setTimeout(() => focusField(keys[0]), 40);
@@ -559,6 +777,7 @@ export function RegistrationWizard() {
           : {}),
       };
       Object.entries(fields).forEach(([k, v]) => payload.append(k, v));
+      if (profilePhoto) payload.append('profile_photo', profilePhoto, profilePhoto.name);
       if (requiresProof && proofFile) payload.append('student_proof', proofFile, proofFile.name);
 
       const controller = new AbortController();
@@ -592,6 +811,9 @@ export function RegistrationWizard() {
           setErrors((prev) => ({ ...prev, ...parsed.fieldErrors }));
           if (parsed.fieldErrors.studentProof) {
             setProofError(parsed.fieldErrors.studentProof);
+          }
+          if (parsed.fieldErrors.profilePhoto) {
+            setProfilePhotoError(parsed.fieldErrors.profilePhoto);
           }
           setReviewOpen(false);
           const firstKey = Object.keys(parsed.fieldErrors)[0];
@@ -647,7 +869,7 @@ export function RegistrationWizard() {
     }
   };
 
-  // ---- Field renderers ----
+  // ---- Field renderers (live validation on blur & change) ----
   const textField = (
     key: TextKey,
     label: string,
@@ -658,7 +880,11 @@ export function RegistrationWizard() {
       id: `reg-${key}`,
       value: form[key],
       onChange: (e: { target: { value: string } }) => update(key, e.target.value),
-      onBlur: opts.onBlur,
+      onBlur: () => {
+        touchAndValidate(key);
+        opts.onBlur?.();
+      },
+      'aria-invalid': Boolean(errors[key]),
       required: true,
       className: inputClass(Boolean(errors[key])),
       ...props,
@@ -681,6 +907,8 @@ export function RegistrationWizard() {
         id={`reg-${key}`}
         value={form[key]}
         onChange={(e) => update(key, e.target.value)}
+        onBlur={() => touchAndValidate(key)}
+        aria-invalid={Boolean(errors[key])}
         required
         className={inputClass(Boolean(errors[key]))}
       >
@@ -700,18 +928,131 @@ export function RegistrationWizard() {
   const stateField = (key: TextKey, label: string) =>
     isInternational ? textField(key, `${label} / Province`) : selectField(key, label, INDIA_STATES);
 
-  const summary: [string, string][] = [
-    ['Age / Gender', `${form.age} yrs · ${form.gender}`],
-    ['Designation', designation],
-    ['Email', form.email],
-    ['Contact', form.contactNumber],
-    ['Address', [form.addressLine, form.city, form.state, form.addressPin, isInternational ? form.country : 'India'].join(', ')],
-    ['Institution', `${form.institutionName}, ${form.institutionCity}, ${form.institutionState}`],
-    ['IAPSM Membership', form.iapsmMember === 'yes' ? `Member (${form.iapsmMembershipNumber})` : 'Not a Member'],
-    ['Medical Reg. No.', `${form.medicalRegistrationNumber} (${form.medicalRegistrationState})`],
-    ['Food Preference', form.foodPreference],
-    ['Accompanying Persons', guestCount ? `Yes (${guestCount})` : 'No'],
-    ...(proofFile ? ([['Student Status Proof', proofFile.name]] as [string, string][]) : []),
+  const genderLabel =
+    form.gender === 'male' ? 'Male' : form.gender === 'female' ? 'Female' : form.gender === 'other' ? 'Other' : form.gender;
+  const foodLabel =
+    form.foodPreference === 'vegetarian'
+      ? 'Vegetarian'
+      : form.foodPreference === 'non-vegetarian'
+        ? 'Non-vegetarian'
+        : form.foodPreference;
+
+  const previewSections: {
+    id: string;
+    sectionId: string;
+    focusKey?: string;
+    title: string;
+    items: [string, string][];
+  }[] = [
+    {
+      id: 'category',
+      sectionId: 'reg-sec-category',
+      focusKey: 'categoryId',
+      title: 'Delegate Category & Accompanying Persons',
+      items: [
+        ['Delegate Category', category?.name ?? '—'],
+        ['Fee Slab', slabLabel || '—'],
+        [
+          'Delegate Fee',
+          category && fee
+            ? `${formatAmount(fee.total_amount, category.currency)}${
+                fee.base_amount
+                  ? ` (${formatAmount(fee.base_amount, category.currency)} + ${formatAmount(
+                      fee.gst_amount ?? 0,
+                      category.currency,
+                    )} GST)`
+                  : ''
+              }`
+            : '—',
+        ],
+        [
+          'Accompanying Persons',
+          guestCount > 0 && category && guestFee
+            ? `Yes — ${guestCount} (${formatAmount(guestFee.total_amount, category.currency)} each)`
+            : 'No',
+        ],
+      ],
+    },
+    {
+      id: 'personal',
+      sectionId: 'reg-sec-personal',
+      focusKey: 'fullName',
+      title: 'Personal & Contact Details',
+      items: [
+        ['Full Name', `${form.nameTitle} ${form.fullName}`.trim()],
+        ['Age / Gender', `${form.age} years · ${genderLabel}`],
+        ['Designation', designation],
+        ['Contact / WhatsApp', form.contactNumber],
+        ['Email Address', form.email.trim().toLowerCase()],
+        ['Address', form.addressLine],
+        ['City', form.city],
+        [isInternational ? 'State / Province' : 'State', form.state],
+        [isInternational ? 'Postal Code' : 'PIN Code', form.addressPin],
+        ...(isInternational ? ([['Country', form.country]] as [string, string][]) : []),
+        ['Profile Photo', profilePhoto ? `${profilePhoto.name} (${formatSize(profilePhoto.size)})` : '—'],
+      ],
+    },
+    {
+      id: 'affiliation',
+      sectionId: 'reg-sec-affiliation',
+      focusKey: 'institutionName',
+      title: 'Affiliation Details',
+      items: [
+        ['Institution Name', form.institutionName],
+        ['Institution City', form.institutionCity],
+        [isInternational ? 'Institution State / Province' : 'Institution State', form.institutionState],
+        ...(isInternational ? ([['Institution Country', form.institutionCountry]] as [string, string][]) : []),
+        ['Institution Address', form.institutionAddress],
+      ],
+    },
+    {
+      id: 'membership',
+      sectionId: 'reg-sec-membership',
+      focusKey: 'iapsmMember',
+      title: 'IAPSM Membership',
+      items: [
+        ['Membership Status', form.iapsmMember === 'yes' ? 'IAPSM Member' : 'Not a Member'],
+        ...(form.iapsmMember === 'yes'
+          ? ([['Membership Number', form.iapsmMembershipNumber]] as [string, string][])
+          : []),
+      ],
+    },
+    {
+      id: 'medical',
+      sectionId: 'reg-sec-medical',
+      focusKey: 'medicalRegistrationNumber',
+      title: 'Medical Registration',
+      items: [
+        ['Medical Reg. Number', form.medicalRegistrationNumber],
+        [isInternational ? 'Issuing State / Province' : 'Issuing State', form.medicalRegistrationState],
+        ...(isInternational
+          ? ([['Issuing Country', form.medicalRegistrationCountry]] as [string, string][])
+          : []),
+      ],
+    },
+    {
+      id: 'food',
+      sectionId: 'reg-sec-food',
+      focusKey: 'foodPreference',
+      title: 'Food Preference',
+      items: [['Preference', foodLabel]],
+    },
+    ...(requiresProof
+      ? [
+          {
+            id: 'proof',
+            sectionId: 'reg-sec-proof',
+            focusKey: 'studentProof',
+            title: 'Student Status Proof',
+            items: [
+              [
+                'Uploaded Proof',
+                proofFile ? `${proofFile.name} (${formatSize(proofFile.size)})` : '—',
+              ] as [string, string],
+            ],
+          },
+        ]
+      : []),
   ];
 
   const errorList = Object.entries(errors);
@@ -726,15 +1067,19 @@ export function RegistrationWizard() {
         noValidate
         onSubmit={handleSubmit}
         autoComplete="off"
-        className="bg-white border border-[#E0D8C8] rounded-xl p-4 sm:p-7 lg:p-10 space-y-7 sm:space-y-8 shadow-sm"
+        className="bg-white border border-[#E0D8C8] rounded-xl p-3.5 sm:p-6 lg:p-10 space-y-6 sm:space-y-8 shadow-sm"
       >
         <header className="border-b border-[#EFEAE0] pb-5 space-y-2">
           <p className="font-mono text-xs tracking-widest uppercase text-[#B07C25] font-semibold">
-            55th Annual National Conference of IAPSM · 11–14 February 2028
+            55th Annual National Conference of IAPSM · Pre-Conf: 10th Feb 2028 · Main: 11–13th Feb 2028
           </p>
           <h2 id="registration-title" className="font-serif text-2xl sm:text-3xl font-semibold text-[#171A21]">
             Delegate Registration Form
           </h2>
+          <p className="text-xs sm:text-sm text-[#525866]">
+            Errors appear immediately as you complete each field. You will see a full preview with
+            edit options before final submission.
+          </p>
           {data?.testing_mode && (
             <p className="text-xs font-semibold text-[#A84426]">
               Testing mode: fees and submissions are for testing only.
@@ -746,19 +1091,30 @@ export function RegistrationWizard() {
           <div
             ref={errorBannerRef}
             role="alert"
-            className="bg-[#FCF4F1] border border-[#E8C5B8] rounded-lg px-4 py-3.5 text-xs sm:text-sm text-[#8B3218] space-y-1.5"
+            className="bg-[#FCF4F1] border border-[#E8C5B8] rounded-lg px-4 py-3.5 text-xs sm:text-sm text-[#8B3218] space-y-2"
           >
-            <p className="font-semibold">Please fix the following before continuing:</p>
-            <ul className="list-disc pl-5 space-y-0.5 break-words">
+            <p className="font-semibold">
+              Please fix {errorList.length} {errorList.length === 1 ? 'issue' : 'issues'} before
+              previewing &amp; submitting (click any item to jump to that field):
+            </p>
+            <ul className="list-disc pl-5 space-y-1 break-words">
               {errorList.map(([key, message]) => (
-                <li key={key}>{message}</li>
+                <li key={key}>
+                  <button
+                    type="button"
+                    onClick={() => focusField(key)}
+                    className="text-left underline decoration-[#A84426]/60 hover:text-[#66200D] cursor-pointer"
+                  >
+                    {message}
+                  </button>
+                </li>
               ))}
             </ul>
           </div>
         )}
 
-        <section className="space-y-4">
-          <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
+        <section id="reg-sec-category" className="scroll-mt-24 space-y-4">
+          <h3 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-[#171A21]">
             Delegate Category &amp; Accompanying Persons
           </h3>
           {apiLoading && (
@@ -879,7 +1235,89 @@ export function RegistrationWizard() {
           )}
         </section>
 
-        <Section title="Personal & Contact Details">
+        <Section id="reg-sec-personal" title="Personal & Contact Details">
+          {/* Profile Photo Upload (Compulsory) */}
+          <div
+            id="reg-profilePhoto-card"
+            className={`scroll-mt-24 bg-[#FAF8F4] border rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 transition-colors ${
+              profilePhotoError || errors.profilePhoto ? 'border-[#A84426]' : 'border-[#E0D8C8]'
+            }`}
+          >
+            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-[#D8CFBE] bg-white overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
+              {profilePhotoPreview ? (
+                <img
+                  src={profilePhotoPreview}
+                  alt="Uploaded delegate profile photo preview"
+                  className="w-full h-full object-cover object-top"
+                />
+              ) : (
+                <div className="flex flex-col items-center justify-center text-[#7A808E] gap-1 px-2 text-center">
+                  <Camera className="w-6 h-6 text-[#183D7A]/70" aria-hidden="true" />
+                  <span className="text-[10px] font-medium leading-tight">No Photo</span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex-1 min-w-0 w-full space-y-2 text-center sm:text-left">
+              <div className="space-y-0.5">
+                <label
+                  htmlFor="reg-profilePhoto"
+                  className="block text-sm font-semibold text-[#171A21]"
+                >
+                  Profile Photo *
+                </label>
+                <p className="text-xs text-[#525866] leading-relaxed">
+                  Upload a clear, passport-style headshot for your conference badge &amp; delegate
+                  profile (compulsory). Accepted: JPG, PNG, or WebP (max {formatSize(MAX_PHOTO_BYTES)}).
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center sm:justify-start gap-2.5 pt-1">
+                <label
+                  htmlFor="reg-profilePhoto"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-[#183D7A] bg-white border border-[#183D7A] hover:bg-[#183D7A] hover:text-white rounded-md cursor-pointer transition-colors whitespace-nowrap"
+                >
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  {profilePhoto ? 'Change Photo' : 'Upload Photo'}
+                  <input
+                    id="reg-profilePhoto"
+                    type="file"
+                    required
+                    aria-required="true"
+                    accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                    onChange={(e) => {
+                      changeProfilePhoto(e.target.files?.[0] ?? null);
+                      e.currentTarget.value = '';
+                    }}
+                    className="sr-only"
+                  />
+                </label>
+
+                {profilePhoto && (
+                  <button
+                    type="button"
+                    onClick={() => changeProfilePhoto(null)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#A84426] bg-white border border-[#E8C5B8] hover:bg-[#FCF4F1] rounded-md transition-colors whitespace-nowrap"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    Remove
+                  </button>
+                )}
+              </div>
+
+              {profilePhoto && (
+                <p className="text-[11px] text-[#0E6B6B] font-medium truncate">
+                  Selected: {profilePhoto.name} ({formatSize(profilePhoto.size)})
+                </p>
+              )}
+              {(profilePhotoError || errors.profilePhoto) && (
+                <p role="alert" className="text-xs text-[#A84426] font-medium break-words">
+                  {profilePhotoError || errors.profilePhoto}
+                </p>
+              )}
+            </div>
+          </div>
+
           {/* Row 1: Title, Full Name, Age, Gender */}
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 sm:gap-4 items-start">
             {selectField('nameTitle', 'Title', TITLE_OPTIONS, {
@@ -923,12 +1361,6 @@ export function RegistrationWizard() {
                 hint: isInternational
                   ? 'Include +country code (e.g. +1, +44, +971)'
                   : '10-digit Indian mobile or +country code',
-                onBlur: () => {
-                  if (form.contactNumber.trim()) {
-                    const phoneErr = validatePhoneNumber(form.contactNumber, Boolean(isInternational));
-                    if (phoneErr) setErrors((prev) => ({ ...prev, contactNumber: phoneErr }));
-                  }
-                },
               },
             )}
             {textField(
@@ -941,12 +1373,6 @@ export function RegistrationWizard() {
               },
               {
                 className: form.designationPreset === 'Other' ? '' : 'sm:col-span-2 lg:col-span-1',
-                onBlur: () => {
-                  if (form.email.trim()) {
-                    const emailErr = validateEmail(form.email);
-                    if (emailErr) setErrors((prev) => ({ ...prev, email: emailErr }));
-                  }
-                },
               },
             )}
           </div>
@@ -968,21 +1394,13 @@ export function RegistrationWizard() {
               {
                 maxLength: isInternational ? 12 : 6,
                 inputMode: isInternational ? 'text' : 'numeric',
-                onBlur: () => {
-                  if (!isInternational && form.addressPin.trim() && !/^\d{6}$/.test(form.addressPin.trim())) {
-                    setErrors((prev) => ({
-                      ...prev,
-                      addressPin: 'Indian PIN code must be exactly 6 digits.',
-                    }));
-                  }
-                },
               },
             )}
             {isInternational && textField('country', 'Country')}
           </div>
         </Section>
 
-        <Section title="Affiliation Details">
+        <Section id="reg-sec-affiliation" title="Affiliation Details">
           <div
             className={`grid grid-cols-1 sm:grid-cols-2 ${
               isInternational ? 'lg:grid-cols-4' : 'lg:grid-cols-12'
@@ -1008,7 +1426,7 @@ export function RegistrationWizard() {
           {textField('institutionAddress', 'Institution Address With PIN', {}, { rows: 2 })}
         </Section>
 
-        <Section title="IAPSM Membership">
+        <Section id="reg-sec-membership" title="IAPSM Membership">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
             <fieldset className="space-y-2 md:col-span-5">
               <legend className="text-xs font-semibold text-[#171A21]">Membership Status *</legend>
@@ -1052,7 +1470,7 @@ export function RegistrationWizard() {
           </div>
         </Section>
 
-        <Section title="Medical Registration">
+        <Section id="reg-sec-medical" title="Medical Registration">
           <div
             className={`grid grid-cols-1 sm:grid-cols-2 ${
               isInternational ? 'lg:grid-cols-3' : 'lg:grid-cols-2'
@@ -1064,7 +1482,7 @@ export function RegistrationWizard() {
           </div>
         </Section>
 
-        <Section title="Food Preference">
+        <Section id="reg-sec-food" title="Food Preference">
           <div className="max-w-sm">
             {selectField('foodPreference', 'Food Preference', [
               ['vegetarian', 'Vegetarian'],
@@ -1092,7 +1510,7 @@ export function RegistrationWizard() {
         )}
 
         {requiresProof && (
-          <Section title="Student Status Proof">
+          <Section id="reg-sec-proof" title="Student Status Proof">
             <label className="flex items-center gap-3 px-4 py-3 max-w-lg rounded-md border border-dashed border-[#BFA982] bg-[#FAF8F4] hover:border-[#183D7A] cursor-pointer">
               <Upload className="w-4 h-4 text-[#183D7A] shrink-0" aria-hidden="true" />
               <span className="text-xs font-medium text-[#171A21] truncate">
@@ -1166,15 +1584,26 @@ export function RegistrationWizard() {
         )}
 
         <div className="pt-4 border-t border-[#EFEAE0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <p className="text-xs text-[#525866]">Fields marked with * are mandatory.</p>
+          <div className="space-y-0.5 text-xs">
+            <p className="text-[#525866]">Fields marked with * are mandatory.</p>
+            {errorList.length > 0 && (
+              <p className="text-[#A84426] font-medium">
+                {errorList.length} validation {errorList.length === 1 ? 'error needs' : 'errors need'} attention before preview.
+              </p>
+            )}
+          </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
             <button
               type="submit"
               disabled={!isOpen || Boolean(submitSuccess)}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors whitespace-nowrap"
             >
-              <Check className="w-4 h-4" aria-hidden="true" />
-              {submitSuccess ? 'Registration Submitted' : 'Submit Registration'}
+              {submitSuccess ? (
+                <Check className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <Eye className="w-4 h-4" aria-hidden="true" />
+              )}
+              {submitSuccess ? 'Registration Submitted' : 'Preview & Submit Registration'}
             </button>
             <button
               type="button"
@@ -1199,86 +1628,169 @@ export function RegistrationWizard() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="reg-review-title"
-          className="fixed inset-0 z-50 bg-[#0A1326]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-50 bg-[#0A1326]/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4"
           onClick={() => !isSubmitting && setReviewOpen(false)}
         >
           <div
-            className="bg-white border border-[#E0D8C8] rounded-xl p-5 sm:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl"
+            className="bg-white border border-[#E0D8C8] rounded-xl max-w-3xl w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-[#EFEAE0] pb-3">
-              <h3 id="reg-review-title" className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
-                Registration Summary
-              </h3>
+            {/* Sticky Modal Header */}
+            <div className="px-4 sm:px-6 py-4 border-b border-[#EFEAE0] bg-[#FAF8F4] flex items-start justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <p className="font-mono text-[11px] uppercase tracking-widest text-[#B07C25] font-semibold">
+                  Final Verification
+                </p>
+                <h3
+                  id="reg-review-title"
+                  className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]"
+                >
+                  Preview Your Registration
+                </h3>
+                <p className="text-xs text-[#525866] mt-0.5">
+                  Review every detail carefully. Use any <strong>Edit</strong> button to make changes
+                  before final submission.
+                </p>
+              </div>
               <button
                 type="button"
-                aria-label="Close registration summary"
+                aria-label="Close registration preview"
                 disabled={isSubmitting}
                 onClick={() => setReviewOpen(false)}
-                className="p-1 text-[#525866] hover:text-[#171A21] rounded-md"
+                className="p-1.5 text-[#525866] hover:text-[#171A21] hover:bg-[#EFEAE0] rounded-md shrink-0"
               >
                 <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
-            <p className="text-sm font-semibold text-[#171A21] break-words">
-              {form.nameTitle} {form.fullName} · {category.name}
-            </p>
-            <dl className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-lg p-3.5 sm:p-4 space-y-2 text-xs text-[#3E434E]">
-              {summary.map(([label, value]) => (
-                <div key={label} className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-3">
-                  <dt className="font-medium sm:font-normal text-[#525866]">{label}</dt>
-                  <dd className="sm:text-right text-[#171A21] break-words">{value}</dd>
+            {/* Scrollable Full Preview Body */}
+            <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
+              {/* Identity & Fee Hero Banner */}
+              <div className="rounded-xl bg-[#0D172A] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  {profilePhotoPreview ? (
+                    <img
+                      src={profilePhotoPreview}
+                      alt="Delegate profile photo"
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover object-top border-2 border-[#E8C57B] shrink-0"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 rounded-full bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+                      <Camera className="w-6 h-6 text-white/70" aria-hidden="true" />
+                    </div>
+                  )}
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="font-serif text-lg sm:text-xl font-semibold text-white break-words">
+                      {form.nameTitle} {form.fullName}
+                    </p>
+                    <p className="text-xs text-[#E8C57B] break-words">{category.name}</p>
+                    <p className="text-[11px] text-white/75">{slabLabel}</p>
+                  </div>
                 </div>
-              ))}
-              <div className="pt-2 border-t border-[#E0D8C8] flex justify-between items-baseline gap-3">
-                <dt className="font-semibold text-[#171A21]">Total Due ({slabLabel})</dt>
-                <dd className="font-mono text-base font-bold text-[#183D7A] tabular-nums shrink-0">
-                  {formatAmount(total, category.currency)}
-                </dd>
+
+                <div className="sm:text-right border-t border-white/15 pt-3 sm:border-t-0 sm:pt-0 shrink-0">
+                  <p className="text-[11px] uppercase tracking-wider text-white/70">Total Due</p>
+                  <p className="font-mono text-xl sm:text-2xl font-bold text-[#E8C57B] tabular-nums">
+                    {formatAmount(total, category.currency)}
+                  </p>
+                  {!isInternational && (
+                    <p className="text-[10px] text-white/70">Inclusive of GST</p>
+                  )}
+                </div>
               </div>
-            </dl>
 
-            {submitError && (
-              <p role="alert" className="rounded-md border border-[#E8C5B8] bg-[#FCF4F1] px-3 py-2 text-xs text-[#8B3218] break-words">
-                Submission failed: {submitError}
-              </p>
-            )}
-            {submitSuccess && (
-              <p role="status" className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-3 py-2 text-xs text-[#245B32] break-words">
-                {submitSuccess}
-              </p>
-            )}
+              {/* Sectioned Full Details with Edit Buttons */}
+              <div className="space-y-3">
+                {previewSections.map((sec) => (
+                  <div
+                    key={sec.id}
+                    className="border border-[#E0D8C8] rounded-lg overflow-hidden bg-white"
+                  >
+                    <div className="px-4 py-2.5 bg-[#FAF8F4] border-b border-[#EFEAE0] flex items-center justify-between gap-2">
+                      <h4 className="font-serif text-sm sm:text-base font-semibold text-[#171A21] min-w-0">
+                        {sec.title}
+                      </h4>
+                      {!submitSuccess && (
+                        <button
+                          type="button"
+                          disabled={isSubmitting}
+                          onClick={() => jumpToEdit(sec.sectionId, sec.focusKey)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold text-[#183D7A] bg-white border border-[#D8CFBE] hover:border-[#183D7A] hover:bg-[#F4F0E7] rounded transition-colors shrink-0 disabled:opacity-50"
+                        >
+                          <Pencil className="w-3 h-3" aria-hidden="true" />
+                          Edit
+                        </button>
+                      )}
+                    </div>
+                    <dl className="p-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-xs">
+                      {sec.items.map(([label, value]) => (
+                        <div key={label} className="min-w-0 space-y-0.5">
+                          <dt className="text-[10px] font-semibold uppercase tracking-wider text-[#525866]">
+                            {label}
+                          </dt>
+                          <dd className="text-xs sm:text-[13px] text-[#171A21] font-medium break-words">
+                            {value || '—'}
+                          </dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))}
+              </div>
 
-            <div className="space-y-2.5">
-              {!submitSuccess ? (
-                <button
-                  type="button"
-                  onClick={submitRegistration}
-                  disabled={isSubmitting}
-                  className="w-full py-3 px-4 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors"
-                >
-                  {isSubmitting ? 'Submitting registration…' : 'Confirm & Submit Registration'}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={handleProceedToPayment}
-                  className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 text-sm font-semibold text-white bg-[#0E6B6B] hover:bg-[#0A5454] rounded-md transition-colors"
-                >
-                  <CreditCard className="w-4 h-4" aria-hidden="true" />
-                  Proceed to Payment
-                </button>
+              <div className="bg-[#FDF6E7] border border-[#E6CA8A] rounded-lg px-4 py-3 flex items-start gap-2.5 text-xs text-[#6E4B0C]">
+                <AlertTriangle className="w-4 h-4 text-[#B07C25] shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="leading-relaxed">
+                  <strong>Declaration accepted:</strong> I declare that the information shown above
+                  is true and correct. Click <strong>Confirm &amp; Final Submit</strong> only after
+                  verifying all details.
+                </p>
+              </div>
+
+              {submitError && (
+                <p role="alert" className="rounded-md border border-[#E8C5B8] bg-[#FCF4F1] px-3 py-2 text-xs text-[#8B3218] break-words">
+                  Submission failed: {submitError}
+                </p>
               )}
+              {submitSuccess && (
+                <p role="status" className="rounded-md border border-[#B7D8C0] bg-[#F0F8F1] px-3 py-2 text-xs text-[#245B32] break-words">
+                  {submitSuccess}
+                </p>
+              )}
+            </div>
+
+            {/* Sticky Modal Footer */}
+            <div className="px-4 sm:px-6 py-3.5 border-t border-[#EFEAE0] bg-[#FAF8F4] flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-2.5 shrink-0">
               <button
                 ref={backButtonRef}
                 type="button"
                 onClick={() => setReviewOpen(false)}
                 disabled={isSubmitting}
-                className="w-full py-2.5 px-4 text-sm font-semibold text-[#183D7A] border border-[#183D7A] rounded-md disabled:opacity-60 transition-colors"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 py-2.5 px-5 text-sm font-semibold text-[#183D7A] bg-white border border-[#183D7A] hover:bg-[#F4F0E7] rounded-md disabled:opacity-60 transition-colors"
               >
-                {submitSuccess ? 'Close' : 'Back to registration'}
+                {!submitSuccess && <Pencil className="w-3.5 h-3.5" aria-hidden="true" />}
+                {submitSuccess ? 'Close' : 'Edit Details'}
               </button>
+              {!submitSuccess ? (
+                <button
+                  type="button"
+                  onClick={submitRegistration}
+                  disabled={isSubmitting}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-6 text-sm font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] disabled:opacity-60 disabled:cursor-not-allowed rounded-md transition-colors"
+                >
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                  {isSubmitting ? 'Submitting registration…' : 'Confirm & Final Submit'}
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleProceedToPayment}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 py-2.5 px-6 text-sm font-semibold text-white bg-[#0E6B6B] hover:bg-[#0A5454] rounded-md transition-colors"
+                >
+                  <CreditCard className="w-4 h-4" aria-hidden="true" />
+                  Proceed to Payment
+                </button>
+              )}
             </div>
           </div>
         </div>

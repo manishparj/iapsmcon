@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Calendar, CalendarCheck, Sparkles } from 'lucide-react';
 import { ASSETS, CONFERENCE_META } from '../data/conferenceData';
 import type { NavSection, PortalSubTab } from '../types/navigation';
 import { AmbientDesertCanvas } from './AmbientDesertCanvas';
@@ -97,20 +97,26 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                   Indian Association of Preventive and Social Medicine
                 </p>
 
-                <div className="pt-1 space-y-0.5">
+                <div className="pt-1 space-y-1">
                   <p className="font-mono text-[11px] uppercase tracking-widest text-[#E8C57B]">
-                    Proposed theme
+                    Conference theme
                   </p>
-                  <p className="font-serif text-2xl sm:text-3xl italic text-white">
-                    Tradition Meets Tomorrow
+                  <p className="font-serif text-xl sm:text-2xl md:text-3xl italic text-white leading-snug">
+                    {CONFERENCE_META.theme}
+                  </p>
+                  <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-xl">
+                    {CONFERENCE_META.tagline}
                   </p>
                 </div>
 
                 <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-white/20 max-w-xl">
                   <div>
                     <dt className="text-[11px] uppercase tracking-wider text-white/70">Dates</dt>
-                    <dd className="text-sm sm:text-base font-semibold text-white tabular-nums mt-0.5">
-                      11–13 February 2028
+                    <dd className="text-sm sm:text-base font-semibold text-white tabular-nums mt-0.5 space-y-0.5">
+                      <span className="block">Main Conference: 11–13 February 2028</span>
+                      <span className="block text-xs font-normal text-white/80">
+                        Pre-Conference Workshops: 10 February 2028
+                      </span>
                     </dd>
                   </div>
                   <div>
@@ -129,10 +135,10 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                   &amp; Dept. of Community Medicine, Dr. SNMC, Jodhpur
                 </p>
 
-                <div className="flex flex-wrap items-center gap-3 pt-2">
+                <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 pt-2">
                   <MagneticButton
                     onClick={() => onNavigate('portal', 'registration')}
-                    className="premium-sheen group inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-[#171A21] bg-[#E8C57B] hover:bg-[#DFB660] rounded-md transition-colors whitespace-nowrap shrink-0"
+                    className="premium-sheen group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-[#171A21] bg-[#E8C57B] hover:bg-[#DFB660] rounded-md transition-colors whitespace-nowrap shrink-0"
                   >
                     Registration
                     <ArrowRight
@@ -143,7 +149,7 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
 
                   <MagneticButton
                     onClick={() => onNavigate('jodhpur')}
-                    className="group inline-flex items-center gap-2 px-5 py-3 text-sm font-medium text-white bg-white/12 hover:bg-white/22 border border-white/35 backdrop-blur-sm rounded-md transition-colors whitespace-nowrap shrink-0"
+                    className="group w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium text-white bg-white/12 hover:bg-white/22 border border-white/35 backdrop-blur-sm rounded-md transition-colors whitespace-nowrap shrink-0"
                   >
                     Explore Jodhpur
                     <ArrowUpRight className="w-4 h-4 text-[#E8C57B]" aria-hidden="true" />
@@ -162,20 +168,20 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
                       Jodhpur awaits you
                     </h2>
                     <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
-                      Pre-conference workshops begin{' '}
+                      Main conference begins{' '}
                       <time
                         dateTime={CONFERENCE_META.targetIsoDate}
                         className="text-white font-medium"
                       >
                         11th February 2028, 9:00 AM IST
                       </time>
-                      .
+                      . Pre-conference workshops: 10th February 2028.
                     </p>
                   </div>
 
                   {countdown.diff === 0 ? (
                     <p className="font-serif text-xl text-[#E8C57B]">
-                      The pre-conference workshops have begun.
+                      The 55th IAPSMCON 2028 has begun.
                     </p>
                   ) : (
                     <div className="grid grid-cols-4 gap-1.5 sm:gap-3">
@@ -204,6 +210,65 @@ export function OverviewView({ onNavigate }: OverviewViewProps) {
             </div>
           </div>
         </SpatialParallaxBanner>
+
+        {/* Conference Info Strip — Flush Below Banner & Above Quick Actions */}
+        <div
+          aria-label="Conference highlights"
+          className="bg-gradient-to-r from-[#0C1428] via-[#101C36] to-[#0C1428] border-t border-white/10 text-white"
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.9fr)_auto_auto_auto] items-center gap-4 sm:gap-5 lg:gap-0">
+              {/* 1. Conference Theme */}
+              <div className="flex items-start sm:items-center gap-3 min-w-0 sm:col-span-2 lg:col-span-1 lg:pr-6">
+                <Sparkles className="w-5 h-5 text-[#4AC4D9] shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3.5 min-w-0">
+                  <span className="text-xs font-bold leading-tight text-[#F0BE62] shrink-0">
+                    Conference
+                    <br className="hidden sm:inline" />{' '}Theme
+                  </span>
+                  <div className="text-xs sm:text-sm text-white/95 leading-snug break-words min-w-0">
+                    <p className="font-semibold text-white">{CONFERENCE_META.theme}</p>
+                    <p className="text-xs text-white/80 mt-0.5">{CONFERENCE_META.tagline}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Pre-Conference Workshops */}
+              <div className="min-w-0 lg:px-6 lg:border-l lg:border-[#4AC4D9]/35 pt-3 border-t border-white/10 sm:pt-0 sm:border-t-0">
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#F0BE62]">
+                  <Calendar className="w-3.5 h-3.5 text-[#4AC4D9] shrink-0" aria-hidden="true" />
+                  Pre-Conference Workshops
+                </p>
+                <p className="text-sm text-white/95 tabular-nums mt-0.5">
+                  10<sup>th</sup> February 2028
+                </p>
+              </div>
+
+              {/* 3. Main Conference */}
+              <div className="min-w-0 lg:px-6 lg:border-l lg:border-[#4AC4D9]/35 pt-3 border-t border-white/10 sm:pt-0 sm:border-t-0">
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold text-white">
+                  <CalendarCheck className="w-3.5 h-3.5 text-[#4AC4D9] shrink-0" aria-hidden="true" />
+                  Main Conference
+                </p>
+                <p className="text-sm text-white/95 tabular-nums mt-0.5">
+                  11<sup>th</sup> – 13<sup>th</sup> February 2028
+                </p>
+              </div>
+
+              {/* 4. Download Brochure CTA */}
+              <div className="sm:col-span-2 lg:col-span-1 lg:pl-6 flex sm:justify-start lg:justify-end">
+                <button
+                  type="button"
+                  onClick={() => onNavigate('portal', 'downloads')}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#0B7364] to-[#1D5499] hover:from-[#0E8574] hover:to-[#2463B3] ring-2 ring-white/90 shadow-lg transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Calendar className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  Download Brochure
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* 2. Quick Actions */}

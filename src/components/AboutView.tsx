@@ -1,31 +1,18 @@
-import { useState } from 'react';
-import {
-  ArrowRight,
-  Building2,
-  Calendar,
-  CheckCircle2,
-  Compass,
-  ExternalLink,
-  Palette,
-  ShieldCheck,
-  Users,
-} from 'lucide-react';
+import { Calendar, Compass, ExternalLink, Palette } from 'lucide-react';
 import {
   ASSETS,
-  CONFERENCE_DAYS,
   CONFERENCE_META,
   IMPORTANT_DATES,
   INVITATION_LETTER,
   OFFICIAL_LINKS,
   OFFICIAL_PENDING_NOTICES,
-  ORGANISING_COMMITTEES,
   THEME_OFFICIAL_COPY,
 } from '../data/conferenceData';
 import type { AboutFocus, NavSection, PortalSubTab } from '../types/navigation';
 import { AmbientDesertCanvas } from './AmbientDesertCanvas';
+import { ComingSoonPanel } from './ComingSoonPanel';
 import { ResilientImage } from './ResilientImage';
 import {
-  CinematicTabStage,
   KineticHeadline,
   ScrollReveal3D,
   SpatialParallaxBanner,
@@ -130,45 +117,7 @@ const ABOUT_JUMP_LINKS = [
   { id: 'theme', label: 'Our Cultural Theme' },
 ];
 
-const LEADERSHIP_MESSAGES = [
-  {
-    id: 'chairperson',
-    label: 'Organising Chairperson',
-    role: 'Organising Chairperson (Proposed)',
-    salutation: 'Warm Greetings from the Blue City of Jodhpur',
-    institution: 'ICMR–National Institute of Health Research (NIHR), Jodhpur',
-    body: 'It is our privilege to host the 55th IAPSMCON 2028 in historic Jodhpur. Under the guiding theme “Tradition Meets Tomorrow”, our vision is to create an academically rigorous, digitally seamless, and deeply welcoming national gathering where public health leaders and postgraduate scholars exchange evidence-based solutions for India’s evolving health landscape.',
-  },
-  {
-    id: 'president',
-    label: 'National President, IAPSM',
-    role: 'National President, IAPSM (Draft Placeholder)',
-    salutation: 'Advancing Preventive & Social Medicine Nationwide',
-    institution: 'Indian Association of Preventive and Social Medicine (IAPSM)',
-    body: 'IAPSMCON stands as the premier academic forum uniting community medicine departments, research institutes, and public health practitioners. Convening the 2028 national edition in Rajasthan’s desert heartland highlights climate resilience, non-communicable disease prevention, One Health, and digital public health innovation.',
-  },
-  {
-    id: 'secretary',
-    label: 'Organising Secretary',
-    role: 'Organising Secretary (Proposed)',
-    salutation: 'Science, Hospitality & Seamless Delegate Experience',
-    institution: 'IAPSMCON 2028 Secretariat · Jodhpur',
-    body: 'From hands-on pre-conference workshops and double-blind peer-reviewed abstract sessions to QR-enabled delegate passes and curated Marwar heritage evenings guided by MARU, every element of IAPSMCON 2028 is planned with transparency, warmth, and academic precision.',
-  },
-];
-
 export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
-  const [activeLeaderId, setActiveLeaderId] = useState<string>(LEADERSHIP_MESSAGES[0].id);
-  const [committeeFilter, setCommitteeFilter] = useState<string>('All');
-
-  const activeLeader =
-    LEADERSHIP_MESSAGES.find((l) => l.id === activeLeaderId) ?? LEADERSHIP_MESSAGES[0];
-
-  const visibleCommittees =
-    committeeFilter === 'All'
-      ? ORGANISING_COMMITTEES
-      : ORGANISING_COMMITTEES.filter((c) => c.name === committeeFilter);
-
   const heroMeta = ABOUT_HERO_META[focus];
 
   const aboutBannerSrc =
@@ -322,7 +271,7 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
         {/* 2. ABOUT THE CONFERENCE (#about) */}
         {focus === 'about' && (
         <ScrollReveal3D>
-          <section id="about" className="scroll-mt-32 space-y-8">
+          <section id="about" className="scroll-mt-32">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-7 space-y-5">
                 <div>
@@ -335,9 +284,9 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
                 </div>
 
                 <div className="bg-white border border-[#E0D8C8] rounded-xl p-6 sm:p-8 space-y-4">
-                  {INVITATION_LETTER.paragraphs.map((para, idx) => (
+                  {INVITATION_LETTER.paragraphsBeforeTheme.map((para, idx) => (
                     <p
-                      key={idx}
+                      key={`before-${idx}`}
                       className={`text-[15px] text-[#2F3440] leading-[1.8] ${
                         idx === 0
                           ? 'first-letter:text-5xl first-letter:font-serif first-letter:font-semibold first-letter:text-[#183D7A] first-letter:float-left first-letter:mr-3 first-letter:mt-1 first-letter:leading-none'
@@ -347,138 +296,35 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
                       {para}
                     </p>
                   ))}
-                  <div className="pt-4 border-t border-[#EFEAE0] space-y-1 text-sm text-[#171A21]">
+
+                  <div className="my-2 rounded-lg border-l-4 border-[#183D7A] bg-[#FAF8F4] px-5 py-4 space-y-1">
+                    <p className="font-mono text-[11px] uppercase tracking-widest text-[#B07C25] font-semibold">
+                      {INVITATION_LETTER.themeLabel}
+                    </p>
+                    <p className="font-serif text-xl sm:text-2xl font-semibold text-[#183D7A] leading-snug">
+                      {INVITATION_LETTER.themeTitle}
+                    </p>
+                    <p className="text-xs sm:text-sm font-medium text-[#3E434E] leading-relaxed">
+                      {INVITATION_LETTER.themeSubtitle}
+                    </p>
+                  </div>
+
+                  {INVITATION_LETTER.paragraphsAfterTheme.map((para, idx) => (
+                    <p
+                      key={`after-${idx}`}
+                      className="text-[15px] text-[#2F3440] leading-[1.8]"
+                    >
+                      {para}
+                    </p>
+                  ))}
+
+                  <div className="pt-4 border-t border-[#EFEAE0] space-y-0.5 text-sm text-[#171A21]">
                     <p>{INVITATION_LETTER.signOff}</p>
-                    <p className="font-semibold text-[#183D7A]">{INVITATION_LETTER.committee}</p>
+                    <p className="font-semibold text-[#171A21]">{INVITATION_LETTER.committee}</p>
+                    <p className="font-semibold text-[#183D7A]">{INVITATION_LETTER.eventName}</p>
                     <p className="text-xs text-[#525866]">{INVITATION_LETTER.hosts}</p>
                   </div>
                 </div>
-
-                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  {CONFERENCE_META.aboutEventHighlights.map((item) => (
-                    <li
-                      key={item}
-                      className="bg-white border border-[#E0D8C8] rounded-lg p-3.5 flex items-start gap-2.5 text-xs text-[#2F3440] leading-relaxed"
-                    >
-                      <CheckCircle2
-                        className="w-4 h-4 text-[#0E6B6B] shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="flex flex-wrap items-center gap-3 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('programme')}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] rounded-md transition-colors whitespace-nowrap shrink-0"
-                  >
-                    Explore Scientific Programme
-                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                  </button>
-                  <a
-                    href={OFFICIAL_LINKS.iapsm}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#0E6B6B] hover:underline"
-                  >
-                    About IAPSM National (iapsm.org)
-                    <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                  </a>
-                </div>
-              </div>
-
-              <div className="lg:col-span-5 bg-white border border-[#E0D8C8] rounded-xl p-6 space-y-4">
-                <div className="border-b border-[#EFEAE0] pb-3">
-                  <p className="text-xs font-mono uppercase tracking-wider text-[#0E6B6B]">
-                    Four-Day Academic Architecture
-                  </p>
-                  <h3 className="font-serif text-2xl font-semibold text-[#171A21] mt-0.5">
-                    10 – 13 February 2028
-                  </h3>
-                </div>
-
-                <div className="space-y-3">
-                  <div className="p-3.5 rounded-lg bg-[#F4F0E7] border border-[#E0D8C8] space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-mono font-bold text-[#B07C25] tabular-nums">
-                        10 FEB · Thu
-                      </span>
-                      <span className="font-semibold text-[#183D7A]">Pre-Conference</span>
-                    </div>
-                    <p className="text-xs text-[#3E434E]">
-                      Hands-on Skill Workshops: Implementation Science, AI & Spatial Epidemiology,
-                      Mixed-Methods Research & PG Biostatistics.
-                    </p>
-                  </div>
-
-                  {CONFERENCE_DAYS.map((day) => (
-                    <div
-                      key={day.dayNumber}
-                      className="p-3.5 rounded-lg bg-[#FAF8F4] border border-[#E0D8C8] space-y-1"
-                    >
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-mono font-bold text-[#183D7A] tabular-nums">
-                          {day.dateShort} · {day.weekday}
-                        </span>
-                        <span className="font-semibold text-[#0E6B6B]">{day.label}</span>
-                      </div>
-                      <p className="text-xs text-[#3E434E]">{day.focus}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Leadership Welcome Messages & Important Dates Roadmap */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-6">
-              <div className="lg:col-span-7 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h3 className="font-serif text-2xl font-semibold text-[#171A21]">
-                    Welcome Messages · Leadership Desk
-                  </h3>
-                  <div
-                    role="tablist"
-                    aria-label="Conference leadership messages"
-                    className="inline-flex flex-wrap gap-1 p-1 bg-[#EFEAE0] rounded-lg"
-                  >
-                    {LEADERSHIP_MESSAGES.map((leader) => (
-                      <button
-                        key={leader.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={leader.id === activeLeader.id}
-                        onClick={() => setActiveLeaderId(leader.id)}
-                        className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                          leader.id === activeLeader.id
-                            ? 'bg-white text-[#183D7A] font-semibold shadow-sm'
-                            : 'text-[#525866] hover:text-[#171A21]'
-                        }`}
-                      >
-                        {leader.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <CinematicTabStage sceneKey={activeLeader.id}>
-                  <div className="bg-white border border-[#E0D8C8] rounded-xl p-6 sm:p-7 space-y-4">
-                    <div className="border-b border-[#EFEAE0] pb-3">
-                      <p className="text-xs font-medium text-[#0E6B6B]">{activeLeader.role}</p>
-                      <h4 className="font-serif text-2xl font-semibold text-[#171A21] mt-1">
-                        {activeLeader.salutation}
-                      </h4>
-                    </div>
-                    <p className="text-sm sm:text-[15px] leading-[1.8] text-[#2F3440]">
-                      {activeLeader.body}
-                    </p>
-                    <p className="text-xs text-[#525866] pt-2 border-t border-[#EFEAE0]">
-                      {activeLeader.institution}
-                    </p>
-                  </div>
-                </CinematicTabStage>
               </div>
 
               <div className="lg:col-span-5 bg-white border border-[#E0D8C8] rounded-xl p-6">
@@ -494,19 +340,22 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
 
                 <ol className="divide-y divide-[#EFEAE0] mt-2">
                   {IMPORTANT_DATES.map((item) => (
-                    <li key={item.phase} className="py-3 flex items-start justify-between gap-3">
-                      <div className="flex items-start gap-2.5">
-                        <span className="font-mono text-xs text-[#B07C25] pt-0.5 tabular-nums">
+                    <li
+                      key={item.phase}
+                      className="py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-1.5 sm:gap-3"
+                    >
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <span className="font-mono text-xs text-[#B07C25] pt-0.5 tabular-nums shrink-0">
                           {item.phase}
                         </span>
-                        <div>
+                        <div className="min-w-0">
                           <p className="text-xs sm:text-sm font-medium text-[#171A21]">
                             {item.milestone}
                           </p>
                           <p className="text-[11px] text-[#525866]">{item.statusNote}</p>
                         </div>
                       </div>
-                      <span className="font-mono text-xs text-[#183D7A] font-medium text-right whitespace-nowrap tabular-nums">
+                      <span className="font-mono text-xs text-[#183D7A] font-medium pl-7 sm:pl-0 sm:text-right sm:whitespace-nowrap tabular-nums shrink-0">
                         {item.proposedWindow}
                       </span>
                     </li>
@@ -520,74 +369,14 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
 
         {/* 3. COMMITTEES & ORGANIZING TEAM (#committees) */}
         {focus === 'committees' && (
-        <ScrollReveal3D>
-          <section id="committees" className="scroll-mt-32 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E0D8C8] pb-5">
-              <div>
-                <p className="font-mono text-xs uppercase tracking-widest text-[#B07C25] font-semibold">
-                  03. Governance & Academic Stewardship
-                </p>
-                <h2 className="font-serif text-3xl font-semibold text-[#171A21] mt-1">
-                  Committees & Organizing Team
-                </h2>
-                <p className="text-sm text-[#525866] mt-1.5 max-w-2xl">
-                  {OFFICIAL_PENDING_NOTICES.committees}
-                </p>
-              </div>
-              <div className="inline-flex items-center gap-2 text-xs text-[#525866] shrink-0">
-                <Users className="w-4 h-4 text-[#183D7A]" aria-hidden="true" />
-                <span>6 Functional Pillars</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              {['All', ...ORGANISING_COMMITTEES.map((c) => c.name)].map((name) => (
-                <button
-                  key={name}
-                  type="button"
-                  onClick={() => setCommitteeFilter(name)}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
-                    committeeFilter === name
-                      ? 'bg-[#183D7A] text-white border-[#183D7A]'
-                      : 'bg-white text-[#3E434E] border-[#D8CFBE] hover:border-[#183D7A]'
-                  }`}
-                >
-                  {name === 'All' ? 'All Committees (6)' : name}
-                </button>
-              ))}
-            </div>
-
-            <CinematicTabStage sceneKey={committeeFilter}>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {visibleCommittees.map((group) => (
-                  <SpatialTiltCard key={group.name} intensity={4}>
-                    <div className="bg-white border border-[#E0D8C8] rounded-lg p-6 h-full flex flex-col justify-between space-y-4">
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <h3 className="font-serif text-xl font-semibold text-[#171A21]">
-                            {group.name}
-                          </h3>
-                          <ShieldCheck
-                            className="w-4 h-4 text-[#0E6B6B] shrink-0"
-                            aria-hidden="true"
-                          />
-                        </div>
-                        <p className="text-xs text-[#525866] leading-relaxed">{group.scope}</p>
-                      </div>
-                      <ul className="pt-3 border-t border-[#EFEAE0] space-y-1.5 text-xs text-[#2F3440]">
-                        {group.designationSlots.map((slot) => (
-                          <li key={slot} className="leading-snug">
-                            · {slot}
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </SpatialTiltCard>
-                ))}
-              </div>
-            </CinematicTabStage>
-          </section>
-        </ScrollReveal3D>
+          <ScrollReveal3D>
+            <ComingSoonPanel
+              id="committees"
+              eyebrow="About Us · Committees & Organizing Team"
+              title="Coming Soon..."
+              description="The finalized list of organizing and scientific committee members for the 55th IAPSMCON 2028 will be published here shortly."
+            />
+          </ScrollReveal3D>
         )}
 
         {/* 4. OUR MASCOT (#mascot) — Matched to https://iapsmcon-2028.radiantpath128.chatgpt.site/#mascot */}
@@ -633,7 +422,7 @@ export function AboutView({ onNavigate, focus = 'host' }: AboutViewProps) {
                   decoding="async"
                   className="block w-full max-w-[340px] h-[250px] sm:h-[380px] lg:h-[420px] object-contain drop-shadow-[0_12px_18px_rgba(25,49,76,0.18)]"
                 />
-                <figcaption className="absolute bottom-3.5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-3.5 grid gap-0.5 text-center px-3.5 py-1.5 rounded-xl bg-[#FFFBF1] text-[#183D7A] border border-[#D8C0A2] whitespace-nowrap">
+                <figcaption className="absolute bottom-3.5 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-3.5 grid gap-0.5 text-center px-3.5 py-1.5 rounded-xl bg-[#FFFBF1] text-[#183D7A] border border-[#D8C0A2] max-w-[calc(100%-1.5rem)] sm:whitespace-nowrap">
                   <strong className="font-hindi text-base sm:text-lg leading-tight font-bold">
                     पधारो म्हारे देश
                   </strong>

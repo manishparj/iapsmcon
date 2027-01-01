@@ -44,6 +44,13 @@ export const ASSETS = {
   incredibleKaylana: '/assets/jodhpur/kaylana_lake.jpg',
   incredibleChokhelao: '/assets/jodhpur/chokhelao_bagh.jpg',
   incredibleBlueCity: '/assets/jodhpur/blue_city_hub.jpg',
+  akshardhamJodhpur: '/assets/jodhpur/akshardham_jodhpur.jpg',
+  akshardhamShikhars: '/assets/jodhpur/akshardham_shikhars.jpg',
+  akshardhamNight: '/assets/jodhpur/akshardham_night.jpg',
+  blueCityAerial: '/assets/jodhpur/blue_city_aerial.jpg',
+  raoJodhaPark: '/assets/jodhpur/rao_jodha_park.jpg',
+  machiyaPark: '/assets/jodhpur/machiya_park.jpg',
+  arnaJharna: '/assets/jodhpur/arna_jharna.jpg',
 } as const;
 
 export const OFFICIAL_LINKS = {
@@ -192,6 +199,10 @@ export const HOMEPAGE_PHOTO_CREDITS = [
   'Pyaaz kachori · PabIoChocobar · CC BY-SA 4.0 · Resized and framed',
   'Kaylana Lake · TrendSPLEND · CC BY-SA 4.0 · Resized and framed',
   'Osian temples · LBM1948 · CC BY-SA 4.0 · Resized and framed',
+  'BAPS Shri Swaminarayan Mandir (Akshardham), Jodhpur · © BAPS Swaminarayan Sect',
+  'Rao Jodha Desert Rock Park · T. R. Shankar Raman · CC BY-SA 4.0 · Wikimedia Commons',
+  'Arna Jharna, Jodhpur · Avinashpatni000 · CC BY-SA 4.0 · Wikimedia Commons',
+  'Machia Biological Park, Jodhpur · Wikimedia Commons',
 ] as const;
 
 export interface ConferenceDayCard {

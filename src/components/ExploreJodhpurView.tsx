@@ -16,7 +16,6 @@ import {
 import {
   ASSETS,
   DELEGATE_FAQS,
-  FAMOUS_JODHPUR_HIGHLIGHTS,
   OFFICIAL_LINKS,
   OFFICIAL_PENDING_NOTICES,
 } from '../data/conferenceData';
@@ -92,7 +91,6 @@ export function ExploreJodhpurView({
   );
   const [siteFilter, setSiteFilter] = useState<'All' | HeritageSite['category']>('All');
   const [searchQuery, setSearchQuery] = useState('');
-  const [expandedSiteId, setExpandedSiteId] = useState<string>('mehrangarh');
   const [dishFilter, setDishFilter] = useState<'All' | CulinaryDish['category']>('All');
   const [selectedItineraryId, setSelectedItineraryId] = useState<'A' | 'B' | 'C' | 'D' | 'E'>('A');
   const [openFaqId, setOpenFaqId] = useState<string>(DELEGATE_FAQS[0].id);
@@ -277,7 +275,7 @@ export function ExploreJodhpurView({
           className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1 p-1 bg-[#EFEAE0] rounded-lg w-full sm:w-fit"
         >
           {[
-            { id: 'heritage' as const, label: 'Heritage & Map (10)' },
+            { id: 'heritage' as const, label: 'Heritage & Map (12)' },
             { id: 'experiences' as const, label: 'Experience Rajasthan' },
             { id: 'shopping' as const, label: 'Shopping & Crafts' },
             { id: 'cuisine' as const, label: 'Taste of Jodhpur' },
@@ -317,84 +315,17 @@ export function ExploreJodhpurView({
       )}
 
       <CinematicTabStage sceneKey={`${focus}-${activeTab}`}>
-      {/* TAB 1: Discover Jodhpur, Interactive Map & All 10 Heritage Landmarks */}
+      {/* TAB 1: Merged World-Famous Icons & Royal Heritage (12 Unique Landmarks), 3D Deck & Map */}
       {focus === 'jodhpur' && activeTab === 'heritage' && (
         <section id="jodhpur" className="scroll-mt-32 max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-          {/* Famous Jodhpur Signatures Strip */}
-          <ScrollReveal3D>
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-widest text-[#B07C25] font-semibold">
-                    World-Famous Icons of Marwar
-                  </p>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#171A21] mt-0.5">
-                    Why Jodhpur Captivates Every Visitor
-                  </h2>
-                </div>
-                <span className="text-xs text-[#525866]">
-                  Blue City · Mehrangarh · Umaid Bhawan · Bazaars · Cuisine
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {FAMOUS_JODHPUR_HIGHLIGHTS.map((item) => (
-                  <SpatialTiltCard key={item.id} intensity={4}>
-                    <div className="bg-white border border-[#E0D8C8] rounded-lg overflow-hidden h-full flex flex-col">
-                      <div className="aspect-[16/9] w-full overflow-hidden bg-[#EFEAE0]">
-                        <ResilientImage
-                          src={item.image}
-                          alt={item.title}
-                          fallbackTitle={item.title}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-                        />
-                      </div>
-                      <div className="p-4 space-y-1.5 flex-1 flex flex-col justify-between">
-                        <div>
-                          <div className="flex items-center justify-between gap-2 text-[11px]">
-                            <span className="font-medium text-[#0E6B6B]">{item.badge}</span>
-                            <span className="font-mono text-[#B07C25] tabular-nums">
-                              {item.stat}
-                            </span>
-                          </div>
-                          <h3 className="font-serif text-lg font-semibold text-[#171A21] mt-1">
-                            {item.title}
-                          </h3>
-                          <p className="text-xs text-[#3E434E] leading-relaxed mt-1">
-                            {item.description}
-                          </p>
-                        </div>
-                        <p className="font-hindi text-xs text-[#183D7A] pt-2 border-t border-[#EFEAE0]">
-                          {item.hindiTitle}
-                        </p>
-                      </div>
-                    </div>
-                  </SpatialTiltCard>
-                ))}
-              </div>
-            </div>
-          </ScrollReveal3D>
-
-          {/* Interactive 3D Coverflow Visual Orbit */}
-          <ScrollReveal3D>
-            <SpatialDeckGallery />
-          </ScrollReveal3D>
-
-          {/* Interactive Map for Spatial Exploration */}
-          <ScrollReveal3D>
-            <JodhpurInteractiveMap />
-          </ScrollReveal3D>
-
-          <SelfDrawingHeritageDivider />
-
-          {/* Search & Category Controls */}
+          {/* Unified Search & Category Controls */}
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E0D8C8] pb-5">
             <div>
-              <p className="text-xs tracking-widest uppercase text-[#B07C25] font-medium">
-                The Royal Heritage of Marwar
+              <p className="font-mono text-xs tracking-widest uppercase text-[#B07C25] font-semibold">
+                World-Famous Icons &amp; Royal Heritage of Marwar
               </p>
-              <h2 className="font-serif text-3xl font-semibold text-[#171A21] mt-1">
-                Ten Essential Landmarks of Jodhpur
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#171A21] mt-1">
+                Twelve Must-Visit Landmarks of Jodhpur
               </h2>
             </div>
 
@@ -408,14 +339,14 @@ export function ExploreJodhpurView({
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search forts, stepwells, lakes..."
+                  placeholder="Search forts, temples, lakes..."
                   aria-label="Search Jodhpur heritage sites"
                   className="w-full sm:w-56 pl-9 pr-3 py-2 text-xs bg-white border border-[#D8CFBE] rounded-md text-[#171A21] focus:border-[#183D7A] focus:outline-none"
                 />
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {(['All', 'Fort & Palace', 'Heritage Walk', 'Nature & Museum'] as const).map(
+                {(['All', 'Fort & Palace', 'Sacred & Spiritual', 'Heritage Walk', 'Nature & Museum'] as const).map(
                   (cat) => (
                     <button
                       key={cat}
@@ -435,65 +366,118 @@ export function ExploreJodhpurView({
             </div>
           </div>
 
-          {/* 3D Tilt Heritage Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Merged Unique Landmarks Grid (Every Card Illustrated, No Repeats, No Highlights/MARU Tip) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
             {filteredSites.map((site) => {
-              const isExpanded = expandedSiteId === site.id;
+              if (site.galleryImages && site.galleryImages.length >= 3) {
+                return (
+                  <ScrollReveal3D key={site.id} className="md:col-span-2">
+                    <article
+                      id={site.id}
+                      className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm"
+                    >
+                      <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
+                        <div className="lg:col-span-7 grid grid-cols-2 gap-1.5 p-1.5 sm:p-2 bg-[#F4F0E7]">
+                          <div className="col-span-2 aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden rounded-lg bg-[#E5DEC9] relative group">
+                            <ResilientImage
+                              src={site.galleryImages[0].src}
+                              alt={site.galleryImages[0].alt}
+                              fallbackTitle={site.name}
+                              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                            />
+                            <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded bg-[#0B1426]/80 backdrop-blur-sm text-[11px] font-medium text-white">
+                              {site.galleryImages[0].label}
+                            </span>
+                          </div>
+                          {site.galleryImages.slice(1, 3).map((img) => (
+                            <div
+                              key={img.src}
+                              className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#E5DEC9] relative group"
+                            >
+                              <ResilientImage
+                                src={img.src}
+                                alt={img.alt}
+                                fallbackTitle={img.label}
+                                className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                              />
+                              <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-[#0B1426]/75 backdrop-blur-sm text-[10px] sm:text-[11px] font-medium text-white">
+                                {img.label}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div className="lg:col-span-5 p-5 sm:p-6 lg:p-7 flex flex-col justify-between gap-4">
+                          <div className="space-y-3">
+                            <div className="text-xs text-[#525866] flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-[#B07C25] tabular-nums">{site.order}</span>
+                              <span aria-hidden="true">·</span>
+                              <span className="font-medium text-[#0E6B6B]">{site.category}</span>
+                              <span aria-hidden="true">·</span>
+                              <span>{site.era}</span>
+                            </div>
+                            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-[#171A21] leading-tight">
+                                {site.name}
+                              </h3>
+                              <span className="font-hindi text-sm text-[#B07C25] shrink-0">
+                                {site.hindiName}
+                              </span>
+                            </div>
+                            <p className="text-sm text-[#3E434E] leading-relaxed">{site.history}</p>
+                            <p className="text-xs text-[#171A21]">
+                              <span className="font-semibold">Suggested Experience: </span>
+                              {site.suggestedExperience}
+                            </p>
+                            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-[#525866]">
+                              <span className="inline-flex items-center gap-1.5">
+                                <MapPin className="w-3.5 h-3.5 text-[#183D7A] shrink-0" aria-hidden="true" />
+                                {site.distanceFromVenue}
+                              </span>
+                              <span className="inline-flex items-center gap-1.5">
+                                <Clock className="w-3.5 h-3.5 text-[#B07C25] shrink-0" aria-hidden="true" />
+                                {site.idealTime}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="pt-3.5 border-t border-[#EFEAE0] flex flex-wrap items-center justify-between gap-3">
+                            <span className="text-[11px] text-[#525866]">
+                              Photos: © BAPS Swaminarayan Sect
+                            </span>
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${site.mapsQuery}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] transition-colors"
+                            >
+                              Directions
+                              <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                            </a>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  </ScrollReveal3D>
+                );
+              }
+
               return (
                 <ScrollReveal3D key={site.id}>
                   <SpatialTiltCard intensity={5}>
                     <article className="bg-white border border-[#E0D8C8] rounded-lg overflow-hidden h-full flex flex-col justify-between">
                       <div>
-                        {site.image ? (
-                          <div className="aspect-[4/3] w-full overflow-hidden bg-[#EFEAE0]">
-                            <ResilientImage
-                              src={site.image}
-                              alt={`${site.name}, Jodhpur, Rajasthan`}
-                              fallbackTitle={site.name}
-                              fallbackSubtitle={site.era}
-                              className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                            />
-                          </div>
-                        ) : (
-                          <div className="aspect-[16/7] w-full bg-[#F4EFE5] border-b border-[#E0D8C8] px-6 py-5 flex items-end justify-between relative overflow-hidden">
-                            <svg
-                              viewBox="0 0 180 120"
-                              fill="none"
-                              aria-hidden="true"
-                              className="w-36 h-24 absolute right-4 top-2 opacity-20"
-                              style={{ color: site.accentTone }}
-                            >
-                              <path
-                                d="M25 110V52C25 28 52 14 90 8C128 14 155 28 155 52V110"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                              />
-                              <path
-                                d="M48 110V60C48 42 66 30 90 25C114 30 132 42 132 60V110"
-                                stroke="currentColor"
-                                strokeWidth="1.5"
-                              />
-                              <line
-                                x1="10"
-                                y1="110"
-                                x2="170"
-                                y2="110"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                              />
-                            </svg>
-                            <div className="relative z-10">
-                              <span className="font-mono text-xs text-[#B07C25] tabular-nums">
-                                {site.order}. {site.category}
-                              </span>
-                              <p className="font-hindi text-lg font-medium text-[#183D7A] mt-1">
-                                {site.hindiName}
-                              </p>
-                            </div>
-                          </div>
-                        )}
+                        <div className="aspect-[4/3] w-full overflow-hidden bg-[#EFEAE0]">
+                          <ResilientImage
+                            src={site.image ?? ASSETS.heroMehrangarh}
+                            alt={`${site.name}, Jodhpur, Rajasthan`}
+                            fallbackTitle={site.name}
+                            fallbackSubtitle={site.era}
+                            className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
+                          />
+                        </div>
 
-                        <div className="p-6 space-y-3">
+                        <div className="p-5 sm:p-6 space-y-3">
                           <div className="text-xs text-[#525866] flex flex-wrap items-center gap-2">
                             <span className="font-mono text-[#B07C25] tabular-nums">
                               {site.order}
@@ -504,15 +488,13 @@ export function ExploreJodhpurView({
                             <span>{site.era}</span>
                           </div>
 
-                          <div className="flex items-baseline justify-between gap-3">
-                            <h3 className="font-serif text-2xl font-semibold text-[#171A21]">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
                               {site.name}
                             </h3>
-                            {site.image && (
-                              <span className="font-hindi text-sm text-[#B07C25] shrink-0">
-                                {site.hindiName}
-                              </span>
-                            )}
+                            <span className="font-hindi text-sm text-[#B07C25] shrink-0">
+                              {site.hindiName}
+                            </span>
                           </div>
 
                           <p className="text-sm text-[#3E434E] leading-relaxed">{site.history}</p>
@@ -524,47 +506,26 @@ export function ExploreJodhpurView({
 
                           <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#525866]">
                             <span className="inline-flex items-center gap-1.5">
-                              <MapPin className="w-3.5 h-3.5 text-[#183D7A]" aria-hidden="true" />
+                              <MapPin className="w-3.5 h-3.5 text-[#183D7A] shrink-0" aria-hidden="true" />
                               {site.distanceFromVenue}
                             </span>
                             <span className="inline-flex items-center gap-1.5">
-                              <Clock className="w-3.5 h-3.5 text-[#B07C25]" aria-hidden="true" />
+                              <Clock className="w-3.5 h-3.5 text-[#B07C25] shrink-0" aria-hidden="true" />
                               {site.idealTime}
                             </span>
                           </div>
-
-                          {isExpanded && (
-                            <div className="pt-4 mt-3 border-t border-[#EFEAE0] space-y-3">
-                              <ul className="space-y-1 text-xs text-[#3E434E] list-disc pl-4">
-                                {site.highlights.map((h) => (
-                                  <li key={h}>{h}</li>
-                                ))}
-                              </ul>
-                              <p className="text-xs text-[#3E434E] bg-[#FAF8F4] border border-[#E0D8C8] p-3 rounded">
-                                <span className="font-semibold text-[#183D7A]">MARU’s Tip: </span>
-                                {site.maruTip}
-                              </p>
-                            </div>
-                          )}
                         </div>
                       </div>
 
-                      <div className="px-6 py-3.5 border-t border-[#EFEAE0] bg-[#FCFBF8] flex items-center justify-between gap-4">
-                        <button
-                          type="button"
-                          onClick={() => setExpandedSiteId(isExpanded ? '' : site.id)}
-                          className="text-xs font-semibold text-[#183D7A] hover:underline"
-                        >
-                          {isExpanded ? 'Hide Curatorial Notes' : 'Read Highlights & MARU Tip'}
-                        </button>
+                      <div className="px-5 sm:px-6 py-3.5 border-t border-[#EFEAE0] bg-[#FCFBF8] flex items-center justify-end">
                         <a
                           href={`https://www.google.com/maps/search/?api=1&query=${site.mapsQuery}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-xs text-[#525866] hover:text-[#183D7A]"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#183D7A] hover:underline"
                         >
                           Directions
-                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                         </a>
                       </div>
                     </article>
@@ -573,6 +534,18 @@ export function ExploreJodhpurView({
               );
             })}
           </div>
+
+          <SelfDrawingHeritageDivider />
+
+          {/* Interactive 3D Coverflow Visual Orbit */}
+          <ScrollReveal3D>
+            <SpatialDeckGallery />
+          </ScrollReveal3D>
+
+          {/* Interactive Map for Spatial Exploration */}
+          <ScrollReveal3D>
+            <JodhpurInteractiveMap />
+          </ScrollReveal3D>
         </section>
       )}
 

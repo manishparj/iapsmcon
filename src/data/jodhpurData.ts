@@ -6,7 +6,7 @@ export interface HeritageSite {
   name: string;
   hindiName: string;
   era: string;
-  category: 'Fort & Palace' | 'Heritage Walk' | 'Nature & Museum';
+  category: 'Fort & Palace' | 'Heritage Walk' | 'Nature & Museum' | 'Sacred & Spiritual';
   distanceFromVenue: string;
   idealTime: string;
   lat: number;
@@ -14,6 +14,7 @@ export interface HeritageSite {
   mapCoords: { x: number; y: number };
   mapsQuery: string;
   image?: string;
+  galleryImages?: { src: string; alt: string; label: string }[];
   accentTone: string;
   history: string;
   suggestedExperience: string;
@@ -100,8 +101,34 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
       'Start at the museum before midday and pick up the multilingual audio guide—it brings five centuries of Marwar history alive.',
   },
   {
-    id: 'jaswant-thada',
+    id: 'blue-city',
     order: '02',
+    name: 'The Iconic Blue City',
+    hindiName: 'नीली नगरी',
+    era: 'Historic Brahmpuri & Navchowkiya Quarters',
+    category: 'Heritage Walk',
+    distanceFromVenue: '8.2 km · Below Mehrangarh Cliffs',
+    idealTime: '07:30 – 10:00 Morning Walk',
+    lat: 26.2994,
+    lng: 73.0169,
+    mapCoords: { x: 43, y: 39 },
+    mapsQuery: 'Blue+City+Navchowkiya+Jodhpur+Rajasthan',
+    image: ASSETS.blueCityAerial,
+    accentTone: '#183D7A',
+    history:
+      'Centuries-old indigo lime-washed havelis and winding lanes cascading below Mehrangarh’s sandstone cliffs. Reflecting natural desert cooling wisdom and 300+ sunny days a year, the historic Brahmpuri and Navchowkiya quarters define Jodhpur’s global identity.',
+    suggestedExperience: 'Morning heritage walk, rooftop photography, and carved sandstone jharokhas.',
+    highlights: [
+      'Indigo lime-washed homes known worldwide for natural desert heat relief',
+      'Navchowkiya and Brahmpuri pedestrian alleys with carved sandstone doorways',
+      'Panoramic sunrise vistas stretching beneath Mehrangarh Fort ramparts',
+    ],
+    maruTip:
+      'Explore on foot early in the morning when shadows are crisp and the indigo alleys are peaceful.',
+  },
+  {
+    id: 'jaswant-thada',
+    order: '03',
     name: 'Jaswant Thada',
     hindiName: 'जसवंत थड़ा',
     era: 'Built 1899 CE · Maharaja Sardar Singh',
@@ -127,7 +154,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
   },
   {
     id: 'umaid-bhawan',
-    order: '03',
+    order: '04',
     name: 'Umaid Bhawan Palace',
     hindiName: 'उम्मेद भवन पैलेस',
     era: '1928 – 1943 CE · Chittar Hill',
@@ -153,7 +180,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
   },
   {
     id: 'sardar-market',
-    order: '04',
+    order: '05',
     name: 'Ghanta Ghar & Sardar Market',
     hindiName: 'घंटाघर एवं सरदार बाज़ार',
     era: '1880 – 1911 CE · Maharaja Sardar Singh',
@@ -179,7 +206,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
   },
   {
     id: 'toorji-ka-jhalra',
-    order: '05',
+    order: '06',
     name: 'Toorji Ka Jhalra (Stepwell)',
     hindiName: 'तूरजी का झालरा',
     era: '1740s · Reign of Maharaja Abhay Singh',
@@ -190,6 +217,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
     lng: 73.0235,
     mapCoords: { x: 51, y: 44 },
     mapsQuery: 'Toorji+Ka+Jhalra+Jodhpur',
+    image: ASSETS.incredibleToorji,
     accentTone: '#183D7A',
     history:
       'An eighteenth-century rose-sandstone stepwell commissioned by the consort of Maharaja Abhay Singh. Restored to its full symmetrical grandeur, it embodies Rajasthan’s centuries-old hydrological engineering and community water conservation in an arid landscape.',
@@ -204,7 +232,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
   },
   {
     id: 'mandore-gardens',
-    order: '06',
+    order: '07',
     name: 'Mandore Gardens',
     hindiName: 'मंडोर उद्यान',
     era: '6th – 18th Century · Ancient Capital',
@@ -215,6 +243,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
     lng: 73.0355,
     mapCoords: { x: 58, y: 15 },
     mapsQuery: 'Mandore+Gardens+Jodhpur',
+    image: ASSETS.incredibleMandore,
     accentTone: '#0E6B6B',
     history:
       'Before Rao Jodha founded Jodhpur in 1459, Mandore served as the historic capital of Marwar. Its high-terraced gardens enclose soaring temple-styled red sandstone royal cenotaphs (devals), ancient shrines, the rock-carved Hall of Heroes, and the Government Museum.',
@@ -229,7 +258,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
   },
   {
     id: 'rao-jodha-park',
-    order: '07',
+    order: '08',
     name: 'Rao Jodha Desert Rock Park',
     hindiName: 'राव जोधा डेज़र्ट रॉक पार्क',
     era: 'Established 2006 · 72-Hectare Restoration',
@@ -240,6 +269,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
     lng: 73.0145,
     mapCoords: { x: 40, y: 33 },
     mapsQuery: 'Rao+Jodha+Desert+Rock+Park+Jodhpur',
+    image: ASSETS.raoJodhaPark,
     accentTone: '#0E6B6B',
     history:
       'An acclaimed ecological restoration park spanning 72 hectares of volcanic rhyolite rock at the base of Mehrangarh Fort. By clearing invasive Prosopis juliflora and reintroducing over 250 native Thar species, it showcases authentic desert ecology and traditional water aqueducts.',
@@ -254,7 +284,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
   },
   {
     id: 'kaylana-lake',
-    order: '08',
+    order: '09',
     name: 'Kaylana Lake',
     hindiName: 'कायलाना झील',
     era: 'Constructed 1872 CE · Pratap Singh',
@@ -265,6 +295,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
     lng: 72.9685,
     mapCoords: { x: 20, y: 52 },
     mapsQuery: 'Kaylana+Lake+Jodhpur',
+    image: ASSETS.incredibleKaylana,
     accentTone: '#183D7A',
     history:
       'A tranquil artificial lake nestled between rugged igneous hills on Jodhpur’s western flank. Originally built by Pratap Singh in 1872 and fed today by the Indira Gandhi Canal, it serves as a vital drinking-water reservoir and one of Jodhpur’s most peaceful sunset vistas.',
@@ -279,7 +310,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
   },
   {
     id: 'machiya-park',
-    order: '09',
+    order: '10',
     name: 'Machiya Biological Park',
     hindiName: 'माचिया जैविक उद्यान',
     era: 'Dryland Wildlife Sanctuary · Near Kaylana',
@@ -290,6 +321,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
     lng: 72.9765,
     mapCoords: { x: 25, y: 44 },
     mapsQuery: 'Machia+Biological+Park+Jodhpur',
+    image: ASSETS.machiyaPark,
     accentTone: '#0E6B6B',
     history:
       'An urban dryland wildlife conservation park located near Kaylana Lake, dedicated to dry-forest ecology, wildlife rehabilitation, nature interpretation, and conservation awareness across western Rajasthan’s desert fauna.',
@@ -304,7 +336,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
   },
   {
     id: 'arna-jharna',
-    order: '10',
+    order: '11',
     name: 'Arna Jharna – The Desert Museum',
     hindiName: 'अरना झरना मरुस्थल संग्रहालय',
     era: 'Envisioned by Folklorist Komal Kothari',
@@ -315,6 +347,7 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
     lng: 72.8850,
     mapCoords: { x: 14, y: 68 },
     mapsQuery: 'Arna+Jharna+Desert+Museum+Jodhpur',
+    image: ASSETS.arnaJharna,
     accentTone: '#B07C25',
     history:
       'A remarkable ethnographic museum set in a rocky desert canyon outside Jodhpur. Conceived by Padma Bhushan folklorist Komal Kothari, it preserves living Thar knowledge through curated exhibitions of regional brooms, folk musical instruments, pottery, puppetry, and rural crafts.',
@@ -326,6 +359,49 @@ export const JODHPUR_HERITAGE_SITES: HeritageSite[] = [
     ],
     maruTip:
       'A hidden gem for anyone fascinated by community traditions, desert sustainability, and living folklore.',
+  },
+  {
+    id: 'akshardham-jodhpur',
+    order: '12',
+    name: 'Akshardham (BAPS Shri Swaminarayan Mandir)',
+    hindiName: 'अक्षरधाम (स्वामीनारायण मंदिर)',
+    era: 'Inaugurated September 2025 · Traditional Sandstone Architecture',
+    category: 'Sacred & Spiritual',
+    distanceFromVenue: '14 km · ~30 min drive (Kaliberi, Soorsagar)',
+    idealTime: '07:30–12:00 & 16:00–21:00 · Aarti 19:00',
+    lat: 26.352,
+    lng: 72.997,
+    mapCoords: { x: 41, y: 18 },
+    mapsQuery: 'BAPS+Shri+Swaminarayan+Mandir+Kaliberi+Soorsagar+Jodhpur',
+    image: ASSETS.akshardhamJodhpur,
+    galleryImages: [
+      {
+        src: ASSETS.akshardhamJodhpur,
+        alt: 'Front view of BAPS Shri Swaminarayan Mandir (Akshardham) in Jodhpur against a clear blue sky',
+        label: 'Main Sandstone Elevation',
+      },
+      {
+        src: ASSETS.akshardhamShikhars,
+        alt: 'Golden hour view of hand-carved sandstone shikhars and spires at BAPS Swaminarayan Mandir Jodhpur',
+        label: 'Golden-Hour Shikhars',
+      },
+      {
+        src: ASSETS.akshardhamNight,
+        alt: 'Illuminated aerial night view of BAPS Shri Swaminarayan Mandir Jodhpur campus',
+        label: 'Night Illumination',
+      },
+    ],
+    accentTone: '#B07C25',
+    history:
+      'Spread across an expansive campus on Mandalnath Road in Kaliberi, Soorsagar, Jodhpur’s grand BAPS Shri Swaminarayan Mandir—widely known locally as Akshardham Mandir—is a traditional shikharbaddha temple hand-carved from local Chittar sandstone using interlocking Vedic stonework without structural steel or iron.',
+    suggestedExperience: 'Sandstone temple architecture, serene darshan, landscaped gardens & evening Aarti.',
+    highlights: [
+      'Hand-carved Jodhpur Chittar sandstone shikhars, domes & ornate pillars built without steel or iron',
+      'Free general entry with morning (07:30–12:00) & evening (16:00–21:00) darshan; Sandhya Aarti at 19:00',
+      'Abhishek Mandap, manicured lawns, tranquil pathways & illuminated night views',
+    ],
+    maruTip:
+      'Arrive around 18:15 to explore the carved courtyard in twilight before witnessing the 19:00 Sandhya Aarti and evening illumination.',
   },
 ];
 

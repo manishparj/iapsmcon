@@ -55,8 +55,16 @@ const SHOWCASE_SLIDES: ShowcaseSlide[] = [
     image: ASSETS.culinaryThali,
   },
   {
+    id: 'akshardham',
+    eyebrow: '06 · Sandstone Temple · Soorsagar',
+    title: 'Akshardham (BAPS Mandir)',
+    hindi: 'अक्षरधाम मंदिर',
+    caption: 'Intricately carved Jodhpur sandstone shikhars, tranquil lawns, and luminous evening aarti.',
+    image: ASSETS.akshardhamShikhars,
+  },
+  {
     id: 'maru',
-    eyebrow: '06 · Official Mascot Concept',
+    eyebrow: '07 · Official Mascot Concept',
     title: 'MARU — Rajasthan Ambassador',
     hindi: 'मरू — जनस्वास्थ्य दूत',
     caption: 'Welcoming IAPSMCON 2028 delegates with Marwar hospitality and scientific pride.',

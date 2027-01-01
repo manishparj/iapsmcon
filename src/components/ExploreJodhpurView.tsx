@@ -1,16 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  Building2,
   ChevronDown,
   Clock,
   Compass,
   ExternalLink,
+  Landmark,
+  LayoutGrid,
   MapPin,
+  Phone,
   Plane,
+  Route,
   Search,
   ShieldCheck,
   ShoppingBag,
+  Sparkles,
   Train,
+  Trees,
   Utensils,
 } from 'lucide-react';
 import {
@@ -22,6 +29,7 @@ import {
 import {
   ACCOMMODATION_TIERS,
   BEYOND_JODHPUR,
+  BISHNOI_SAFARI_DATA,
   DELEGATE_ITINERARIES,
   EXTEND_RAJASTHAN,
   FAMOUS_PRODUCTS,
@@ -55,30 +63,86 @@ interface ExploreJodhpurViewProps {
   focus?: TravelFocus;
 }
 
-const MARU_COMPANION_TIPS: Record<JodhpurTab, { heading: string; tip: string }> = {
+type ExploreCategoryTab =
+  | 'all'
+  | 'heritage'
+  | 'temples'
+  | 'resorts'
+  | 'food'
+  | 'markets'
+  | 'nature'
+  | 'experiences'
+  | 'itineraries';
+
+function mapInitialTab(tab: JodhpurSubTab): ExploreCategoryTab {
+  switch (tab) {
+    case 'experiences':
+      return 'experiences';
+    case 'shopping':
+      return 'markets';
+    case 'cuisine':
+      return 'food';
+    case 'itineraries':
+      return 'itineraries';
+    case 'heritage':
+    case 'travel':
+    default:
+      return 'all';
+  }
+}
+
+const EXPLORE_CATEGORY_TABS: {
+  id: ExploreCategoryTab;
+  label: string;
+  icon: typeof LayoutGrid;
+}[] = [
+  { id: 'all', label: 'All', icon: LayoutGrid },
+  { id: 'heritage', label: 'Heritage', icon: Landmark },
+  { id: 'temples', label: 'Temples', icon: Sparkles },
+  { id: 'resorts', label: 'Resorts', icon: Building2 },
+  { id: 'food', label: 'Food', icon: Utensils },
+  { id: 'markets', label: 'Markets', icon: ShoppingBag },
+  { id: 'nature', label: 'Nature & Safari', icon: Trees },
+  { id: 'experiences', label: 'Experiences', icon: Compass },
+  { id: 'itineraries', label: 'Itineraries', icon: Route },
+];
+
+const MARU_COMPANION_TIPS: Record<ExploreCategoryTab, { heading: string; tip: string }> = {
+  all: {
+    heading: 'MARU’s Host City Tip',
+    tip: 'Use the category tabs above to jump straight to Temples, Heritage Forts, Resorts, Famous Food spots, Markets, or the Bishnoi Village Safari.',
+  },
   heritage: {
     heading: 'MARU’s Heritage Tip',
     tip: 'Start at Mehrangarh Fort by 09:00 while February skies are crisp, stroll 1 km down to Jaswant Thada, and finish at Toorji Ka Jhalra before sunset.',
+  },
+  temples: {
+    heading: 'MARU’s Sacred Sites Tip',
+    tip: 'Visit BAPS Akshardham Mandir (Kaliberi, Soorsagar) by 18:15 to see the hand-carved sandstone courtyard before the 19:00 Sandhya Aarti and night illumination.',
+  },
+  resorts: {
+    heading: 'MARU’s Stay Tip',
+    tip: 'Jodhpur offers royal heritage palaces, garden resorts, and boutique havelis within 10–28 minutes of ICMR–NIHR. Tap Map on any property for exact route guidance.',
+  },
+  food: {
+    heading: 'MARU’s Culinary Tip',
+    tip: 'Pair crisp morning Pyaaz Kachori or Mirchi Bada with chilled saffron Makhaniya Lassi. Each dish card below includes a famous local spot, full address, and Maps link.',
+  },
+  markets: {
+    heading: 'MARU’s Bazaar Tip',
+    tip: 'Walk from Ghanta Ghar into Nai Sarak for Bandhej and Mochi Bazaar for Jodhpuri juttis. Compare quality, ask for receipts, and support direct local artisans.',
+  },
+  nature: {
+    heading: 'MARU’s Nature & Safari Tip',
+    tip: 'Explore Rao Jodha Desert Rock Park in the morning, unwind at Kaylana Lake at sunset, and plan a half-day Bishnoi Village Safari to meet artisans and spot blackbucks.',
   },
   experiences: {
     heading: 'MARU’s Cultural Tip',
     tip: 'Do not miss a live Manganiyar folk performance or the morning Blue City heritage walk—and always respect wildlife and resident privacy in Bishnoi villages.',
   },
-  shopping: {
-    heading: 'MARU’s Bazaar Tip',
-    tip: 'Walk from Ghanta Ghar into Nai Sarak for Bandhej and Mochi Bazaar for Jodhpuri juttis. Compare quality, ask for receipts, and support direct local artisans.',
-  },
-  cuisine: {
-    heading: 'MARU’s Culinary Tip',
-    tip: 'Pair crisp morning Pyaaz Kachori or Mirchi Bada with chilled saffron Makhaniya Lassi. International guests can check our dairy, nut, and spice notes on every dish.',
-  },
   itineraries: {
     heading: 'MARU’s Planning Tip',
     tip: 'Only have 3 hours between scientific sessions? Pick Option A (Royal Trail) or Option B (Food & Shopping). Staying an extra day? Head to Osian or Bishnoi Village.',
-  },
-  travel: {
-    heading: 'MARU’s Arrival Tip',
-    tip: 'Jodhpur Airport and Jodhpur Junction sit 15–25 minutes from central venues. Pack light cottons for sunny afternoons and a shawl for 11°C February evenings.',
   },
 };
 
@@ -86,25 +150,36 @@ export function ExploreJodhpurView({
   initialTab = 'heritage',
   focus = 'jodhpur',
 }: ExploreJodhpurViewProps) {
-  const [activeTab, setActiveTab] = useState<JodhpurTab>(
-    focus === 'jodhpur' && initialTab === 'travel' ? 'heritage' : initialTab,
-  );
-  const [siteFilter, setSiteFilter] = useState<'All' | HeritageSite['category']>('All');
+  const [activeTab, setActiveTab] = useState<ExploreCategoryTab>(mapInitialTab(initialTab));
   const [searchQuery, setSearchQuery] = useState('');
   const [dishFilter, setDishFilter] = useState<'All' | CulinaryDish['category']>('All');
+  const [resortFilter, setResortFilter] = useState<'All' | 'luxury' | 'boutique'>('All');
   const [selectedItineraryId, setSelectedItineraryId] = useState<'A' | 'B' | 'C' | 'D' | 'E'>('A');
   const [openFaqId, setOpenFaqId] = useState<string>(DELEGATE_FAQS[0].id);
 
   useEffect(() => {
     if (focus === 'jodhpur') {
-      setActiveTab(initialTab === 'travel' ? 'heritage' : initialTab);
+      setActiveTab(mapInitialTab(initialTab));
     }
   }, [initialTab, focus]);
+
+  const showLandmarkSection =
+    focus === 'jodhpur' &&
+    (activeTab === 'all' ||
+      activeTab === 'heritage' ||
+      activeTab === 'temples' ||
+      activeTab === 'nature');
 
   const filteredSites = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return JODHPUR_HERITAGE_SITES.filter((site) => {
-      if (siteFilter !== 'All' && site.category !== siteFilter) return false;
+      if (activeTab === 'heritage') {
+        if (site.category !== 'Fort & Palace' && site.category !== 'Heritage Walk') return false;
+      } else if (activeTab === 'temples') {
+        if (site.category !== 'Sacred & Spiritual') return false;
+      } else if (activeTab === 'nature') {
+        if (site.category !== 'Nature & Museum') return false;
+      }
       if (
         q &&
         !site.name.toLowerCase().includes(q) &&
@@ -115,7 +190,22 @@ export function ExploreJodhpurView({
       }
       return true;
     });
-  }, [siteFilter, searchQuery]);
+  }, [activeTab, searchQuery]);
+
+  const resortGroups = useMemo(() => {
+    const luxuryGroup = ACCOMMODATION_TIERS.find((t) =>
+      t.tier.toLowerCase().includes('heritage & luxury'),
+    );
+    const boutiqueGroup = ACCOMMODATION_TIERS.find((t) =>
+      t.tier.toLowerCase().includes('mid-range comfort'),
+    );
+    const groups = [
+      { id: 'luxury' as const, data: luxuryGroup },
+      { id: 'boutique' as const, data: boutiqueGroup },
+    ].filter((g) => Boolean(g.data));
+    if (resortFilter === 'All') return groups;
+    return groups.filter((g) => g.id === resortFilter);
+  }, [resortFilter]);
 
   const filteredDishes = useMemo(
     () =>
@@ -266,36 +356,41 @@ export function ExploreJodhpurView({
         </SpatialParallaxBanner>
       )}
 
-      {/* Section Sub-Navigation (ONLY for Explore Host City) */}
+      {/* Section Category Filter Tabs (ONLY for Explore Host City) */}
       {focus === 'jodhpur' && (
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
         <div
           role="tablist"
-          aria-label="Explore Jodhpur sections"
-          className="flex flex-nowrap overflow-x-auto sm:flex-wrap items-center gap-1 p-1 bg-[#EFEAE0] rounded-lg w-full sm:w-fit"
+          aria-label="Explore Host City categories"
+          className="flex flex-nowrap overflow-x-auto lg:flex-wrap items-center gap-1.5 p-1.5 bg-[#EFEAE0] border border-[#E0D8C8] rounded-xl w-full"
         >
-          {[
-            { id: 'heritage' as const, label: 'Heritage & Map (12)' },
-            { id: 'experiences' as const, label: 'Experience Rajasthan' },
-            { id: 'shopping' as const, label: 'Shopping & Crafts' },
-            { id: 'cuisine' as const, label: 'Taste of Jodhpur' },
-            { id: 'itineraries' as const, label: 'Itineraries & Beyond' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 text-xs sm:text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                activeTab === tab.id
-                  ? 'bg-white text-[#183D7A] font-semibold shadow-sm'
-                  : 'text-[#525866] hover:text-[#171A21]'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
+          {EXPLORE_CATEGORY_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  setSearchQuery('');
+                }}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'bg-[#183D7A] text-white font-semibold shadow-sm'
+                    : 'text-[#3E434E] hover:bg-white/80 hover:text-[#171A21]'
+                }`}
+              >
+                <Icon
+                  className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#E8C57B]' : 'text-[#7A6F58]'}`}
+                  aria-hidden="true"
+                />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
 
         {/* Text-only travel tip banner */}
@@ -303,29 +398,41 @@ export function ExploreJodhpurView({
           key={activeTab}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="bg-white border border-[#E0D8C8] rounded-lg px-5 py-4 space-y-1"
+          transition={{ duration: 0.25 }}
+          className="bg-white border border-[#E0D8C8] rounded-lg px-5 py-3.5 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3"
         >
-          <p className="text-xs font-semibold text-[#183D7A]">
-            Visitor Tip · {maruNote.heading}
-          </p>
-          <p className="text-sm text-[#3E434E] leading-relaxed">{maruNote.tip}</p>
+          <span className="text-xs font-semibold text-[#183D7A] whitespace-nowrap shrink-0">
+            {maruNote.heading}:
+          </span>
+          <p className="text-xs sm:text-sm text-[#3E434E] leading-relaxed">{maruNote.tip}</p>
         </motion.div>
       </div>
       )}
 
       <CinematicTabStage sceneKey={`${focus}-${activeTab}`}>
-      {/* TAB 1: Merged World-Famous Icons & Royal Heritage (12 Unique Landmarks), 3D Deck & Map */}
-      {focus === 'jodhpur' && activeTab === 'heritage' && (
+      {/* CATEGORY VIEWS: All / Heritage / Temples / Nature & Safari */}
+      {showLandmarkSection && (
         <section id="jodhpur" className="scroll-mt-32 max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-          {/* Unified Search & Category Controls */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#E0D8C8] pb-5">
+          {/* Unified Section Header & Search */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E0D8C8] pb-5">
             <div>
               <p className="font-mono text-xs tracking-widest uppercase text-[#B07C25] font-semibold">
-                World-Famous Icons &amp; Royal Heritage of Marwar
+                {activeTab === 'heritage'
+                  ? 'Forts, Palaces & Historic Walks'
+                  : activeTab === 'temples'
+                    ? 'Sacred & Spiritual Landmarks'
+                    : activeTab === 'nature'
+                      ? 'Ecology, Lakes, Museums & Wildlife'
+                      : 'World-Famous Icons & Royal Heritage of Marwar'}
               </p>
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#171A21] mt-1">
-                Twelve Must-Visit Landmarks of Jodhpur
+                {activeTab === 'heritage'
+                  ? 'Heritage Forts, Palaces & Old City Walks'
+                  : activeTab === 'temples'
+                    ? 'Temples & Sacred Places Around Jodhpur'
+                    : activeTab === 'nature'
+                      ? 'Nature Parks, Desert Museums & Bishnoi Safari'
+                      : 'Twelve Must-Visit Landmarks of Jodhpur'}
               </h2>
             </div>
 
@@ -339,32 +446,34 @@ export function ExploreJodhpurView({
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search forts, temples, lakes..."
-                  aria-label="Search Jodhpur heritage sites"
-                  className="w-full sm:w-56 pl-9 pr-3 py-2 text-xs bg-white border border-[#D8CFBE] rounded-md text-[#171A21] focus:border-[#183D7A] focus:outline-none"
+                  placeholder="Search this category..."
+                  aria-label="Search Jodhpur places"
+                  className="w-full sm:w-60 pl-9 pr-3 py-2 text-xs bg-white border border-[#D8CFBE] rounded-md text-[#171A21] focus:border-[#183D7A] focus:outline-none"
                 />
               </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {(['All', 'Fort & Palace', 'Sacred & Spiritual', 'Heritage Walk', 'Nature & Museum'] as const).map(
-                  (cat) => (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSiteFilter(cat)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
-                        siteFilter === cat
-                          ? 'bg-[#183D7A] text-white border-[#183D7A]'
-                          : 'bg-white text-[#3E434E] border-[#D8CFBE] hover:border-[#183D7A]'
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ),
-                )}
-              </div>
+              <span className="text-xs font-mono text-[#525866] whitespace-nowrap self-center">
+                {filteredSites.length} {filteredSites.length === 1 ? 'Place' : 'Places'}
+              </span>
             </div>
           </div>
+
+          {filteredSites.length === 0 ? (
+            <div className="bg-white border border-[#E0D8C8] rounded-xl p-8 text-center space-y-2">
+              <p className="font-serif text-lg font-semibold text-[#171A21]">
+                No matching places found
+              </p>
+              <p className="text-xs text-[#525866]">
+                Try clearing your search term or switching to another category tab.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="mt-2 px-4 py-1.5 text-xs font-semibold text-[#183D7A] border border-[#183D7A] rounded-md hover:bg-[#183D7A] hover:text-white transition-colors"
+              >
+                Clear Search
+              </button>
+            </div>
+          ) : null}
 
           {/* Merged Unique Landmarks Grid (Every Card Illustrated, No Repeats, No Highlights/MARU Tip) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
@@ -535,21 +644,366 @@ export function ExploreJodhpurView({
             })}
           </div>
 
-          <SelfDrawingHeritageDivider />
+          {/* Featured Rural Eco-Heritage Spotlight: Bishnoi Village Safari (All & Nature tabs) */}
+          {(activeTab === 'all' || activeTab === 'nature') && (
+            <>
+              <SelfDrawingHeritageDivider />
+              <ScrollReveal3D>
+                <article
+                  id={BISHNOI_SAFARI_DATA.id}
+                  className="scroll-mt-32 bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm"
+                >
+                  {/* Header & Overview */}
+                  <div className="p-5 sm:p-7 lg:p-8 border-b border-[#EFEAE0] bg-[#FCFBF8] flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+                    <div className="space-y-2 max-w-3xl">
+                      <p className="font-mono text-xs tracking-widest uppercase text-[#0E6B6B] font-semibold">
+                        {BISHNOI_SAFARI_DATA.eyebrow}
+                      </p>
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-semibold text-[#171A21] leading-tight">
+                          {BISHNOI_SAFARI_DATA.title}
+                        </h2>
+                        <span className="font-hindi text-sm sm:text-base text-[#B07C25] font-medium">
+                          {BISHNOI_SAFARI_DATA.hindiTitle}
+                        </span>
+                      </div>
+                      <p className="text-sm sm:text-[15px] font-medium text-[#183D7A]">
+                        {BISHNOI_SAFARI_DATA.tagline}
+                      </p>
+                      <p className="text-sm text-[#3E434E] leading-relaxed">
+                        {BISHNOI_SAFARI_DATA.overview}
+                      </p>
+                    </div>
 
-          {/* Interactive 3D Coverflow Visual Orbit */}
-          <ScrollReveal3D>
-            <SpatialDeckGallery />
-          </ScrollReveal3D>
+                    <div className="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0 text-xs text-[#525866]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-[#183D7A] shrink-0" aria-hidden="true" />
+                        {BISHNOI_SAFARI_DATA.distanceFromVenue}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="w-3.5 h-3.5 text-[#B07C25] shrink-0" aria-hidden="true" />
+                        {BISHNOI_SAFARI_DATA.durationOptions}
+                      </span>
+                    </div>
+                  </div>
 
-          {/* Interactive Map for Spatial Exploration */}
-          <ScrollReveal3D>
-            <JodhpurInteractiveMap />
-          </ScrollReveal3D>
+                  {/* Responsive 5-Photo Gallery Mosaic */}
+                  <div className="p-2.5 sm:p-4 bg-[#F4F0E7] grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-3">
+                    <div className="lg:col-span-7 aspect-[16/10] w-full overflow-hidden rounded-lg bg-[#E5DEC9] relative group">
+                      <ResilientImage
+                        src={BISHNOI_SAFARI_DATA.photos[0].src}
+                        alt={BISHNOI_SAFARI_DATA.photos[0].alt}
+                        fallbackTitle={BISHNOI_SAFARI_DATA.photos[0].label}
+                        className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute bottom-2.5 left-2.5 px-2.5 py-1 rounded bg-[#0B1426]/80 backdrop-blur-sm text-[11px] font-medium text-white">
+                        {BISHNOI_SAFARI_DATA.photos[0].label}
+                      </span>
+                    </div>
+
+                    <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-3">
+                      {BISHNOI_SAFARI_DATA.photos.slice(1).map((photo) => (
+                        <div
+                          key={photo.src}
+                          className="aspect-[4/3] lg:aspect-auto w-full h-full overflow-hidden rounded-lg bg-[#E5DEC9] relative group min-h-[120px]"
+                        >
+                          <ResilientImage
+                            src={photo.src}
+                            alt={photo.alt}
+                            fallbackTitle={photo.label}
+                            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded bg-[#0B1426]/75 backdrop-blur-sm text-[10px] sm:text-[11px] font-medium text-white">
+                            {photo.label}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Heritage Story + Wildlife List */}
+                  <div className="p-5 sm:p-7 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 border-b border-[#EFEAE0]">
+                    <div className="lg:col-span-7 space-y-2.5">
+                      <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
+                        {BISHNOI_SAFARI_DATA.originTitle}
+                      </h3>
+                      <p className="text-sm text-[#3E434E] leading-relaxed">
+                        {BISHNOI_SAFARI_DATA.originText}
+                      </p>
+                    </div>
+
+                    <div className="lg:col-span-5 bg-[#EDF5F5] border border-[#CFE3E3] rounded-lg p-4 sm:p-5 space-y-3">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#0A4F4F]">
+                        Wildlife &amp; Sacred Ecology
+                      </p>
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+                        {BISHNOI_SAFARI_DATA.wildlifeHighlights.map((item) => (
+                          <div key={item} className="text-xs text-[#171A21] flex items-center gap-2">
+                            <span
+                              className="w-1.5 h-1.5 rounded-full bg-[#0E6B6B] shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>{item}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* 6 Key Safari Stops */}
+                  <div className="p-5 sm:p-7 lg:p-8 space-y-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
+                        Six Signature Safari Stops
+                      </h3>
+                      <span className="text-xs text-[#525866]">
+                        Half-day &amp; full-day guided village circuit
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                      {BISHNOI_SAFARI_DATA.stops.map((stop) => (
+                        <div
+                          key={stop.order}
+                          className="bg-[#FAF8F4] border border-[#E6DFD1] rounded-lg p-4 space-y-1.5"
+                        >
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="font-mono text-[#B07C25] font-semibold tabular-nums">
+                              {stop.order}
+                            </span>
+                            <span aria-hidden="true" className="text-[#C8BFA9]">·</span>
+                            <span className="font-medium text-[#0E6B6B]">{stop.subtitle}</span>
+                          </div>
+                          <h4 className="font-serif text-lg font-semibold text-[#171A21] leading-snug">
+                            {stop.title}
+                          </h4>
+                          <p className="text-xs sm:text-[13px] text-[#3E434E] leading-relaxed">
+                            {stop.description}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Responsible Tourism Note */}
+                    <div className="bg-[#F4F0E7] border border-[#E0D8C8] rounded-lg px-4 py-3 flex items-start gap-2.5 text-xs text-[#3E434E]">
+                      <ShieldCheck className="w-4 h-4 text-[#0E6B6B] shrink-0 mt-0.5" aria-hidden="true" />
+                      <span>{BISHNOI_SAFARI_DATA.responsibleNote}</span>
+                    </div>
+                  </div>
+
+                  {/* Footer: Organizer Details, Source Credit & Links */}
+                  <div className="px-5 sm:px-7 lg:px-8 py-4 border-t border-[#EFEAE0] bg-[#FCFBF8] flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div className="space-y-1 text-xs text-[#525866]">
+                      <p className="font-semibold text-[#171A21]">
+                        {BISHNOI_SAFARI_DATA.organizerName}
+                      </p>
+                      <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                        <span>{BISHNOI_SAFARI_DATA.address}</span>
+                        <a
+                          href={`tel:${BISHNOI_SAFARI_DATA.phone.replace(/[^+\d]/g, '')}`}
+                          className="inline-flex items-center gap-1 font-medium text-[#183D7A] hover:underline"
+                        >
+                          <Phone className="w-3 h-3" aria-hidden="true" />
+                          {BISHNOI_SAFARI_DATA.phone}
+                        </a>
+                      </p>
+                      <p className="text-[11px] text-[#6B7280]">
+                        Content &amp; photos adapted from{' '}
+                        <a
+                          href={BISHNOI_SAFARI_DATA.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[#183D7A] hover:underline"
+                        >
+                          bishnoivillagesafari.co.in
+                        </a>
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                      <a
+                        href={BISHNOI_SAFARI_DATA.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-[#183D7A] bg-white border border-[#D8CFBE] hover:border-[#183D7A] transition-colors"
+                      >
+                        Visit Official Site
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${BISHNOI_SAFARI_DATA.mapsQuery}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md text-xs font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] transition-colors"
+                      >
+                        Directions
+                        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </ScrollReveal3D>
+            </>
+          )}
+
+          {/* Temples Nearby Excursion Card (Osian) */}
+          {activeTab === 'temples' && (
+            <div className="bg-[#FAF8F4] border border-[#E0D8C8] rounded-xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="space-y-1.5 max-w-2xl">
+                <p className="font-mono text-xs uppercase tracking-widest text-[#B07C25] font-semibold">
+                  Nearby Ancient Temple Excursion · 65 km North
+                </p>
+                <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
+                  Osian — Sachiya Mata &amp; Mahavira Sandstone Temples
+                </h3>
+                <p className="text-sm text-[#3E434E] leading-relaxed">
+                  Renowned 8th–12th century Gurjara-Pratihara carved sandstone oasis temples paired
+                  with golden Thar desert sunset views, ~1 hr 20 min drive from Jodhpur.
+                </p>
+              </div>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Sachiya+Mata+Temple+Osian+Jodhpur+Rajasthan"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-md text-xs font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] transition-colors whitespace-nowrap shrink-0 self-start md:self-center"
+              >
+                Directions
+                <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+              </a>
+            </div>
+          )}
+
+          {/* Interactive 3D Coverflow & Map (All & Heritage tabs) */}
+          {(activeTab === 'all' || activeTab === 'heritage') && (
+            <>
+              <SelfDrawingHeritageDivider />
+              <ScrollReveal3D>
+                <SpatialDeckGallery />
+              </ScrollReveal3D>
+              <ScrollReveal3D>
+                <JodhpurInteractiveMap />
+              </ScrollReveal3D>
+            </>
+          )}
         </section>
       )}
 
-      {/* TAB 2: Experience Rajasthan — Living Culture, Folk Arts & Responsible Tourism */}
+      {/* TAB: Resorts & Heritage Stays */}
+      {focus === 'jodhpur' && activeTab === 'resorts' && (
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E0D8C8] pb-5">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="font-mono text-xs tracking-widest uppercase text-[#0E6B6B] font-semibold">
+                Royal Palaces, Garden Resorts &amp; Boutique Havelis
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#171A21]">
+                Resorts &amp; Heritage Stays in Jodhpur
+              </h2>
+              <p className="text-xs sm:text-sm text-[#525866]">
+                Curated Jodhpur resorts, palaces, and boutique havelis with road distance from
+                ICMR–NIHR, New Pali Road.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'All', label: 'All Stays' },
+                  { id: 'luxury', label: 'Palaces & Luxury' },
+                  { id: 'boutique', label: 'Resorts & Havelis' },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setResortFilter(opt.id)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    resortFilter === opt.id
+                      ? 'bg-[#183D7A] text-white border-[#183D7A]'
+                      : 'bg-white text-[#3E434E] border-[#D8CFBE] hover:border-[#183D7A]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-10">
+            {resortGroups.map((group) =>
+              group.data ? (
+                <div key={group.id} className="space-y-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[#EFEAE0]">
+                    <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
+                      {group.data.tier}
+                    </h3>
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-[#0E6B6B] font-semibold">
+                      {group.data.hotels.length} Properties
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    {group.data.hotels.map((hotel) => (
+                      <article
+                        key={hotel.name}
+                        className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group"
+                      >
+                        <div>
+                          <div className="aspect-[16/10] w-full overflow-hidden bg-[#EFEAE0] relative">
+                            <ResilientImage
+                              src={hotel.image}
+                              alt={`${hotel.name}, ${hotel.area}, Jodhpur`}
+                              fallbackTitle={hotel.name}
+                              fallbackSubtitle={hotel.area}
+                              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                            />
+                            <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-[#0B1426]/82 backdrop-blur-sm text-[11px] font-mono font-semibold text-white tabular-nums">
+                              {hotel.distanceKm} · {hotel.estTime}
+                            </span>
+                          </div>
+
+                          <div className="p-4 sm:p-5 space-y-1.5">
+                            <h4 className="font-serif text-lg sm:text-xl font-semibold text-[#171A21] leading-snug">
+                              {hotel.name}
+                            </h4>
+                            <p className="text-xs text-[#525866] inline-flex items-start gap-1.5 leading-relaxed">
+                              <MapPin
+                                className="w-3.5 h-3.5 text-[#183D7A] shrink-0 mt-0.5"
+                                aria-hidden="true"
+                              />
+                              <span>{hotel.area}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="px-4 sm:px-5 py-3 border-t border-[#EFEAE0] bg-[#FCFBF8] flex items-center justify-between gap-2 text-xs">
+                          <span className="text-[#525866]">
+                            <span className="font-semibold text-[#183D7A] tabular-nums">
+                              {hotel.distanceKm}
+                            </span>{' '}
+                            from venue
+                          </span>
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${hotel.mapsQuery}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-[#183D7A] hover:underline shrink-0"
+                          >
+                            Map
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          </a>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </div>
+              ) : null,
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* TAB: Experience Rajasthan — Living Culture, Folk Arts & Responsible Tourism */}
       {focus === 'jodhpur' && activeTab === 'experiences' && (
         <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="border-b border-[#E0D8C8] pb-5 space-y-2 max-w-2xl">
@@ -612,8 +1066,8 @@ export function ExploreJodhpurView({
         </section>
       )}
 
-      {/* TAB 3: Shopping — Take a Piece of Rajasthan Home */}
-      {focus === 'jodhpur' && activeTab === 'shopping' && (
+      {/* TAB: Markets & Crafts — Take a Piece of Rajasthan Home */}
+      {focus === 'jodhpur' && activeTab === 'markets' && (
         <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-5">
@@ -701,12 +1155,12 @@ export function ExploreJodhpurView({
         </section>
       )}
 
-      {/* TAB 4: Taste of Jodhpur — All 8 Iconic Dishes + Allergen Notes */}
-      {focus === 'jodhpur' && activeTab === 'cuisine' && (
+      {/* TAB: Food — Taste of Jodhpur with Real Dish Photos & Famous Locations */}
+      {focus === 'jodhpur' && activeTab === 'food' && (
         <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
           <ScrollReveal3D>
-            <div className="bg-white border border-[#E0D8C8] rounded-lg overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-              <div className="lg:col-span-6 aspect-[4/3] lg:aspect-auto bg-[#EFEAE0]">
+            <div className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-sm">
+              <div className="lg:col-span-5 aspect-[16/10] lg:aspect-auto bg-[#EFEAE0]">
                 <ResilientImage
                   src={ASSETS.culinaryThali}
                   alt="Authentic Jodhpuri cuisine spread: Mirchi Bada, Pyaaz Kachori, Dal Baati Churma, Makhaniya Lassi, and Mawa Kachori"
@@ -714,20 +1168,19 @@ export function ExploreJodhpurView({
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="lg:col-span-6 p-8 flex flex-col justify-center space-y-4">
-                <p className="text-xs tracking-widest uppercase text-[#A84426] font-medium">
-                  Digital Food Trail · Marwar Flavours
+              <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center space-y-4">
+                <p className="font-mono text-xs tracking-widest uppercase text-[#A84426] font-semibold">
+                  Digital Food Trail · Iconic Spots &amp; Verified Addresses
                 </p>
-                <h2 className="font-serif text-3xl font-semibold text-[#171A21]">
-                  A Taste of Jodhpur — Eight Iconic Delicacies
+                <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#171A21]">
+                  Famous Food of Jodhpur — Eight Must-Try Dishes
                 </h2>
-                <p className="text-sm sm:text-[15px] text-[#3E434E] leading-relaxed">
-                  From crisp Mirchi Bada and Pyaaz Kachori to velvety Makhaniya Lassi, Mawa
-                  Kachori, and drought-resilient desert Ker Sangri, every dish reflects Marwar’s
-                  culinary heritage. Explicit dietary and allergen notes are included below for
-                  visiting international delegates.
+                <p className="text-sm text-[#3E434E] leading-relaxed">
+                  Explore authentic Marwari flavours with real photos, the most famous local eatery
+                  for each dish, street addresses, typical timings, dietary notes, and one-tap
+                  Google Maps directions.
                 </p>
-                <div className="flex flex-wrap gap-1.5 pt-2">
+                <div className="flex flex-wrap gap-1.5 pt-1">
                   {(
                     [
                       'All',
@@ -740,7 +1193,7 @@ export function ExploreJodhpurView({
                       key={cat}
                       type="button"
                       onClick={() => setDishFilter(cat)}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 ${
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                         dishFilter === cat
                           ? 'bg-[#A84426] text-white border-[#A84426]'
                           : 'bg-[#FAF8F4] text-[#3E434E] border-[#D8CFBE] hover:border-[#A84426]'
@@ -754,39 +1207,91 @@ export function ExploreJodhpurView({
             </div>
           </ScrollReveal3D>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {/* Balanced 2-Column Food Cards with Large Photos & Full Verified Location Address */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {filteredDishes.map((dish) => (
               <ScrollReveal3D key={dish.number}>
-                <SpatialTiltCard intensity={4}>
-                  <article className="bg-white border border-[#E0D8C8] rounded-lg p-5 h-full flex flex-col justify-between space-y-4">
+                <article className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow h-full flex flex-col sm:flex-row group">
+                  <div className="sm:w-52 md:w-56 lg:w-52 shrink-0 aspect-[16/10] sm:aspect-auto bg-[#EFEAE0] relative overflow-hidden">
+                    <ResilientImage
+                      src={dish.image}
+                      alt={`${dish.name} — famous Jodhpur dish served at ${dish.famousPlace}`}
+                      fallbackTitle={dish.name}
+                      fallbackSubtitle={dish.famousPlace}
+                      className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-[#0B1426]/80 backdrop-blur-sm font-mono text-[11px] font-semibold text-[#E8C57B] tabular-nums">
+                      {dish.number}
+                    </span>
+                  </div>
+
+                  <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-3.5">
                     <div className="space-y-2">
-                      <div className="text-xs text-[#525866] flex items-center justify-between">
-                        <span className="font-mono text-[#B07C25] tabular-nums">
-                          {dish.number}
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="font-serif text-xl font-semibold text-[#171A21] leading-tight">
+                          {dish.name}
+                        </h3>
+                        <span className="font-hindi text-xs text-[#A84426] shrink-0">
+                          {dish.hindiName}
                         </span>
-                        <span className="font-hindi text-[#A84426]">{dish.hindiName}</span>
                       </div>
-                      <h3 className="font-serif text-xl font-semibold text-[#171A21]">
-                        {dish.name}
-                      </h3>
-                      <p className="text-xs text-[#3E434E] leading-relaxed">{dish.description}</p>
+                      <p className="text-xs sm:text-[13px] text-[#3E434E] leading-relaxed">
+                        {dish.description}
+                      </p>
+
+                      {/* Famous Spot & Full Verified Address Box */}
+                      <div className="bg-[#FAF8F4] border border-[#E6DFD1] rounded-lg p-3 space-y-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#183D7A]">
+                            <MapPin className="w-3.5 h-3.5 text-[#A84426] shrink-0" aria-hidden="true" />
+                            Famous at: {dish.famousPlace}
+                          </span>
+                          {dish.timings && (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#525866] tabular-nums">
+                              <Clock className="w-3 h-3 text-[#B07C25] shrink-0" aria-hidden="true" />
+                              {dish.timings}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[11px] sm:text-xs text-[#3E434E] leading-snug">
+                          {dish.address}
+                        </p>
+                      </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#EFEAE0] space-y-1.5 text-[11px]">
-                      <p className="font-semibold text-[#0E6B6B] inline-flex items-center gap-1">
-                        <Utensils className="w-3 h-3 shrink-0" aria-hidden="true" />
-                        {dish.dietaryTags}
-                      </p>
-                      <p className="text-[#525866] leading-snug">
-                        <span className="font-semibold text-[#171A21]">Allergen Note: </span>
-                        {dish.allergenNote}
-                      </p>
+                    <div className="pt-2.5 border-t border-[#EFEAE0] flex flex-wrap items-end justify-between gap-3">
+                      <div className="space-y-1 text-[11px] max-w-[70%]">
+                        <p className="font-semibold text-[#0E6B6B] inline-flex items-center gap-1">
+                          <Utensils className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          {dish.dietaryTags}
+                        </p>
+                        <p className="text-[#525866] leading-snug">
+                          <span className="font-semibold text-[#171A21]">Allergen: </span>
+                          {dish.allergenNote}
+                        </p>
+                      </div>
+
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${dish.mapsQuery}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold text-white bg-[#183D7A] hover:bg-[#102B59] transition-colors whitespace-nowrap shrink-0"
+                      >
+                        Directions
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      </a>
                     </div>
-                  </article>
-                </SpatialTiltCard>
+                  </div>
+                </article>
               </ScrollReveal3D>
             ))}
           </div>
+
+          <p className="text-[11px] text-[#525866] text-center">
+            Note: Eatery timings are indicative—please confirm current hours via Google Maps before
+            visiting. Individual commercial establishments are listed purely as heritage culinary
+            references.
+          </p>
         </section>
       )}
 
@@ -1122,13 +1627,10 @@ export function ExploreJodhpurView({
               </p>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-10">
               {ACCOMMODATION_TIERS.map((category) => (
-                <div
-                  key={category.tier}
-                  className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm"
-                >
-                  <div className="px-5 py-4 bg-[#FAF8F4] border-b border-[#E0D8C8] flex flex-wrap items-center justify-between gap-2">
+                <div key={category.tier} className="space-y-4">
+                  <div className="px-1 pb-3 border-b border-[#E0D8C8] flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#171A21]">
                       {category.tier}
                     </h3>
@@ -1137,46 +1639,59 @@ export function ExploreJodhpurView({
                     </span>
                   </div>
 
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                      <thead>
-                        <tr className="border-b border-[#EFEAE0] bg-[#FCFBF8] text-xs font-semibold text-[#525866]">
-                          <th className="py-3 px-5">Hotel / Property</th>
-                          <th className="py-3 px-5 hidden sm:table-cell">Area</th>
-                          <th className="py-3 px-5 text-right whitespace-nowrap">
-                            Distance &amp; Est. Time
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#EFEAE0] text-sm">
-                        {category.hotels.map((hotel) => (
-                          <tr
-                            key={hotel.name}
-                            className="hover:bg-[#FAF8F4] transition-colors"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                    {category.hotels.map((hotel) => (
+                      <article
+                        key={hotel.name}
+                        className="bg-white border border-[#E0D8C8] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between group"
+                      >
+                        <div>
+                          <div className="aspect-[16/10] w-full overflow-hidden bg-[#EFEAE0] relative">
+                            <ResilientImage
+                              src={hotel.image}
+                              alt={`${hotel.name}, ${hotel.area}, Jodhpur`}
+                              fallbackTitle={hotel.name}
+                              fallbackSubtitle={hotel.area}
+                              className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                            />
+                            <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded bg-[#0B1426]/82 backdrop-blur-sm text-[11px] font-mono font-semibold text-white tabular-nums">
+                              {hotel.distanceKm} · {hotel.estTime}
+                            </span>
+                          </div>
+
+                          <div className="p-4 sm:p-5 space-y-1.5">
+                            <h4 className="font-serif text-lg sm:text-xl font-semibold text-[#171A21] leading-snug">
+                              {hotel.name}
+                            </h4>
+                            <p className="text-xs text-[#525866] inline-flex items-start gap-1.5 leading-relaxed">
+                              <MapPin
+                                className="w-3.5 h-3.5 text-[#183D7A] shrink-0 mt-0.5"
+                                aria-hidden="true"
+                              />
+                              <span>{hotel.area}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="px-4 sm:px-5 py-3 border-t border-[#EFEAE0] bg-[#FCFBF8] flex items-center justify-between gap-2 text-xs">
+                          <span className="text-[#525866]">
+                            <span className="font-semibold text-[#183D7A] tabular-nums">
+                              {hotel.distanceKm}
+                            </span>{' '}
+                            from venue
+                          </span>
+                          <a
+                            href={`https://www.google.com/maps/search/?api=1&query=${hotel.mapsQuery}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-[#183D7A] hover:underline shrink-0"
                           >
-                            <td className="py-3.5 px-5">
-                              <span className="font-semibold text-[#171A21] block">
-                                {hotel.name}
-                              </span>
-                              <span className="text-xs text-[#525866] sm:hidden">
-                                {hotel.area}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-5 text-xs text-[#525866] hidden sm:table-cell">
-                              {hotel.area}
-                            </td>
-                            <td className="py-3.5 px-5 text-right whitespace-nowrap tabular-nums">
-                              <span className="font-mono text-xs sm:text-sm font-bold text-[#183D7A] block">
-                                {hotel.distanceKm}
-                              </span>
-                              <span className="text-[11px] text-[#525866]">
-                                {hotel.estTime}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                            Map
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          </a>
+                        </div>
+                      </article>
+                    ))}
                   </div>
                 </div>
               ))}

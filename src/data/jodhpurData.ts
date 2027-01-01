@@ -436,15 +436,6 @@ export const RAJASTHAN_EXPERIENCES: CulturalExperience[] = [
       'Proposed optional programme featuring traditional welcome, Manganiyar & Langa performances, Ghoomar, Kalbelia, puppet show, and safa turban-tying demonstrations (subject to approval).',
   },
   {
-    title: 'Bishnoi Village – Community & Nature',
-    category: 'Desert & Ecology',
-    summary: 'Discover the Bishnoi way of life: 29 ecological tenets, weaving, pottery, and Guda Lake.',
-    detail:
-      'Meet one of India’s earliest conservation communities near Guda Bishnoi Lake, known for safeguarding khejri trees, blackbuck habitats, and Salawas dhurrie weaving. Wildlife sightings vary naturally.',
-    responsibleNote:
-      'Responsible Tourism: Do not disturb wildlife, litter, leave designated trails, or photograph local residents without informed consent.',
-  },
-  {
     title: 'Osian – Ancient Temples & Thar Dunes',
     category: 'Desert & Ecology',
     summary: '8th-century oasis sandstone temples paired with camel & desert sunset experiences.',
@@ -459,6 +450,120 @@ export const RAJASTHAN_EXPERIENCES: CulturalExperience[] = [
       'Connect Thar dryland ecology with centuries of folk knowledge, pottery demonstrations, and traditional water-harvesting wisdom.',
   },
 ];
+
+export interface BishnoiSafariStop {
+  order: string;
+  title: string;
+  subtitle: string;
+  description: string;
+}
+
+export interface BishnoiSafariPhoto {
+  src: string;
+  alt: string;
+  label: string;
+}
+
+export const BISHNOI_SAFARI_DATA = {
+  id: 'bishnoi-village-safari',
+  eyebrow: 'Rural Eco-Heritage Excursion · Marwar',
+  title: 'Bishnoi Village Safari',
+  hindiTitle: 'बिश्नोई विलेज सफारी',
+  tagline: 'Wildlife, Khejri Conservation, Living Crafts & Warm Marwari Hospitality',
+  distanceFromVenue: '22 km South-East · ~40 min from Jodhpur (Salawas & Guda)',
+  durationOptions: 'Half-Day & Full-Day Open-Jeep or Camel Safaris · Hotel Pickup in Jodhpur',
+  overview:
+    'Originally begun by the Maharajas of Jodhpur to share authentic rural life in Marwar with visiting guests, the Bishnoi Village Safari is a scenic desert journey marked by sacred Khejri trees, free-roaming antelopes, and centuries-old artisan households.',
+  originTitle: 'The Bishnoi Heritage & 29 Principles',
+  originText:
+    'Founded by Guru Jambheshwar (born 1451), the Bishnoi community takes its name from “Bish” (20) and “Noi” (9)—the Twenty-Niners who follow 29 ecological and ethical tenets. Worshippers of Lord Vishnu and strictly vegetarian, they forbid killing animals and felling green trees, holding both the blackbuck and the Khejri tree (Prosopis cineraria) sacred.',
+  wildlifeHighlights: [
+    'Blackbuck Antelopes',
+    'Chinkaras & Gazelles',
+    'Demoiselle Cranes (Winter)',
+    'Nilgai (Blue Bulls)',
+    'Peacocks & Desert Fauna',
+    'Sacred Khejri Groves',
+  ],
+  photos: [
+    {
+      src: ASSETS.bishnoiBlackbuck,
+      alt: 'Wild blackbuck antelope herd grazing in protected Bishnoi grasslands near Guda Lake, Jodhpur',
+      label: 'Blackbucks · Guda Bishnoi',
+    },
+    {
+      src: ASSETS.bishnoiElders,
+      alt: 'Bishnoi community elders in traditional white safa turban and red odhani outside a village home',
+      label: 'Bishnoi Elders',
+    },
+    {
+      src: ASSETS.bishnoiVillageWomen,
+      alt: 'Three Bishnoi women standing outside a traditional sandstone and thatched Marwari home',
+      label: 'Village Homestead',
+    },
+    {
+      src: ASSETS.bishnoiPortrait,
+      alt: 'Portrait of a Bishnoi woman wearing traditional gold nath nose ring and red veil',
+      label: 'Traditional Attire',
+    },
+    {
+      src: ASSETS.bishnoiKitchen,
+      alt: 'Traditional Rajasthani woman preparing handmade roti over a mud hearth inside a village kitchen',
+      label: 'Salawas Home Kitchen',
+    },
+  ] as BishnoiSafariPhoto[],
+  stops: [
+    {
+      order: '01',
+      title: 'Shepherds Village',
+      subtitle: 'Pastoral Thar Life',
+      description:
+        'Visit traditional shepherd families living in harmony with the desert, tending goats, sheep, and camels.',
+    },
+    {
+      order: '02',
+      title: 'Guda Village & Bishnoi Lake',
+      subtitle: 'Oasis & Wildlife',
+      description:
+        'A natural watering hole where blackbucks, chinkaras, and migratory demoiselle cranes gather beside Bishnoi homes.',
+    },
+    {
+      order: '03',
+      title: 'Kankani — Block Printers Village',
+      subtitle: 'Hand-Block Textiles',
+      description:
+        'Watch skilled rural artisans hand-stamp vibrant regional patterns onto cotton fabrics using carved wooden blocks.',
+    },
+    {
+      order: '04',
+      title: 'Salawas — Weavers Village',
+      subtitle: 'Magic Durries & Rugs',
+      description:
+        'Explore traditional cotton and wool durry weaving directly at Pukh Raj Durry Udhyog with no middlemen.',
+    },
+    {
+      order: '05',
+      title: 'Potter’s Village',
+      subtitle: 'Hands-On Clay Craft',
+      description:
+        'See live pottery demonstrations on the traditional wheel and try shaping your own earthen vessel with local guidance.',
+    },
+    {
+      order: '06',
+      title: 'Traditional Rajasthani Lunch',
+      subtitle: 'Family Hospitality · Salawas',
+      description:
+        'Share a freshly prepared home-cooked Marwari meal with a local host family in Village Salawas.',
+    },
+  ] as BishnoiSafariStop[],
+  organizerName: 'Shambhuram Prajapat (Weaver) · Bishnoi Village Safari',
+  address: 'Village Salawas, Jodhpur (Rajasthan), India – 342804',
+  phone: '+91-9549398277',
+  sourceUrl: 'https://bishnoivillagesafari.co.in/',
+  mapsQuery: 'Bishnoi+Village+Safari+Salawas+Jodhpur+Rajasthan',
+  responsibleNote:
+    'Responsible Tourism: Observe wildlife quietly from a respectful distance, avoid littering, and always ask consent before photographing local residents.',
+} as const;
 
 export interface MarketCraft {
   market: string;
@@ -599,7 +704,12 @@ export interface CulinaryDish {
   name: string;
   hindiName: string;
   category: 'Street Snack & Breakfast' | 'Traditional Sweet & Beverage' | 'Marwari Thali & Meal';
+  image: string;
   description: string;
+  famousPlace: string;
+  address: string;
+  timings?: string;
+  mapsQuery: string;
   dietaryTags: string;
   allergenNote: string;
 }
@@ -610,8 +720,13 @@ export const JODHPURI_CUISINE: CulinaryDish[] = [
     name: 'Mirchi Bada (Mirchi Vada)',
     hindiName: 'जोधपुरी मिर्ची वड़ा',
     category: 'Street Snack & Breakfast',
+    image: '/assets/food/mirchi_bada.jpg',
     description:
       'Jodhpur’s signature savoury snack: plump mild green chilli stuffed with spiced mashed potato, coated in crisp gram-flour batter and served hot with chutney.',
+    famousPlace: 'Janta Sweet Home',
+    address: '3, Nai Sarak, Nai Sarak Chauraha, Opposite Priya Hotel, Jodhpur, Rajasthan 342001',
+    timings: '08:00 – 22:00',
+    mapsQuery: 'Janta+Sweet+Home+Nai+Sarak+Jodhpur',
     dietaryTags: 'Vegetarian · Naturally Gluten-Free (Gram Flour)',
     allergenNote: 'Contains mild-to-medium chilli & warm spices; verify frying oil if vegan.',
   },
@@ -620,8 +735,13 @@ export const JODHPURI_CUISINE: CulinaryDish[] = [
     name: 'Pyaaz Kachori',
     hindiName: 'प्याज़ कचौरी',
     category: 'Street Snack & Breakfast',
+    image: '/assets/food/pyaaz_kachori.jpg',
     description:
       'Flaky golden pastry packed with caramelised onions, fennel, coriander seeds, and dry mango spice—a beloved Jodhpur breakfast staple.',
+    famousPlace: 'Pokar Sweet Home',
+    address: 'Shop No. 6, Jalori Gate Circle, Jalori Bari, Bhistiyon Ka Bas, Jodhpur, Rajasthan 342003',
+    timings: '07:30 – 21:30',
+    mapsQuery: 'Pokar+Sweet+Home+Jalori+Gate+Jodhpur',
     dietaryTags: 'Vegetarian · Popular Breakfast',
     allergenNote: 'Contains wheat gluten and medium spice blend.',
   },
@@ -630,8 +750,13 @@ export const JODHPURI_CUISINE: CulinaryDish[] = [
     name: 'Mawa Kachori',
     hindiName: 'मावा कचौरी',
     category: 'Traditional Sweet & Beverage',
+    image: '/assets/food/mawa_kachori.jpg',
     description:
       'A celebratory Jodhpur sweet pastry filled with rich reduced milk solids (mawa), cardamom, and dry fruits, dipped warm in saffron sugar syrup.',
+    famousPlace: 'Chaturbhuj Rameshchandra',
+    address: 'Pungal Pada Road, Inside Jalori Gate, Vyapariyon Ka Mohalla, Jodhpur, Rajasthan 342001',
+    timings: '08:00 – 21:00',
+    mapsQuery: 'Chaturbhuj+Rameshchandra+Jalori+Gate+Jodhpur',
     dietaryTags: 'Vegetarian · Jodhpur Speciality',
     allergenNote: 'Contains dairy (mawa/ghee), tree nuts (almonds/pistachios), and wheat gluten.',
   },
@@ -640,8 +765,13 @@ export const JODHPURI_CUISINE: CulinaryDish[] = [
     name: 'Makhaniya Lassi',
     hindiName: 'मखनिया लस्सी',
     category: 'Traditional Sweet & Beverage',
+    image: '/assets/food/makhaniya_lassi.webp',
     description:
       'Thick, velvety churned yoghurt beverage perfumed with saffron and cardamom, crowned with fresh malai butter and slivers of pistachio.',
+    famousPlace: 'Shri Mishrilal Hotel',
+    address: 'Clock Tower Road, Sardar Market, Girdikot, Jodhpur, Rajasthan 342001',
+    timings: '08:30 – 22:00',
+    mapsQuery: 'Shri+Mishrilal+Hotel+Clock+Tower+Jodhpur',
     dietaryTags: 'Vegetarian · Signature Local Beverage',
     allergenNote: 'Contains dairy and tree-nut garnish (ask without nuts if allergic).',
   },
@@ -650,8 +780,13 @@ export const JODHPURI_CUISINE: CulinaryDish[] = [
     name: 'Ghevar',
     hindiName: 'घेवर',
     category: 'Traditional Sweet & Beverage',
+    image: '/assets/food/ghevar.jpg',
     description:
       'Iconic honeycomb-textured Rajasthani disc sweet steeped in fragrant sugar syrup, served plain or topped with rich malai and mawa.',
+    famousPlace: 'Janta Sweet Home',
+    address: '3, Nai Sarak, Nai Sarak Chauraha, Opposite Priya Hotel, Jodhpur, Rajasthan 342001',
+    timings: '08:00 – 22:00',
+    mapsQuery: 'Janta+Sweet+Home+Nai+Sarak+Jodhpur',
     dietaryTags: 'Vegetarian · Heritage Dessert',
     allergenNote: 'Contains wheat gluten, dairy (ghee/malai), and optional nut toppings.',
   },
@@ -660,8 +795,13 @@ export const JODHPURI_CUISINE: CulinaryDish[] = [
     name: 'Ker Sangri',
     hindiName: 'कैर सांगरी',
     category: 'Marwari Thali & Meal',
+    image: '/assets/food/ker_sangri.jpg',
     description:
       'A drought-resilient desert delicacy uniting wild ker berries and sangri pods sautéed with dry spices—rich in plant protein and Marwar heritage.',
+    famousPlace: 'Gypsy Dining Hall',
+    address: 'Plot No. 689, 9th C Road, Sardarpura, Jodhpur, Rajasthan 342003',
+    timings: '11:30 – 15:30 · 18:30 – 22:30',
+    mapsQuery: 'Gypsy+Dining+Hall+Sardarpura+Jodhpur',
     dietaryTags: 'Vegetarian · Vegan-Adaptable (Oil-Cooked)',
     allergenNote: 'Spiced desert preparation; confirm oil vs ghee preparation for vegan diets.',
   },
@@ -670,8 +810,13 @@ export const JODHPURI_CUISINE: CulinaryDish[] = [
     name: 'Gulab Halwa',
     hindiName: 'गुलाब हलवा',
     category: 'Traditional Sweet & Beverage',
+    image: '/assets/food/gulab_halwa.jpg',
     description:
       'Slow-simmered milk-and-rose-essence halwa cherished in Jodhpur’s traditional sweet houses for its silky texture and floral finish.',
+    famousPlace: 'Gulab Halwa Wala',
+    address: 'Shop No. 258, 3rd B Road, Sardarpura, Jodhpur, Rajasthan 342003',
+    timings: '09:00 – 21:30',
+    mapsQuery: 'Gulab+Halwa+Wala+Sardarpura+Jodhpur',
     dietaryTags: 'Vegetarian · Jodhpur Sweet Tradition',
     allergenNote: 'Contains dairy and tree-nut garnish.',
   },
@@ -680,8 +825,13 @@ export const JODHPURI_CUISINE: CulinaryDish[] = [
     name: 'Dal Baati Churma',
     hindiName: 'दाल बाटी चूरमा',
     category: 'Marwari Thali & Meal',
+    image: '/assets/food/dal_baati_churma.jpg',
     description:
       'Rajasthan’s celebrated festive meal pairing roasted whole-wheat baatis brushed with ghee, aromatic five-lentil Panchmel Dal, and sweet crushed Churma.',
+    famousPlace: 'Gypsy Dining Hall',
+    address: 'Plot No. 689, 9th C Road, Sardarpura, Jodhpur, Rajasthan 342003',
+    timings: '11:30 – 15:30 · 18:30 – 22:30',
+    mapsQuery: 'Gypsy+Dining+Hall+Sardarpura+Jodhpur',
     dietaryTags: 'Vegetarian · Classic Rajasthani Thali',
     allergenNote: 'Contains wheat gluten, dairy (ghee), and nuts in Churma.',
   },
@@ -879,6 +1029,8 @@ export interface HotelProperty {
   area: string;
   distanceKm: string;
   estTime: string;
+  image: string;
+  mapsQuery: string;
 }
 
 export interface HotelOption {
@@ -890,48 +1042,237 @@ export const ACCOMMODATION_TIERS: HotelOption[] = [
   {
     tier: 'Heritage & Luxury Palaces',
     hotels: [
-      { name: 'Umaid Bhawan Palace (Taj)', area: 'Cantonment / Circuit House Rd', distanceKm: '6.8 km', estTime: '~16 min' },
-      { name: 'Taj Hari Mahal', area: 'Residency Road, Ratanada', distanceKm: '3.8 km', estTime: '~10 min' },
-      { name: 'Ajit Bhawan Palace', area: 'Circuit House Road', distanceKm: '6.2 km', estTime: '~15 min' },
-      { name: 'Raas Jodhpur', area: 'Tunwarji Ka Jhalra, Old City', distanceKm: '7.5 km', estTime: '~20 min' },
-      { name: 'Indana Palace', area: 'Benayakiya Road, Ratanada', distanceKm: '6.9 km', estTime: '~16 min' },
-      { name: 'Welcomhotel by ITC Hotels', area: 'Khasra 53, Uchiyarda', distanceKm: '9.5 km', estTime: '~20 min' },
-      { name: 'Balsamand Lake Palace', area: 'Mandore Road', distanceKm: '12.5 km', estTime: '~28 min' },
+      {
+        name: 'Umaid Bhawan Palace (Taj)',
+        area: 'Cantonment / Circuit House Rd',
+        distanceKm: '6.8 km',
+        estTime: '~16 min',
+        image: ASSETS.umaidBhawan,
+        mapsQuery: 'Umaid+Bhawan+Palace+Jodhpur',
+      },
+      {
+        name: 'Taj Hari Mahal',
+        area: 'Residency Road, Ratanada',
+        distanceKm: '3.8 km',
+        estTime: '~10 min',
+        image: '/assets/hotels/taj_hari_mahal.jpg',
+        mapsQuery: 'Taj+Hari+Mahal+Jodhpur',
+      },
+      {
+        name: 'Ajit Bhawan Palace',
+        area: 'Circuit House Road',
+        distanceKm: '6.2 km',
+        estTime: '~15 min',
+        image: '/assets/hotels/ajit_bhawan.jpg',
+        mapsQuery: 'Ajit+Bhawan+Palace+Jodhpur',
+      },
+      {
+        name: 'Raas Jodhpur',
+        area: 'Tunwarji Ka Jhalra, Old City',
+        distanceKm: '7.5 km',
+        estTime: '~20 min',
+        image: '/assets/hotels/raas_jodhpur.webp',
+        mapsQuery: 'RAAS+Jodhpur+Rajasthan',
+      },
+      {
+        name: 'Indana Palace',
+        area: 'Benayakiya Road, Ratanada',
+        distanceKm: '6.9 km',
+        estTime: '~16 min',
+        image: '/assets/hotels/indana_palace.jpg',
+        mapsQuery: 'Indana+Palace+Jodhpur',
+      },
+      {
+        name: 'Welcomhotel by ITC Hotels',
+        area: 'Khasra 53, Uchiyarda',
+        distanceKm: '9.5 km',
+        estTime: '~20 min',
+        image: '/assets/hotels/welcomhotel_itc.jpg',
+        mapsQuery: 'Welcomhotel+by+ITC+Hotels+Jodhpur',
+      },
+      {
+        name: 'Balsamand Lake Palace',
+        area: 'Mandore Road',
+        distanceKm: '12.5 km',
+        estTime: '~28 min',
+        image: '/assets/hotels/balsamand_palace.jpg',
+        mapsQuery: 'Bal+Samand+Lake+Palace+Jodhpur',
+      },
     ],
   },
   {
     tier: 'Premium Business Hotels',
     hotels: [
-      { name: 'Radisson Jodhpur', area: 'Residency Road, Gaurav Path', distanceKm: '3.6 km', estTime: '~9 min' },
-      { name: 'Fairfield by Marriott', area: 'High Court Colony, Ratanada', distanceKm: '4.5 km', estTime: '~11 min' },
-      { name: 'Novotel Jodhpur ITI Circle', area: 'Shastri Nagar / ITI Circle', distanceKm: '4.2 km', estTime: '~10 min' },
-      { name: 'Zone by The Park', area: 'Airport Road, Ratanada', distanceKm: '5.0 km', estTime: '~12 min' },
-      { name: 'The Fern Residency', area: 'Subhash Nagar, Airport Rd', distanceKm: '4.9 km', estTime: '~12 min' },
-      { name: 'Lords Inn Jodhpur', area: 'Panch Batti Circle, Ratanada', distanceKm: '4.6 km', estTime: '~11 min' },
-      { name: 'Park Plaza Jodhpur', area: 'Jhalamand House, Airport Rd', distanceKm: '5.2 km', estTime: '~13 min' },
+      {
+        name: 'Radisson Jodhpur',
+        area: 'Residency Road, Gaurav Path',
+        distanceKm: '3.6 km',
+        estTime: '~9 min',
+        image: '/assets/hotels/radisson_jodhpur.jpg',
+        mapsQuery: 'Radisson+Hotel+Jodhpur',
+      },
+      {
+        name: 'Fairfield by Marriott',
+        area: 'High Court Colony, Ratanada',
+        distanceKm: '4.5 km',
+        estTime: '~11 min',
+        image: '/assets/hotels/fairfield_marriott.jpg',
+        mapsQuery: 'Fairfield+by+Marriott+Jodhpur',
+      },
+      {
+        name: 'Novotel Jodhpur ITI Circle',
+        area: 'Shastri Nagar / ITI Circle',
+        distanceKm: '4.2 km',
+        estTime: '~10 min',
+        image: '/assets/hotels/novotel_jodhpur.jpg',
+        mapsQuery: 'Novotel+Jodhpur+ITI+Circle',
+      },
+      {
+        name: 'Zone by The Park',
+        area: 'Airport Road, Ratanada',
+        distanceKm: '5.0 km',
+        estTime: '~12 min',
+        image: '/assets/hotels/zone_the_park.jpg',
+        mapsQuery: 'Zone+by+The+Park+Jodhpur',
+      },
+      {
+        name: 'The Fern Residency',
+        area: 'Subhash Nagar, Airport Rd',
+        distanceKm: '4.9 km',
+        estTime: '~12 min',
+        image: '/assets/hotels/fern_residency.jpg',
+        mapsQuery: 'The+Fern+Residency+Jodhpur',
+      },
+      {
+        name: 'Lords Inn Jodhpur',
+        area: 'Panch Batti Circle, Ratanada',
+        distanceKm: '4.6 km',
+        estTime: '~11 min',
+        image: '/assets/hotels/lords_inn.jpg',
+        mapsQuery: 'Lords+Inn+Jodhpur',
+      },
+      {
+        name: 'Park Plaza Jodhpur',
+        area: 'Jhalamand House, Airport Rd',
+        distanceKm: '5.2 km',
+        estTime: '~13 min',
+        image: '/assets/hotels/park_plaza.jpg',
+        mapsQuery: 'Park+Plaza+Jodhpur',
+      },
     ],
   },
   {
     tier: 'Mid-Range Comfort & Boutique Havelis',
     hotels: [
-      { name: 'Marugarh Resort & Spa', area: 'Chopasni Road', distanceKm: '9.0 km', estTime: '~22 min' },
-      { name: 'Treehouse Rajbagh', area: 'Jhanwar Road, Pal', distanceKm: '6.5 km', estTime: '~15 min' },
-      { name: 'Hotel Shree Ram International', area: 'Residency Road', distanceKm: '3.4 km', estTime: '~9 min' },
-      { name: 'Chandra Inn', area: 'Panch Batti Circle, Airport Rd', distanceKm: '4.7 km', estTime: '~12 min' },
-      { name: 'Pal Haveli', area: 'Gulab Sagar, Clock Tower', distanceKm: '7.2 km', estTime: '~19 min' },
-      { name: 'Ratan Vilas', area: 'Loco Shed Road, Ratanada', distanceKm: '4.3 km', estTime: '~11 min' },
-      { name: 'Hotel Kasturi Orchid', area: 'Sardarpura B Road', distanceKm: '5.8 km', estTime: '~14 min' },
+      {
+        name: 'Marugarh Resort & Spa',
+        area: 'Chopasni Road',
+        distanceKm: '9.0 km',
+        estTime: '~22 min',
+        image: '/assets/hotels/marugarh_resort.jpg',
+        mapsQuery: 'Marugarh+Resort+and+Spa+Jodhpur',
+      },
+      {
+        name: 'Treehouse Rajbagh',
+        area: 'Jhanwar Road, Pal',
+        distanceKm: '6.5 km',
+        estTime: '~15 min',
+        image: '/assets/hotels/treehouse_rajbagh.jpg',
+        mapsQuery: 'Treehouse+Rajbagh+Jodhpur',
+      },
+      {
+        name: 'Hotel Shree Ram International',
+        area: 'Residency Road',
+        distanceKm: '3.4 km',
+        estTime: '~9 min',
+        image: '/assets/hotels/shree_ram_intl.jpg',
+        mapsQuery: 'Hotel+Shree+Ram+International+Jodhpur',
+      },
+      {
+        name: 'Chandra Inn',
+        area: 'Panch Batti Circle, Airport Rd',
+        distanceKm: '4.7 km',
+        estTime: '~12 min',
+        image: '/assets/hotels/chandra_inn.jpg',
+        mapsQuery: 'Hotel+Chandra+Inn+Jodhpur',
+      },
+      {
+        name: 'Pal Haveli',
+        area: 'Gulab Sagar, Clock Tower',
+        distanceKm: '7.2 km',
+        estTime: '~19 min',
+        image: '/assets/hotels/pal_haveli.jpg',
+        mapsQuery: 'Pal+Haveli+Jodhpur',
+      },
+      {
+        name: 'Ratan Vilas',
+        area: 'Loco Shed Road, Ratanada',
+        distanceKm: '4.3 km',
+        estTime: '~11 min',
+        image: '/assets/hotels/ratan_vilas.jpg',
+        mapsQuery: 'Ratan+Vilas+Jodhpur',
+      },
+      {
+        name: 'Hotel Kasturi Orchid',
+        area: 'Sardarpura B Road',
+        distanceKm: '5.8 km',
+        estTime: '~14 min',
+        image: '/assets/hotels/kasturi_orchid.jpg',
+        mapsQuery: 'Hotel+Kasturi+Orchid+Jodhpur',
+      },
     ],
   },
   {
     tier: 'Academic Guest Houses & Budget Stays',
     hotels: [
-      { name: 'ICMR–NIHR / Institutional Guest House', area: 'New Pali Road Campus', distanceKm: '0.3 km', estTime: '~2 min' },
-      { name: 'AIIMS Jodhpur Guest House', area: 'Basni Industrial Area', distanceKm: '2.8 km', estTime: '~8 min' },
-      { name: 'Dr. SNMC Resident / Guest Block', area: 'Residency Road', distanceKm: '3.5 km', estTime: '~9 min' },
-      { name: 'RTDC Hotel Ghoomer', area: 'High Court Colony', distanceKm: '5.6 km', estTime: '~14 min' },
-      { name: 'Hotel Mapple Abhay', area: 'Paota Circle', distanceKm: '7.4 km', estTime: '~18 min' },
-      { name: 'Hotel Haveli Inn Pal', area: 'Makrana Mohalla', distanceKm: '7.3 km', estTime: '~19 min' },
+      {
+        name: 'ICMR–NIHR / Institutional Guest House',
+        area: 'New Pali Road Campus',
+        distanceKm: '0.3 km',
+        estTime: '~2 min',
+        image: ASSETS.hostInstituteCampus,
+        mapsQuery: 'ICMR+NIIRNCD+New+Pali+Road+Jodhpur',
+      },
+      {
+        name: 'AIIMS Jodhpur Guest House',
+        area: 'Basni Industrial Area',
+        distanceKm: '2.8 km',
+        estTime: '~8 min',
+        image: '/assets/hotels/aiims_jodhpur.jpg',
+        mapsQuery: 'AIIMS+Jodhpur+Guest+House',
+      },
+      {
+        name: 'Dr. SNMC Resident / Guest Block',
+        area: 'Residency Road',
+        distanceKm: '3.5 km',
+        estTime: '~9 min',
+        image: '/assets/hotels/snmc_jodhpur.jpg',
+        mapsQuery: 'Dr+SN+Medical+College+Jodhpur',
+      },
+      {
+        name: 'RTDC Hotel Ghoomer',
+        area: 'High Court Colony',
+        distanceKm: '5.6 km',
+        estTime: '~14 min',
+        image: '/assets/hotels/rtdc_ghoomer.jpg',
+        mapsQuery: 'RTDC+Hotel+Ghoomer+Jodhpur',
+      },
+      {
+        name: 'Hotel Mapple Abhay',
+        area: 'Paota Circle',
+        distanceKm: '7.4 km',
+        estTime: '~18 min',
+        image: '/assets/hotels/mapple_abhay.jpg',
+        mapsQuery: 'Mapple+Abhay+Jodhpur',
+      },
+      {
+        name: 'Hotel Haveli Inn Pal',
+        area: 'Makrana Mohalla',
+        distanceKm: '7.3 km',
+        estTime: '~19 min',
+        image: '/assets/hotels/haveli_inn_pal.jpg',
+        mapsQuery: 'Haveli+Inn+Pal+Jodhpur',
+      },
     ],
   },
 ];

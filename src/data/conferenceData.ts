@@ -51,6 +51,11 @@ export const ASSETS = {
   raoJodhaPark: '/assets/jodhpur/rao_jodha_park.jpg',
   machiyaPark: '/assets/jodhpur/machiya_park.jpg',
   arnaJharna: '/assets/jodhpur/arna_jharna.jpg',
+  bishnoiBlackbuck: '/assets/jodhpur/bishnoi_blackbuck.jpg',
+  bishnoiElders: '/assets/jodhpur/bishnoi_elders.jpg',
+  bishnoiVillageWomen: '/assets/jodhpur/bishnoi_village_women.jpg',
+  bishnoiKitchen: '/assets/jodhpur/bishnoi_kitchen.jpg',
+  bishnoiPortrait: '/assets/jodhpur/bishnoi_portrait.jpg',
 } as const;
 
 export const OFFICIAL_LINKS = {
@@ -203,6 +208,7 @@ export const HOMEPAGE_PHOTO_CREDITS = [
   'Rao Jodha Desert Rock Park · T. R. Shankar Raman · CC BY-SA 4.0 · Wikimedia Commons',
   'Arna Jharna, Jodhpur · Avinashpatni000 · CC BY-SA 4.0 · Wikimedia Commons',
   'Machia Biological Park, Jodhpur · Wikimedia Commons',
+  'Bishnoi Village Safari (Blackbuck, Elders, Village Life & Kitchen) · bishnoivillagesafari.co.in',
 ] as const;
 
 export interface ConferenceDayCard {

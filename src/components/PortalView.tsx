@@ -1,12 +1,9 @@
 import { ASSETS } from '../data/conferenceData';
 import type { PortalFocus, PortalSubTab } from '../types/navigation';
 import { ComingSoonPanel } from './ComingSoonPanel';
+import { FeeStructurePanel } from './FeeStructurePanel';
 import { RegistrationStatusCheck } from './RegistrationStatusCheck';
-import {
-  REFERENCE_FEE_CATEGORIES,
-  REFERENCE_FEE_SLABS,
-  RegistrationWizard,
-} from './RegistrationWizard';
+import { RegistrationWizard } from './RegistrationWizard';
 import { ResilientImage } from './ResilientImage';
 import {
   CinematicTabStage,
@@ -146,130 +143,7 @@ export function PortalView({ initialTab, focus }: PortalViewProps) {
       {effectiveFocus === 'fees' && (
         <section className="space-y-8">
           <ScrollReveal3D>
-          <div id="fees" className="scroll-mt-32 space-y-5">
-            <div className="space-y-1">
-              <p className="font-mono text-xs uppercase tracking-widest text-[#B07C25] font-semibold">
-                Registration
-              </p>
-              <h2 className="font-serif text-3xl font-semibold text-[#171A21]">
-                Guidelines &amp; Fee Structure
-              </h2>
-              <p className="text-xs text-[#525866] sm:hidden">
-                Scroll across to see all fee slabs.
-              </p>
-            </div>
-
-            <div
-              role="region"
-              aria-label="Registration fee schedule"
-              tabIndex={0}
-              className="bg-white border border-[#E0D8C8] rounded-xl overflow-x-auto"
-            >
-              <table
-                aria-label="IAPSMCON 2028 registration fees"
-                className="w-full text-left border-collapse min-w-[760px]"
-              >
-                <thead>
-                  <tr className="border-b border-[#E0D8C8] bg-[#FAF8F4] text-xs font-semibold text-[#525866]">
-                    <th scope="col" className="py-3.5 px-5">Category</th>
-                    <th scope="col" className="py-3.5 px-5">Sub-Category</th>
-                    {REFERENCE_FEE_SLABS.map((slab) => (
-                      <th key={slab.index} scope="col" className="py-3.5 px-4 text-right whitespace-nowrap">
-                        <span className="block text-[#171A21]">{slab.short}</span>
-                        {slab.index < 2 && (
-                          <span className="block font-mono font-normal text-[11px] text-[#525866] mt-0.5 tabular-nums">
-                            {slab.dates}
-                          </span>
-                        )}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                {(
-                  [
-                    'National Delegates',
-                    'Post Graduate Students',
-                    'Others',
-                    'International',
-                  ] as const
-                ).map((groupName) => {
-                  const rows = REFERENCE_FEE_CATEGORIES.filter((c) => c.group === groupName);
-                  return (
-                    <tbody key={groupName} className="divide-y divide-[#EFEAE0] border-t border-[#E0D8C8] text-sm">
-                      {rows.map((row, idx) => (
-                        <tr key={row.id} className="hover:bg-[#FCFBF8] transition-colors">
-                          {idx === 0 && (
-                            <th
-                              scope="rowgroup"
-                              rowSpan={rows.length}
-                              className="py-4 px-5 font-semibold text-[#171A21] align-top bg-[#FCFBF8] border-r border-[#EFEAE0] whitespace-nowrap"
-                            >
-                              {groupName}
-                            </th>
-                          )}
-                          <th scope="row" className="py-4 px-5 font-medium text-[#2F3440]">
-                            {row.label}
-                          </th>
-                          {row.fees.map((fee, slabIdx) => {
-                            const isUsd = row.currency === 'USD';
-                            const formattedTotal = isUsd
-                              ? `$ ${fee.total.toLocaleString('en-US')}`
-                              : `₹ ${fee.total.toLocaleString('en-IN')}`;
-                            const accent =
-                              slabIdx === 0
-                                ? 'text-[#0E6B6B]'
-                                : slabIdx === 1
-                                  ? 'text-[#183D7A]'
-                                  : 'text-[#A84426]';
-                            return (
-                              <td
-                                key={slabIdx}
-                                className="py-4 px-4 text-right whitespace-nowrap tabular-nums"
-                              >
-                                <strong className={`block font-mono text-sm font-semibold ${accent}`}>
-                                  {formattedTotal}
-                                </strong>
-                                {!isUsd && (
-                                  <small className="block font-mono text-[11px] text-[#525866]">
-                                    ({fee.base.toLocaleString('en-IN')} + GST)
-                                  </small>
-                                )}
-                              </td>
-                            );
-                          })}
-                        </tr>
-                      ))}
-                    </tbody>
-                  );
-                })}
-              </table>
-            </div>
-
-            {/* Registration Notes & Guidelines (Reference-Exact) */}
-            <section className="bg-[#F4F0E7] border border-[#E0D8C8] rounded-xl p-5 sm:p-6 space-y-2.5">
-              <h3 className="font-serif text-lg font-semibold text-[#171A21]">
-                Registration Notes &amp; Guidelines
-              </h3>
-              <ul className="space-y-1.5 text-xs sm:text-sm text-[#3E434E] list-disc pl-5 leading-relaxed">
-                <li>
-                  <strong className="text-[#171A21]">Post Graduate Students</strong> must submit an
-                  Authentication Certificate from their HoD during registration.
-                </li>
-                <li>
-                  <strong className="text-[#171A21]">Taxes</strong> are included in the registration
-                  fees at 18% GST.
-                </li>
-                <li>
-                  <strong className="text-[#171A21]">Spot Registration</strong> delegate kits are
-                  subject to availability.
-                </li>
-                <li>
-                  <strong className="text-[#171A21]">Accompanying Persons</strong> do not receive a
-                  delegate kit.
-                </li>
-              </ul>
-            </section>
-          </div>
+            <FeeStructurePanel />
           </ScrollReveal3D>
         </section>
       )}

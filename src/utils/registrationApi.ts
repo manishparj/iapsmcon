@@ -32,6 +32,161 @@ export const formatSize = (bytes: number) =>
     ? `${+(bytes / 1024 / 1024).toFixed(1)} MB`
     : `${+(bytes / 1024).toFixed(1)} KB`;
 
+export interface FeeStructureFee {
+  id: string;
+  slab_code: string;
+  currency: Currency;
+  total_amount: string;
+  base_amount: string | null;
+  gst_amount: string | null;
+  gst_rate_percent: string | null;
+  gst_included: boolean | null;
+  starts_at: string;
+  ends_at: string;
+  fee_version: string;
+  is_current: boolean;
+  available_for_registration: boolean;
+}
+
+export interface FeeStructureSlab {
+  code: string;
+  label: string;
+  starts_at: string;
+  ends_at: string;
+  end_exclusive?: boolean;
+  periods_uniform?: boolean;
+  is_current: boolean;
+}
+
+export interface FeeStructureGroup {
+  code: string;
+  label: string;
+  row_codes: string[];
+}
+
+export interface FeeStructureRow {
+  code: string;
+  name: string;
+  group_code: string;
+  kind: 'DELEGATE' | 'ACCOMPANYING';
+  currency: Currency;
+  available_for_registration: boolean;
+  membership_required: boolean;
+  minimum_age: number | null;
+  requires_student_proof: boolean;
+  student_proof_max_bytes: number | null;
+  eligibility: string;
+  fees: FeeStructureFee[];
+}
+
+export interface FeeStructureResponse {
+  conference_code: string;
+  conference_title?: string;
+  generated_at?: string;
+  timezone?: string;
+  testing_mode?: boolean;
+  supported_currencies?: Currency[];
+  current_slab_codes?: string[];
+  registration_window: {
+    opens_at: string;
+    closes_at: string;
+    is_open: boolean;
+  };
+  slabs: FeeStructureSlab[];
+  groups: FeeStructureGroup[];
+  rows: FeeStructureRow[];
+  calculation: {
+    formula?: string;
+    max_accompanying_persons: number;
+    mixed_currency_allowed?: boolean;
+    automatic_currency_conversion?: boolean;
+    live_payments_enabled: boolean;
+    gst_note?: string;
+  };
+  configuration_warnings?: string[];
+}
+
+export class FeeStructureHttpError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.name = 'FeeStructureHttpError';
+    this.status = status;
+  }
+}
+
+export async function fetchFeeStructureData(
+  signal?: AbortSignal,
+): Promise<FeeStructureResponse> {
+  const res = await fetch(FEE_STRUCTURE_URL, {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    cache: 'no-store',
+    signal,
+  });
+  if (!res.ok) {
+    throw new FeeStructureHttpError(
+      res.status,
+      `Fee structure request failed (HTTP ${res.status}).`,
+    );
+  }
+  const data = await res.json();
+  if (
+    !data ||
+    !Array.isArray(data.rows) ||
+    !Array.isArray(data.slabs) ||
+    !Array.isArray(data.groups) ||
+    !data.registration_window ||
+    !data.calculation
+  ) {
+    throw new Error('Unexpected fee structure response format.');
+  }
+  return data as FeeStructureResponse;
+}
+
+export function formatShortDate(iso: string, timeZone = 'Asia/Kolkata'): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString('en-IN', {
+    timeZone,
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function formatSlabRange(
+  startsAt: string,
+  endsAt: string,
+  endExclusive = false,
+  timeZone = 'Asia/Kolkata',
+): string {
+  const startDate = new Date(startsAt);
+  let endDate = new Date(endsAt);
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+    return `${startsAt} – ${endsAt}`;
+  }
+  if (endExclusive) {
+    const localParts = new Intl.DateTimeFormat('en-GB', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    }).formatToParts(endDate);
+    const hh = localParts.find((p) => p.type === 'hour')?.value;
+    const mm = localParts.find((p) => p.type === 'minute')?.value;
+    const ss = localParts.find((p) => p.type === 'second')?.value;
+    if (hh === '00' && mm === '00' && ss === '00') {
+      endDate = new Date(endDate.getTime() - 1000);
+    }
+  }
+  return `${formatShortDate(startDate.toISOString(), timeZone)} – ${formatShortDate(
+    endDate.toISOString(),
+    timeZone,
+  )}`;
+}
+
 export function isSafeHttpsUrl(value: unknown): value is string {
   if (typeof value !== 'string' || !value.trim()) return false;
   try {
